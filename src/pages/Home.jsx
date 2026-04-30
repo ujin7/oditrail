@@ -1,0 +1,58 @@
+import { useNavigate } from 'react-router-dom'
+
+export default function Home() {
+  const navigate = useNavigate()
+
+  return (
+    <div className="pb-20 min-h-screen bg-gray-50">
+      <div className="bg-emerald-700 text-white px-5 pt-14 pb-10">
+        <p className="text-emerald-300 text-sm mb-2">경북 역사문화 관광</p>
+        <h1 className="text-4xl font-bold mb-2">OdiTrail</h1>
+        <p className="text-emerald-100 text-sm leading-relaxed">
+          혼잡도를 참고해 여유로운 경북 여행 코스를 찾아보세요.
+        </p>
+      </div>
+
+      <div className="px-5 mt-6 flex flex-col gap-4">
+        <button
+          onClick={() => navigate('/date-search')}
+          className="w-full bg-white rounded-3xl p-6 shadow-sm border border-gray-100 text-left active:bg-emerald-50 transition-colors"
+        >
+          <div className="text-3xl mb-3">▦</div>
+          <h2 className="text-lg font-bold text-gray-800 mb-1">날짜로 찾기</h2>
+          <p className="text-sm text-gray-500 leading-relaxed">
+            여행 날짜를 선택하면 그날 가장 여유로운 관광지를 추천해드려요.
+          </p>
+          <div className="mt-4 inline-flex items-center text-emerald-600 text-sm font-medium">
+            날짜 선택하기 ›
+          </div>
+        </button>
+
+        <button
+          onClick={() => navigate('/region-select')}
+          className="w-full bg-white rounded-3xl p-6 shadow-sm border border-gray-100 text-left active:bg-emerald-50 transition-colors"
+        >
+          <div className="text-3xl mb-3">◇</div>
+          <h2 className="text-lg font-bold text-gray-800 mb-1">관광지로 찾기</h2>
+          <p className="text-sm text-gray-500 leading-relaxed">
+            방문하고 싶은 지역과 관광지를 고르면 최적 방문일과 코스를 보여드려요.
+          </p>
+          <div className="mt-4 inline-flex items-center text-emerald-600 text-sm font-medium">
+            지역 선택하기 ›
+          </div>
+        </button>
+      </div>
+
+      <div className="px-5 mt-6">
+        <div className="bg-emerald-50 rounded-2xl px-5 py-4">
+          <p className="text-xs text-emerald-700 font-semibold mb-2">OdiTrail이 제공하는 것</p>
+          <div className="flex flex-col gap-2">
+            <p className="text-xs text-emerald-600">혼잡도 예측 기반 관광지 추천</p>
+            <p className="text-xs text-emerald-600">지역 연관 데이터 기반 코스 생성</p>
+            <p className="text-xs text-emerald-600">관광지 오디오 해설 연결</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

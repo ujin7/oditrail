@@ -1,0 +1,309 @@
+﻿import { useCallback, useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { findAudioSpot } from '../api/audioSpots'
+import { getRelatedSpots, getSpotList } from '../api/tourApi'
+import { formatDateYmd, getCongestionColor, getCongestionLabel } from '../utils/congestion'
+import { readSession, writeSession } from '../utils/session'
+
+const CATEGORY_LABELS = {
+  관광지: '관광',
+  식사: '식사',
+  휴식: '휴식',
+  음식: '음식',
+  숙박: '숙박',
+  auxiliary: '선택 관광지',
+}
+
+export default function Result() {
+  const navigate = useNavigate()
+  const [spot] = useState(() => readSession('selectedSpot'))
+  const [date] = useState(() => readSession('selectedDate'))
+  const [course, setCourse] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  const loadCourse = useCallback(async () => {
+    try {
+      const relatedItems = await getRelatedSpots({ areaCd: spot.areaCd, signguCd: spot.signguCd })
+      let nextCourse = createDayCourse(relatedItems, spot)
+
+      if (nextCourse.length < 4) {
+        const spotItems = await getSpotList({ areaCd: spot.areaCd, signguCd: spot.signguCd })
+        const fallbackItems = toRelatedTourItems(spotItems)
+        nextCourse = createDayCourse([...relatedItems, ...fallbackItems], spot)
+      }
+
+      setCourse(nextCourse)
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setLoading(false)
+    }
+  }, [spot])
+
+  useEffect(() => {
+    if (!spot) {
+      navigate('/')
+      return
+    }
+
+    const timer = setTimeout(loadCourse, 0)
+    return () => clearTimeout(timer)
+  }, [loadCourse, navigate, spot])
+
+  function handleAudio(name) {
+    const audioSpot = findAudioSpot(name)
+    if (audioSpot) {
+      writeSession('audioSpot', audioSpot)
+    } else {
+      sessionStorage.setItem('audioKeyword', name)
+    }
+    navigate('/audio')
+  }
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <p className="text-gray-400">하루 코스를 생성하는 중...</p>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="flex items-center justify-center h-screen px-5">
+        <p className="text-red-400 text-center">{error}</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="pb-20">
+      <div className="bg-emerald-700 text-white px-5 pt-12 pb-6">
+        <button onClick={() => navigate(-1)} className="text-emerald-300 text-sm mb-2">
+          뒤로
+        </button>
+        <h1 className="text-2xl font-bold">{spot?.name}</h1>
+        <p className="text-emerald-200 text-sm mt-1">{spot?.area}</p>
+      </div>
+
+      <div className="px-5 mt-5">
+        {spot?.auxiliarySpot && (
+          <div className="bg-amber-50 border border-amber-200 rounded-2xl px-5 py-4 mb-4">
+            <p className="text-sm font-semibold text-amber-800">
+              선택한 관광지는 보조 방문지로 포함했어요.
+            </p>
+            <p className="text-xs text-amber-700 mt-1">
+              코스는 연관 관광지 API를 기반으로 구성하고, 부족한 경우 같은 지역 관광지로 보충합니다.
+            </p>
+          </div>
+        )}
+
+        {date && (
+          <div className="bg-white border border-gray-100 rounded-2xl px-5 py-4 shadow-sm mb-5">
+            <p className="text-xs text-gray-400 mb-2">방문 정보</p>
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-lg font-bold text-gray-800">{formatDateYmd(date.baseYmd)}</p>
+                <p className="text-sm text-gray-500 mt-0.5">{spot?.area} · {spot?.name}</p>
+              </div>
+              {date.cnctrRate !== undefined && (
+                <div className={`px-3 py-2 rounded-xl text-sm font-bold ${getCongestionColor(date.cnctrRate)}`}>
+                  <p>{getCongestionLabel(date.cnctrRate)}</p>
+                  <p className="text-xs">{date.cnctrRate}%</p>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        <h2 className="text-sm font-semibold text-gray-500 mb-4">추천 하루 코스</h2>
+        {course.length === 0 ? (
+          <p className="text-center text-gray-400 mt-10">
+            코스 데이터를 찾지 못했습니다.
+          </p>
+        ) : (
+          <div className="flex flex-col gap-3">
+            {course.map((item, idx) => {
+              const hasAudio = !!findAudioSpot(item.rlteTatsNm)
+              return (
+                <div key={item.rlteTatsCd || `${item.rlteTatsNm}-${idx}`} className="flex gap-3 items-start">
+                  <div className="flex flex-col items-center">
+                    <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center text-sm font-bold shrink-0">
+                      {item.order}
+                    </div>
+                    {idx < course.length - 1 && <div className="w-0.5 h-6 bg-emerald-200 mt-1" />}
+                  </div>
+
+                  <div className="flex-1 bg-white border border-gray-100 rounded-2xl px-4 py-3 shadow-sm mb-2">
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
+                        <span className="text-xs text-gray-400">
+                          {CATEGORY_LABELS[item.rlteCtgryLclsNm] || item.rlteCtgryLclsNm}
+                          {item.rlteCtgryMclsNm ? ` · ${item.rlteCtgryMclsNm}` : ''}
+                        </span>
+                        <p className="font-semibold text-gray-800 mt-0.5">{item.rlteTatsNm}</p>
+                      </div>
+                      {hasAudio && (
+                        <button
+                          onClick={() => handleAudio(item.rlteTatsNm)}
+                          className="text-xs bg-emerald-50 text-emerald-600 px-3 py-1.5 rounded-lg font-medium shrink-0"
+                        >
+                          해설
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        )}
+
+        {findAudioSpot(spot?.name) && (
+          <button
+            onClick={() => handleAudio(spot?.name)}
+            className="w-full bg-emerald-600 text-white py-4 rounded-2xl font-bold text-base mt-5"
+          >
+            오디오 해설 듣기
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function createDayCourse(items, selectedSpot) {
+  const selected = makeSelectedItem(selectedSpot)
+  const selectedNames = new Set([selected?.rlteTatsNm].filter(Boolean))
+  const tourSpots = pickTourSpots(items, selectedSpot, selectedNames)
+  tourSpots.forEach(item => selectedNames.add(item.rlteTatsNm))
+
+  const foods = pickCategoryItems(items, selectedNames, isFood, () => makeScheduleItem('meal', '점심 식사', '식사', selectedSpot.area))
+  foods.forEach(item => selectedNames.add(item.rlteTatsNm))
+
+  const rests = pickCategoryItems(items, selectedNames, isRest, () => makeScheduleItem('rest', '휴식 / 카페', '휴식', selectedSpot.area))
+
+  return [selected, foods[0], tourSpots[0], rests[0], tourSpots[1]]
+    .filter(Boolean)
+    .slice(0, 6)
+    .map((item, idx) => ({ ...item, order: idx + 1 }))
+}
+
+function pickCategoryItems(items, selectedNames, predicate, fallbackFactory) {
+  const picked = uniqueByName(items.filter(predicate))
+    .filter(item => !selectedNames.has(item.rlteTatsNm))
+    .slice(0, 1)
+
+  return picked.length ? picked : [fallbackFactory()]
+}
+
+function pickTourSpots(items, selectedSpot, selectedNames) {
+  const excludedNames = new Set([
+    ...selectedNames,
+    selectedSpot?.name,
+    selectedSpot?.auxiliarySpot?.name,
+  ].filter(Boolean))
+
+  const tourItems = uniqueByName(items.filter(isTour))
+  const audioTours = tourItems
+    .filter(item => findAudioSpot(item.rlteTatsNm))
+    .filter(item => !excludedNames.has(item.rlteTatsNm))
+
+  const otherTours = tourItems
+    .filter(item => !findAudioSpot(item.rlteTatsNm))
+    .filter(item => !excludedNames.has(item.rlteTatsNm))
+
+  const fallbackPlaces = uniqueByName(items)
+    .filter(item => item.rlteTatsNm)
+    .filter(item => !excludedNames.has(item.rlteTatsNm))
+    .filter(item => !audioTours.some(tour => tour.rlteTatsNm === item.rlteTatsNm))
+    .filter(item => !otherTours.some(tour => tour.rlteTatsNm === item.rlteTatsNm))
+
+  return [...audioTours, ...otherTours, ...fallbackPlaces].slice(0, 3)
+}
+
+function toRelatedTourItems(items) {
+  return uniqueByName(items).map(item => ({
+    rlteTatsCd: item.tAtsCd || item.tAtsNm,
+    rlteTatsNm: item.tAtsNm,
+    rlteCtgryLclsNm: '관광지',
+    rlteCtgryMclsNm: item.areaNm || item.signguNm || '지역 관광지',
+  }))
+}
+
+function uniqueByName(items) {
+  return [...new Map(items.filter(item => item.rlteTatsNm || item.tAtsNm).map(item => [item.rlteTatsNm || item.tAtsNm, normalizeItem(item)])).values()]
+}
+
+function normalizeItem(item) {
+  if (item.rlteTatsNm) return item
+  return {
+    ...item,
+    rlteTatsCd: item.tAtsCd || item.tAtsNm,
+    rlteTatsNm: item.tAtsNm,
+    rlteCtgryLclsNm: '관광지',
+    rlteCtgryMclsNm: item.areaNm || item.signguNm || '지역 관광지',
+  }
+}
+
+function isTour(item) {
+  const category = `${item.rlteCtgryLclsNm || ''} ${item.rlteCtgryMclsNm || ''}`
+  return category.includes('관광') || category.includes('명소') || category.includes('문화')
+}
+
+function isFood(item) {
+  const category = `${item.rlteCtgryLclsNm || ''} ${item.rlteCtgryMclsNm || ''}`
+  const name = item.rlteTatsNm || ''
+  return (
+    category.includes('음식') ||
+    category.includes('식음') ||
+    category.includes('식당') ||
+    category.includes('맛집') ||
+    name.includes('식당') ||
+    name.includes('맛집') ||
+    name.includes('카페') ||
+    name.includes('커피') ||
+    name.includes('한우') ||
+    name.includes('막국수') ||
+    name.includes('국밥')
+  )
+}
+
+function isRest(item) {
+  const category = `${item.rlteCtgryLclsNm || ''} ${item.rlteCtgryMclsNm || ''}`
+  const name = item.rlteTatsNm || ''
+  return (
+    category.includes('카페') ||
+    category.includes('휴식') ||
+    name.includes('카페') ||
+    name.includes('커피') ||
+    name.includes('찻집') ||
+    name.includes('휴게')
+  )
+}
+
+function makeSelectedItem(selectedSpot) {
+  const auxiliary = selectedSpot?.auxiliarySpot
+  const name = auxiliary?.name || selectedSpot?.name
+  if (!name) return null
+
+  return {
+    rlteTatsCd: `selected-${name}`,
+    rlteTatsNm: name,
+    rlteCtgryLclsNm: auxiliary ? 'auxiliary' : '관광지',
+    rlteCtgryMclsNm: auxiliary?.area || selectedSpot.area,
+  }
+}
+
+function makeScheduleItem(id, name, category, area) {
+  return {
+    rlteTatsCd: `schedule-${id}`,
+    rlteTatsNm: name,
+    rlteCtgryLclsNm: category,
+    rlteCtgryMclsNm: area,
+    isScheduleSlot: true,
+  }
+}
+
+
