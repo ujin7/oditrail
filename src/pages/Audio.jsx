@@ -1,7 +1,14 @@
-﻿import { useCallback, useEffect, useState } from 'react'
+﻿import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AUDIO_SPOTS, findAudioSpot } from '../api/audioSpots'
 import { getAudioStories } from '../api/tourApi'
+import {
+  findExperienceContent,
+  findExperienceContentFromDB,
+  makeImmersiveScript,
+  speakText,
+  stopSpeaking,
+} from '../utils/experience'
 import { readSession, removeSession } from '../utils/session'
 
 const LANGS = [
@@ -35,17 +42,21 @@ export default function Audio() {
   const navigate = useNavigate()
   const [initialAudio] = useState(getInitialAudioState)
   const [langCode, setLangCode] = useState('ko')
-  const [stories, setStories] = useState([])
+  const [rawStories, setRawStories] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(initialAudio.error)
   const [currentSpot, setCurrentSpot] = useState(initialAudio.spot)
   const [keyword, setKeyword] = useState(initialAudio.keyword)
   const [searchResults, setSearchResults] = useState([])
+  const [speakingStoryKey, setSpeakingStoryKey] = useState(null)
+  const [dbExperience, setDbExperience] = useState(null)
 
   const fetchStories = useCallback(async (spot, lang) => {
     setLoading(true)
     setError(null)
-    setStories([])
+    setRawStories([])
+    stopSpeaking()
+    setSpeakingStoryKey(null)
 
     try {
       const data = await getAudioStories({
@@ -54,24 +65,29 @@ export default function Audio() {
         tlid: spot.tlid,
         langCode: lang,
       })
-      const nextStories = data.map(story => {
-        const audioUrl = getStoryAudioUrl(story)
-        return {
-          ...story,
-          resolvedAudioUrl: audioUrl,
-          audioStatus: getAudioStatus(story, audioUrl),
-          hasAudio: Boolean(audioUrl),
-        }
-      })
-
-      setStories(nextStories)
-      if (nextStories.length === 0) setError('해설 데이터를 찾을 수 없습니다.')
+      const storyData = data.length ? data : [createFallbackStory(spot)]
+      setRawStories(storyData)
     } catch (e) {
       setError(e.message)
     } finally {
       setLoading(false)
     }
   }, [keyword])
+
+  useEffect(() => stopSpeaking, [])
+
+  useEffect(() => {
+    if (!currentSpot) return
+
+    let ignore = false
+    findExperienceContentFromDB(currentSpot?.title || currentSpot?.name || keyword).then(experience => {
+      if (!ignore) setDbExperience(experience)
+    })
+
+    return () => {
+      ignore = true
+    }
+  }, [currentSpot, keyword])
 
   useEffect(() => {
     if (initialAudio.spot) {
@@ -94,8 +110,11 @@ export default function Audio() {
       spot.title.includes(query) || spot.area.includes(query)
     )
     setSearchResults(results)
-    setStories([])
+    setRawStories([])
     setCurrentSpot(null)
+    setDbExperience(null)
+    stopSpeaking()
+    setSpeakingStoryKey(null)
     setError(null)
   }
 
@@ -105,9 +124,32 @@ export default function Audio() {
     fetchStories(spot, langCode)
   }
 
+  const stories = useMemo(() => rawStories.map(story => {
+    const audioUrl = getStoryAudioUrl(story)
+    const storyName = getStoryTitle(story) || currentSpot?.title || currentSpot?.name || keyword
+    const localExperience =
+      findExperienceContent(storyName) ||
+      findExperienceContent(currentSpot?.title || currentSpot?.name || keyword)
+    const experience = dbExperience || localExperience
+    const immersiveScript = makeImmersiveScript({
+      spotName: storyName,
+      apiScript: getStoryScript(story),
+      experience,
+    })
+
+    return {
+      ...story,
+      resolvedAudioUrl: audioUrl,
+      immersiveScript,
+      audioStatus: getAudioStatus({ audioUrl }),
+      immersiveStatus: getImmersiveStatus({ experience, apiScript: getStoryScript(story) }),
+      hasAudio: Boolean(audioUrl),
+    }
+  }), [currentSpot, dbExperience, keyword, rawStories])
+
   const officialAudioCount = stories.filter(story => story.audioStatus === 'official').length
-  const ttsReadyCount = stories.filter(story => story.audioStatus === 'tts-ready').length
-  const scriptOnlyCount = stories.filter(story => story.audioStatus === 'script-only').length
+  const immersiveAudioCount = stories.length
+  const aiGeneratedCount = stories.filter(story => story.immersiveStatus === 'generated').length
 
   return (
     <div className="pb-20">
@@ -162,7 +204,8 @@ export default function Audio() {
         {stories.length > 0 && (
           <div className="bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 mb-4">
             <p className="text-xs text-gray-500">
-              공식 오디오 {officialAudioCount}개 · AI 음성 가능 {ttsReadyCount}개 · 대본만 제공 {scriptOnlyCount}개
+              공식 오디오 {officialAudioCount}개 · 몰입형 해설 {immersiveAudioCount}개
+              {aiGeneratedCount > 0 ? ` · AI 생성 ${aiGeneratedCount}개` : ''}
             </p>
           </div>
         )}
@@ -196,8 +239,17 @@ export default function Audio() {
         <div className="flex flex-col gap-3">
           {stories.map(story => (
             <StoryCard
-              key={story.stid || story.title || story.audioTitle}
+              key={getStoryKey(story)}
               story={story}
+              isSpeaking={speakingStoryKey === getStoryKey(story)}
+              onSpeak={() => {
+                speakText(story.immersiveScript)
+                setSpeakingStoryKey(getStoryKey(story))
+              }}
+              onStop={() => {
+                stopSpeaking()
+                setSpeakingStoryKey(null)
+              }}
             />
           ))}
         </div>
@@ -214,9 +266,12 @@ export default function Audio() {
   )
 }
 
-function StoryCard({ story }) {
+function StoryCard({ story, isSpeaking, onSpeak, onStop }) {
+  const [isScriptOpen, setIsScriptOpen] = useState(false)
   const audioUrl = story.resolvedAudioUrl
   const status = getStoryStatusLabel(story.audioStatus)
+  const immersiveStatus = getImmersiveStatusLabel(story.immersiveStatus)
+  const script = story.immersiveScript
 
   return (
     <div className="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm">
@@ -240,16 +295,49 @@ function StoryCard({ story }) {
       ) : (
         <div className="bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 mt-3">
           <p className="text-sm text-gray-500">{status.message}</p>
-          {story.script && <p className="text-xs text-gray-400 mt-1">TTS 확장 시 음성 변환이 가능합니다.</p>}
         </div>
       )}
 
-      {story.script && (
-        <details className="mt-3">
-          <summary className="text-xs text-gray-400 cursor-pointer">대본 보기</summary>
-          <p className="text-xs text-gray-600 mt-2 leading-relaxed">{story.script}</p>
-        </details>
-      )}
+      <div className="bg-emerald-50 border border-emerald-100 rounded-xl px-4 py-3 mt-3">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold text-emerald-700">몰입형 해설</p>
+            {immersiveStatus.label && (
+              <p className={`text-xs font-semibold mt-0.5 ${immersiveStatus.className}`}>
+                {immersiveStatus.label}
+              </p>
+            )}
+          </div>
+          <button
+            onClick={() => setIsScriptOpen(prev => !prev)}
+            className="bg-white border border-emerald-200 text-emerald-700 px-3 py-2 rounded-lg text-xs font-semibold shrink-0"
+          >
+            {isScriptOpen ? '몰입형 해설 숨기기' : '몰입형 해설 보기'}
+          </button>
+        </div>
+
+        {isScriptOpen && (
+          <>
+            <div className="flex gap-2 mt-3">
+              <button
+                onClick={onSpeak}
+                className="bg-emerald-600 text-white px-3 py-2 rounded-lg text-xs font-semibold"
+              >
+                AI 몰입형 해설 듣기
+              </button>
+              <button
+                onClick={onStop}
+                className="bg-white border border-gray-200 text-gray-500 px-3 py-2 rounded-lg text-xs font-semibold"
+              >
+                정지
+              </button>
+            </div>
+
+            {isSpeaking && <p className="text-xs text-emerald-600 mt-2">AI 해설을 재생 중입니다.</p>}
+            <p className="text-xs text-gray-700 mt-3 leading-relaxed whitespace-pre-line">{script}</p>
+          </>
+        )}
+      </div>
     </div>
   )
 }
@@ -292,10 +380,15 @@ function getStoryAudioUrl(story) {
   return urlLikeValue ? normalizeAudioUrl(urlLikeValue) : ''
 }
 
-function getAudioStatus(story, audioUrl) {
+function getAudioStatus({ audioUrl }) {
   if (audioUrl) return 'official'
-  if (story.script?.trim()) return 'tts-ready'
-  return 'script-only'
+  return 'missing'
+}
+
+function getImmersiveStatus({ experience, apiScript }) {
+  if (experience) return 'content'
+  if (apiScript?.trim()) return 'generated'
+  return 'generated'
 }
 
 function getStoryStatusLabel(status) {
@@ -307,18 +400,45 @@ function getStoryStatusLabel(status) {
     }
   }
 
-  if (status === 'tts-ready') {
+  return {
+    label: '공식 오디오 없음',
+    className: 'text-gray-400',
+    message: '공식 오디오 URL을 찾지 못했습니다.',
+  }
+}
+
+function getImmersiveStatusLabel(status) {
+  if (status === 'generated') {
     return {
-      label: 'AI 음성 가능',
+      label: 'AI 생성',
       className: 'text-amber-600',
-      message: '공식 오디오 URL은 없지만 대본이 있어 AI 음성으로 확장할 수 있습니다.',
     }
   }
 
   return {
-    label: '대본만 제공',
-    className: 'text-gray-400',
-    message: '오디오 URL과 대본 정보를 찾지 못했습니다.',
+    label: '',
+    className: '',
+  }
+}
+
+function getStoryTitle(story) {
+  return story.audioTitle || story.title || story.tourName || story.name || ''
+}
+
+function getStoryScript(story) {
+  return story.script || story.audioScript || story.stScript || story.overview || story.contents || ''
+}
+
+function getStoryKey(story) {
+  return story.stid || story.tid || story.title || story.audioTitle || story.fallbackId
+}
+
+function createFallbackStory(spot) {
+  const title = spot?.title || '오디오 해설'
+  return {
+    fallbackId: `fallback-${title}`,
+    title,
+    audioTitle: title,
   }
 }
 

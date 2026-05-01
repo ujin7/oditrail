@@ -1,14 +1,33 @@
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { REGIONS } from '../data/regions'
+import { EXPERIENCE_REGION_FALLBACKS, getExperienceRegionsFromDB } from '../utils/experience'
 import { writeSession } from '../utils/session'
 
 export default function RegionSelect() {
   const navigate = useNavigate()
+  const [regions, setRegions] = useState(() => getServiceRegions(EXPERIENCE_REGION_FALLBACKS))
 
   function handleSelect(region) {
     writeSession('selectedRegion', region)
     navigate('/spot-select')
   }
+
+  useEffect(() => {
+    let ignore = false
+
+    async function loadRegions() {
+      const dbRegionNames = await getExperienceRegionsFromDB()
+      const nextRegions = getServiceRegions(dbRegionNames)
+      if (!ignore) setRegions(nextRegions.length ? nextRegions : getServiceRegions(EXPERIENCE_REGION_FALLBACKS))
+    }
+
+    loadRegions()
+
+    return () => {
+      ignore = true
+    }
+  }, [])
 
   return (
     <div className="pb-20">
@@ -17,11 +36,13 @@ export default function RegionSelect() {
           뒤로
         </button>
         <h1 className="text-2xl font-bold">지역 선택</h1>
-        <p className="text-emerald-200 text-sm mt-1">방문하고 싶은 경북 지역을 선택하세요.</p>
+        <p className="text-emerald-200 text-sm mt-1">
+          현재는 구미, 청송, 안동, 경주를 중심으로 체험형 코스를 제공합니다.
+        </p>
       </div>
 
       <div className="px-5 mt-5 flex flex-col gap-3">
-        {REGIONS.map(region => (
+        {regions.map(region => (
           <button
             key={region.signguCd}
             onClick={() => handleSelect(region)}
@@ -37,4 +58,23 @@ export default function RegionSelect() {
       </div>
     </div>
   )
+}
+
+function getServiceRegions(regionNames) {
+  const serviceNames = new Set(EXPERIENCE_REGION_FALLBACKS)
+  const requestedNames = regionNames?.length ? regionNames : EXPERIENCE_REGION_FALLBACKS
+
+  return REGIONS.filter(region => {
+    const normalizedRegion = normalizeRegionName(region.name)
+    if (!serviceNames.has(normalizedRegion)) return false
+
+    return requestedNames.some(name => {
+      const normalizedName = normalizeRegionName(name)
+      return normalizedRegion.includes(normalizedName) || normalizedName.includes(normalizedRegion)
+    })
+  })
+}
+
+function normalizeRegionName(name) {
+  return name?.replace(/[시군구]$/, '').trim() || ''
 }

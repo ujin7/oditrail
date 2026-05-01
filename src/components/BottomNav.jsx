@@ -5,7 +5,7 @@ const menus = [
   { path: '/date-search', label: '날짜', icon: '▦' },
   { path: '/region-select', label: '지역', icon: '◇' },
   { path: '/explore', label: '탐색', icon: '⌕' },
-  { path: '/audio', label: '해설', icon: '▶' },
+  { path: '/journey', label: '여정', icon: '▶' },
 ]
 
 export default function BottomNav() {

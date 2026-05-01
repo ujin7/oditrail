@@ -1,12 +1,18 @@
 export function readSession(key) {
-  const value = sessionStorage.getItem(key)
-  return value ? JSON.parse(value) : null
+  const value = localStorage.getItem(key)
+  if (!value) return null
+
+  try {
+    return JSON.parse(value)
+  } catch {
+    return null
+  }
 }
 
 export function writeSession(key, value) {
-  sessionStorage.setItem(key, JSON.stringify(value))
+  localStorage.setItem(key, JSON.stringify(value))
 }
 
 export function removeSession(key) {
-  sessionStorage.removeItem(key)
+  localStorage.removeItem(key)
 }
