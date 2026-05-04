@@ -167,14 +167,6 @@ export default function Result() {
           </div>
         )}
 
-        {findAudioSpot(spot?.name) && (
-          <button
-            onClick={() => handleAudio(spot?.name)}
-            className="w-full bg-emerald-600 text-white py-4 rounded-2xl font-bold text-base mt-5"
-          >
-            오디오 해설 듣기
-          </button>
-        )}
       </div>
     </div>
   )
