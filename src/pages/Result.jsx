@@ -30,6 +30,10 @@ export default function Result() {
   const [completedItems, setCompletedItems] = useState(() => readCourseProgress(progressKey))
   const completedCount = course.filter(item => completedItems[getCourseItemId(item)]).length
   const progressPercent = course.length ? Math.round((completedCount / course.length) * 100) : 0
+  const recommendationReasons = useMemo(
+    () => getRecommendationReasons({ course, date, spot }),
+    [course, date, spot]
+  )
 
   const loadCourse = useCallback(async () => {
     try {
@@ -132,6 +136,22 @@ export default function Result() {
         )}
 
         <section className="bg-white border border-gray-100 rounded-2xl px-5 py-4 shadow-sm mb-5">
+          <p className="text-xs text-gray-400 mb-2">오늘의 추천 이유</p>
+          <h2 className="text-lg font-bold text-gray-800">데이터로 고른 하루 코스예요.</h2>
+          <div className="grid grid-cols-1 gap-2 mt-4">
+            {recommendationReasons.map(reason => (
+              <div key={reason.title} className="flex items-start gap-3 bg-gray-50 rounded-xl px-4 py-3">
+                <span className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${reason.dotClass}`} />
+                <div>
+                  <p className="text-sm font-semibold text-gray-800">{reason.title}</p>
+                  <p className="text-xs text-gray-500 mt-0.5 leading-relaxed">{reason.description}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="bg-white border border-gray-100 rounded-2xl px-5 py-4 shadow-sm mb-5">
           <div className="flex items-center justify-between mb-3">
             <div>
               <p className="text-xs text-gray-400">코스 진행률</p>
@@ -162,6 +182,7 @@ export default function Result() {
               const hasAudio = !!findAudioSpot(item.rlteTatsNm)
               const itemId = getCourseItemId(item)
               const isCompleted = !!completedItems[itemId]
+              const reasonBadges = getCourseItemReasonBadges(item, { hasAudio })
 
               return (
                 <div key={item.rlteTatsCd || `${item.rlteTatsNm}-${idx}`} className="flex gap-3 items-start">
@@ -194,6 +215,16 @@ export default function Result() {
                         <p className={`font-semibold mt-0.5 ${isCompleted ? 'text-gray-400 line-through' : 'text-gray-800'}`}>
                           {item.rlteTatsNm}
                         </p>
+                        <div className="flex flex-wrap gap-1 mt-2">
+                          {reasonBadges.map(badge => (
+                            <span
+                              key={badge.label}
+                              className={`text-xs px-2 py-1 rounded-full font-medium ${badge.className}`}
+                            >
+                              {badge.label}
+                            </span>
+                          ))}
+                        </div>
                         <p className="text-xs text-gray-400 mt-1">
                           눌러서 공식 오디오와 DB 체험 해설을 확인하세요.
                         </p>
@@ -235,6 +266,113 @@ function createDayCourse(items, selectedSpot) {
     .filter(Boolean)
     .slice(0, 6)
     .map((item, idx) => ({ ...item, order: idx + 1 }))
+}
+
+function getRecommendationReasons({ course, date, spot }) {
+  const audioCount = course.filter(item => findAudioSpot(item.rlteTatsNm)).length
+  const courseCount = course.length
+  const hasDateCongestion = date?.cnctrRate !== undefined
+  const spotName = spot?.name || '선택한 관광지'
+  const formattedDate = formatDateYmd(date?.baseYmd)
+  const reasons = [
+    hasDateCongestion
+      ? getCongestionReason({ date, formattedDate, spotName })
+      : {
+          title: `${spotName}을 중심으로 하루를 시작해요`,
+          description: '선택한 관광지를 첫 장면으로 두고, 주변에서 이어가기 좋은 장소를 함께 묶었습니다.',
+          dotClass: 'bg-emerald-500',
+        },
+    {
+      title: `${spotName}과 함께 방문하기 좋은 주변 장소를 연결했어요`,
+      description: '실제 연관 관광지 데이터를 기준으로 가까운 방문지를 포함해 이동 부담을 줄였습니다.',
+      dotClass: 'bg-sky-500',
+    },
+    getAudioReason({ audioCount, courseCount }),
+  ]
+
+  if (spot?.auxiliarySpot) {
+    reasons.push({
+      title: `${spot.auxiliarySpot.name}도 여정 안에 담았어요`,
+      description: '오디오 해설을 들을 수 있는 중심 코스를 유지하면서, 직접 고른 관광지도 함께 들를 수 있게 구성했습니다.',
+      dotClass: 'bg-amber-500',
+    })
+  }
+
+  return reasons
+}
+
+function getCongestionReason({ date, formattedDate, spotName }) {
+  const rate = Number(date.cnctrRate)
+
+  if (rate <= 30) {
+    return {
+      title: `오늘 ${spotName}은 여유로운 편이에요`,
+      description: `${formattedDate} 기준 혼잡도는 ${rate}%로 낮은 수준입니다. 여유로운 여행에 적합해요.`,
+      dotClass: 'bg-emerald-500',
+    }
+  }
+
+  if (rate <= 60) {
+    return {
+      title: `오늘 ${spotName}은 무난하게 둘러보기 좋아요`,
+      description: `${formattedDate} 기준 혼잡도는 ${rate}%로 보통 수준입니다. 크게 부담 없이 방문하기 좋은 날이에요.`,
+      dotClass: 'bg-emerald-500',
+    }
+  }
+
+  return {
+    title: `오늘 ${spotName}은 조금 붐빌 수 있어요`,
+    description: `${formattedDate} 기준 혼잡도는 ${rate}%로 높은 수준입니다. 오래 머무르기보다 핵심 장소 중심의 짧은 일정으로 추천했어요.`,
+    dotClass: 'bg-emerald-500',
+  }
+}
+
+function getAudioReason({ audioCount, courseCount }) {
+  if (audioCount >= 3) {
+    return {
+      title: '오디오 해설 중심으로 코스를 구성했어요',
+      description: `현재 코스 ${courseCount}곳 중 ${audioCount}곳에서 공식 오디오 해설을 들을 수 있습니다.`,
+      dotClass: 'bg-violet-500',
+    }
+  }
+
+  if (audioCount > 0) {
+    return {
+      title: '일부 장소에서 오디오 해설을 들을 수 있어요',
+      description: `현재 코스 ${courseCount}곳 중 ${audioCount}곳에서 공식 오디오 해설을 들을 수 있습니다.`,
+      dotClass: 'bg-violet-500',
+    }
+  }
+
+  return {
+    title: '오디오보다는 이동 동선을 중심으로 구성했어요',
+    description: `현재 코스 ${courseCount}곳에서는 공식 오디오보다 주변 방문 흐름과 쉬어가는 순서를 우선했습니다.`,
+    dotClass: 'bg-violet-500',
+  }
+}
+
+function getCourseItemReasonBadges(item, { hasAudio }) {
+  const badges = []
+
+  if (hasAudio) {
+    badges.push({ label: '공식 오디오', className: 'bg-emerald-50 text-emerald-600' })
+  }
+
+  if (item.experienceContent) {
+    badges.push({ label: '체험 콘텐츠', className: 'bg-teal-50 text-teal-600' })
+  }
+
+  if (item.rlteCtgryLclsNm === 'auxiliary') {
+    badges.push({ label: '선택 관광지', className: 'bg-amber-50 text-amber-600' })
+  } else if (isMealItemLike(item)) {
+    badges.push({ label: '식사 구간', className: 'bg-orange-50 text-orange-600' })
+  } else if (isRestItemLike(item)) {
+    badges.push({ label: '휴식 구간', className: 'bg-sky-50 text-sky-600' })
+  } else {
+    badges.push({ label: '연관 관광지', className: 'bg-gray-100 text-gray-500' })
+  }
+
+  return badges
 }
 
 function pickCategoryItems(items, selectedNames, predicate, fallbackFactory) {
@@ -329,6 +467,14 @@ function isRest(item) {
     name.includes('찻집') ||
     name.includes('휴게')
   )
+}
+
+function isMealItemLike(item) {
+  return item?.rlteCtgryLclsNm === '식사' || item?.rlteCtgryLclsNm === '음식'
+}
+
+function isRestItemLike(item) {
+  return item?.rlteCtgryLclsNm === '휴식'
 }
 
 function makeSelectedItem(selectedSpot) {
