@@ -1,4 +1,5 @@
-﻿const SERVICE_KEY = import.meta.env.VITE_TOUR_API_KEY
+﻿// 관광 API 호출
+const SERVICE_KEY = import.meta.env.VITE_TOUR_API_KEY
 const BASE = '/api'
 const isDev = import.meta.env.DEV
 
@@ -40,7 +41,7 @@ function debugLog(...args) {
   if (isDev) console.log(...args)
 }
 
-// 혼잡도 API
+// 혼잡도 API: 특정 관광지의 혼잡도 데이터를 가져옴
 export async function getCongestion({ areaCd, signguCd, tAtsNm }) {
   const params = createParams({
     numOfRows: 30,
@@ -53,6 +54,7 @@ export async function getCongestion({ areaCd, signguCd, tAtsNm }) {
   return readItems(body)
 }
 
+// 관광지 API: 특정 지역의 관광지 목록과 혼잡도 데이터를 가져옴
 export async function getSpotList({ areaCd, signguCd }) {
   const params = createParams({
     numOfRows: 1000,
@@ -64,7 +66,7 @@ export async function getSpotList({ areaCd, signguCd }) {
   return readItems(body)
 }
 
-// 연관 관광지 API
+// 연관 관광지 API: 특정 지역의 연관 관광지 목록을 가져옴
 export async function getRelatedSpots({ areaCd, signguCd }) {
   const now = new Date()
   now.setMonth(now.getMonth() - 1)
@@ -80,8 +82,13 @@ export async function getRelatedSpots({ areaCd, signguCd }) {
   return readItems(body)
 }
 
-// Odii 오디오 API
+// Odii 오디오 API: 특정 관광지에 대한 오디오 해설 정보를 가져옴
 export async function getAudioStories({ keyword, tid, tlid, langCode = 'ko' }) {
+  if (tid && tlid) {  //
+    const items = await getStoryBasedList({ tid, tlid, langCode })
+    return preferPlayable(items)
+  }
+
   const keywordCandidates = createKeywordCandidates(keyword)
   let fallbackItems = []
 
@@ -108,11 +115,6 @@ export async function getAudioStories({ keyword, tid, tlid, langCode = 'ko' }) {
       if (playable.length) return playable
       if (!fallbackItems.length && items.length) fallbackItems = items
     }
-  }
-
-  if (tid && tlid) {
-    const items = await getStoryBasedList({ tid, tlid, langCode })
-    return preferPlayable(items)
   }
 
   return preferPlayable(fallbackItems)
