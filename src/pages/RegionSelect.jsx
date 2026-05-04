@@ -1,6 +1,6 @@
 // 지역 선택 페이지: 사용자가 방문하고 싶은 경북 지역을 선택하는 화면
 import { useNavigate } from 'react-router-dom'
-import { REGIONS } from '../data/regions'
+import { FEATURED_REGIONS } from '../data/regions'
 import { writeSession } from '../utils/session'
 
 // 사용자가 방문하고 싶은 지역을 선택하면 세션에 저장하고 관광지 선택 페이지로 이동
@@ -20,11 +20,11 @@ export default function RegionSelect() {
           뒤로
         </button>
         <h1 className="text-2xl font-bold">지역 선택</h1>
-        <p className="text-emerald-200 text-sm mt-1">방문하고 싶은 경북 지역을 선택하세요.</p>
+        <p className="text-emerald-200 text-sm mt-1">현재는 경주, 안동, 구미, 청송을 중심으로 제공합니다.</p>
       </div>
 
       <div className="px-5 mt-5 flex flex-col gap-3">
-        {REGIONS.map(region => (
+        {FEATURED_REGIONS.map(region => (
           <button
             key={region.signguCd}
             onClick={() => handleSelect(region)}
