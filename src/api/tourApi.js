@@ -2,6 +2,8 @@
 const SERVICE_KEY = import.meta.env.VITE_TOUR_API_KEY
 const BASE = '/api'
 const isDev = import.meta.env.DEV
+const AUDIO_STORIES_CACHE_PREFIX = 'audioStories:v1:'
+const AUDIO_RATE_LIMIT = 'RATE_LIMIT'
 
 function createParams(params) {
   return new URLSearchParams({
@@ -15,7 +17,11 @@ function createParams(params) {
 
 async function fetchJson(url) {
   const res = await fetch(url)
-  if (!res.ok) throw new Error(`API 요청 실패: HTTP ${res.status}`)
+  if (!res.ok) {
+    const error = new Error(`API 요청 실패: HTTP ${res.status}`)
+    error.status = res.status
+    throw error
+  }
 
   const text = await res.text()
   debugLog('API 응답 원문:', text.slice(0, 500))
@@ -84,12 +90,36 @@ export async function getRelatedSpots({ areaCd, signguCd }) {
 
 // Odii 오디오 API: 특정 관광지에 대한 오디오 해설 정보를 가져옴
 export async function getAudioStories({ keyword, tid, tlid, langCode = 'ko' }) {
+  const cacheKey = makeAudioStoriesCacheKey({ keyword, tid, tlid, langCode })
+  const cached = readAudioStoriesCache(cacheKey)
+  if (cached) {
+    if (cached === AUDIO_RATE_LIMIT) {
+      const error = new Error('API 요청 실패: HTTP 429')
+      error.status = 429
+      throw error
+    }
+    return cached
+  }
+
+  try {
+    const stories = await loadAudioStories({ keyword, tid, tlid, langCode })
+    writeAudioStoriesCache(cacheKey, stories)
+    return stories
+  } catch (error) {
+    if (error.status === 429) {
+      writeAudioStoriesCache(cacheKey, AUDIO_RATE_LIMIT)
+    }
+    throw error
+  }
+}
+
+async function loadAudioStories({ keyword, tid, tlid, langCode }) {
   if (tid && tlid) {  //
     const items = await getStoryBasedList({ tid, tlid, langCode })
     return preferPlayable(items)
   }
 
-  const keywordCandidates = createKeywordCandidates(keyword)
+  const keywordCandidates = createKeywordCandidates(keyword).slice(0, 2)
   let fallbackItems = []
 
   for (const candidate of keywordCandidates) {
@@ -118,6 +148,36 @@ export async function getAudioStories({ keyword, tid, tlid, langCode = 'ko' }) {
   }
 
   return preferPlayable(fallbackItems)
+}
+
+function makeAudioStoriesCacheKey({ keyword, tid, tlid, langCode }) {
+  const target = tid && tlid ? `ids:${tid}:${tlid}` : `keyword:${normalizeCachePart(keyword)}`
+  return `${AUDIO_STORIES_CACHE_PREFIX}${langCode}:${target}`
+}
+
+function readAudioStoriesCache(cacheKey) {
+  if (typeof sessionStorage === 'undefined') return null
+
+  try {
+    const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null')
+    return cached?.value || null
+  } catch {
+    return null
+  }
+}
+
+function writeAudioStoriesCache(cacheKey, value) {
+  if (typeof sessionStorage === 'undefined') return
+
+  try {
+    sessionStorage.setItem(cacheKey, JSON.stringify({ value }))
+  } catch {
+    // 캐시 저장 실패는 API 동작에 영향을 주지 않습니다.
+  }
+}
+
+function normalizeCachePart(value = '') {
+  return String(value).replace(/\s+/g, ' ').trim()
 }
 
 async function getStorySearchList({ keyword, langCode }) {

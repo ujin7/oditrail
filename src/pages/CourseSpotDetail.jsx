@@ -71,6 +71,7 @@ export default function CourseSpotDetail() {
   const item = course[Number(index)]
   const [dbExperience, setDbExperience] = useState(null)
   const [officialAudioUrl, setOfficialAudioUrl] = useState('')
+  const [officialAudioError, setOfficialAudioError] = useState('')
   const [officialStories, setOfficialStories] = useState([])
   const [loading, setLoading] = useState(true)
   const [speaking, setSpeaking] = useState(false)
@@ -156,12 +157,14 @@ export default function CourseSpotDetail() {
           const nextStories = audioResult.stories || []
           setOfficialStories(prev => (areSameStories(prev, nextStories) ? prev : nextStories))
           setOfficialAudioUrl(prev => (prev === audioResult.url ? prev : audioResult.url))
+          setOfficialAudioError(prev => (prev === audioResult.error ? prev : audioResult.error || ''))
         }
       } catch (error) {
         console.warn('공식 오디오 조회 실패:', error)
         if (!ignore) {
           setOfficialStories(prev => (prev.length === 0 ? prev : []))
           setOfficialAudioUrl(prev => (prev === '' ? prev : ''))
+          setOfficialAudioError('공식 오디오를 불러오지 못했습니다.')
         }
       }
     }
@@ -266,6 +269,13 @@ export default function CourseSpotDetail() {
             {officialStories.length > 0 && (
               <p className="text-xs text-gray-400 mt-2">공식 스토리 {officialStories.length}개 중 재생 가능한 해설입니다.</p>
             )}
+          </section>
+        )}
+
+        {!officialAudioUrl && officialAudioError && (
+          <section className="bg-white border border-gray-100 rounded-2xl px-5 py-4 shadow-sm mb-4">
+            <p className="text-sm font-bold text-gray-800">공식 오디오 가이드</p>
+            <p className="text-xs text-gray-500 mt-1">{officialAudioError}</p>
           </section>
         )}
 
@@ -450,7 +460,7 @@ async function getOfficialAudioResult({ cacheKey, spot, spotKey }) {
   if (cachedAudio) {
     const url = cachedAudio === NO_AUDIO ? '' : cachedAudio
     console.log('officialAudioUrl:', url)
-    return { stories: [], url }
+    return { stories: [], url, error: '' }
   }
 
   if (!audioRequestCache.has(cacheKey)) {
@@ -479,19 +489,19 @@ async function fetchOfficialAudioResult({ cacheKey, spot, spotKey }) {
     console.log('audio stories:', [])
     console.log('officialAudioUrl:', directAudioUrl)
     writeAudioCache(cacheKey, directAudioUrl)
-    return { stories: [], url: directAudioUrl }
+    return { stories: [], url: directAudioUrl, error: '' }
   }
 
   if (!matchedAudioSpot) {
     console.log('no matched audio spot - skip official audio API')
     writeAudioCache(cacheKey, NO_AUDIO)
-    return { stories: [], url: '' }
+    return { stories: [], url: '', error: '' }
   }
 
   if (!matchedAudioSpot.tid || !matchedAudioSpot.tlid) {
     console.log('matched audio spot has no tid/tlid - skip official audio API')
     writeAudioCache(cacheKey, NO_AUDIO)
-    return { stories: [], url: '' }
+    return { stories: [], url: '', error: '' }
   }
 
   const stories = await getAudioStories({
@@ -514,6 +524,13 @@ async function fetchOfficialAudioResult({ cacheKey, spot, spotKey }) {
     } catch (error) {
       canCacheNoAudio = false
       console.warn('공식 오디오 키워드 재검색 실패:', error)
+      if (error.status === 429) {
+        return {
+          stories: nextStories,
+          url: '',
+          error: '공식 오디오를 불러오지 못했습니다.',
+        }
+      }
     }
   }
 
@@ -524,7 +541,7 @@ async function fetchOfficialAudioResult({ cacheKey, spot, spotKey }) {
     writeAudioCache(cacheKey, url || NO_AUDIO)
   }
 
-  return { stories: nextStories, url }
+  return { stories: nextStories, url, error: '' }
 }
 
 function findUrlDeep(value) {

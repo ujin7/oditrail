@@ -2,10 +2,16 @@ import { createClient } from '@supabase/supabase-js'
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
 const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+const supabaseEnvCheck = {
+  hasUrl: Boolean(supabaseUrl),
+  hasAnonKey: Boolean(supabaseKey),
+}
 const missingEnvKeys = [
   !supabaseUrl && 'VITE_SUPABASE_URL',
   !supabaseKey && 'VITE_SUPABASE_ANON_KEY',
 ].filter(Boolean)
+
+console.log('[Supabase env check]', supabaseEnvCheck)
 
 if (missingEnvKeys.length > 0) {
   console.warn(
