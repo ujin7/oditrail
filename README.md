@@ -44,6 +44,14 @@ VITE_SUPABASE_ANON_KEY=your_supabase_publishable_or_anon_key
 
 Vercel에서는 Vite dev server proxy가 적용되지 않으므로 `vercel.json`의 rewrite 설정으로 `/api/*` 요청을 공공데이터 API로 전달합니다.
 
+Vercel 프로젝트의 `Settings > Environment Variables`에도 로컬 `.env`와 같은 이름으로 아래 값을 등록해야 합니다.
+
+- `VITE_TOUR_API_KEY`
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_ANON_KEY`
+
+환경변수를 추가하거나 수정한 뒤에는 반드시 Vercel에서 다시 배포해야 빌드 결과에 반영됩니다. Supabase 키는 프론트엔드에서 사용 가능한 publishable/anon key만 등록하고, `service_role` 또는 secret key는 등록하지 마세요.
+
 ```json
 {
   "source": "/api/:path*",
