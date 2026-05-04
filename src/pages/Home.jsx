@@ -1,7 +1,8 @@
+// 메인 화면
 import { useNavigate } from 'react-router-dom'
 
 export default function Home() {
-  const navigate = useNavigate()
+  const navigate = useNavigate()  // 페이지 이동 함수
 
   return (
     <div className="pb-20 min-h-screen bg-gray-50">
@@ -14,7 +15,7 @@ export default function Home() {
       </div>
 
       <div className="px-5 mt-6 flex flex-col gap-4">
-        <button
+        <button // 날짜 기반 관광지 추천
           onClick={() => navigate('/date-search')}
           className="w-full bg-white rounded-3xl p-6 shadow-sm border border-gray-100 text-left active:bg-emerald-50 transition-colors"
         >
@@ -28,7 +29,7 @@ export default function Home() {
           </div>
         </button>
 
-        <button
+        <button // 지역 기반 관광지 추천
           onClick={() => navigate('/region-select')}
           className="w-full bg-white rounded-3xl p-6 shadow-sm border border-gray-100 text-left active:bg-emerald-50 transition-colors"
         >
