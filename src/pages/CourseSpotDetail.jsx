@@ -583,11 +583,13 @@ function findImageUrlDeep(value) {
 }
 
 function readAudioCache(cacheKey) {
+  if (typeof sessionStorage === 'undefined') return ''
+
   try {
-    const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null')
+    const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null')
     if (!cached) return ''
     if (cached.expiresAt && cached.expiresAt < Date.now()) {
-      localStorage.removeItem(cacheKey)
+      sessionStorage.removeItem(cacheKey)
       return ''
     }
     return cached.value || ''
@@ -597,10 +599,16 @@ function readAudioCache(cacheKey) {
 }
 
 function writeAudioCache(cacheKey, value) {
-  localStorage.setItem(cacheKey, JSON.stringify({
-    value,
-    expiresAt: Date.now() + AUDIO_CACHE_TTL,
-  }))
+  if (typeof sessionStorage === 'undefined') return
+
+  try {
+    sessionStorage.setItem(cacheKey, JSON.stringify({
+      value,
+      expiresAt: Date.now() + AUDIO_CACHE_TTL,
+    }))
+  } catch {
+    // 캐시 저장 실패는 화면 표시를 막지 않습니다.
+  }
 }
 
 function areSameStories(prevStories, nextStories) {
