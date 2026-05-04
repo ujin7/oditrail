@@ -37,21 +37,23 @@ export async function getExperienceRegionsFromDB() {
 
 export async function getExperienceContentsByRegionFromDB(regionName) {
   const keyword = regionName?.trim()
-  if (!keyword || !supabase) return []
+  if (!keyword) return []
+  if (!supabase) return getLocalExperienceContentsByRegion(keyword)
 
   try {
     const { data, error } = await supabase
       .from('experience_contents')
-      .select('title, region, intro, story, mission, question, tags')
+      .select('id, title, api_title, region, category, intro, story, mission, question, tags, thumbnail_url, image_url, sort_order')
       .eq('is_active', true)
       .ilike('region', `%${normalizeRegionName(keyword)}%`)
+      .order('sort_order', { ascending: true })
       .order('title', { ascending: true })
 
     if (error) throw error
-    return data || []
+    return data?.length ? data : getLocalExperienceContentsByRegion(keyword)
   } catch (error) {
     console.warn('Supabase 지역별 체험 콘텐츠 조회 실패:', error)
-    return []
+    return getLocalExperienceContentsByRegion(keyword)
   }
 }
 
@@ -64,7 +66,7 @@ export async function findExperienceContentFromDB(name) {
       .from('experience_contents')
       .select('*')
       .eq('is_active', true)
-      .eq('title', keyword)
+      .or(`title.eq.${keyword},api_title.eq.${keyword}`)
       .maybeSingle()
 
     if (exactError) throw exactError
@@ -74,7 +76,7 @@ export async function findExperienceContentFromDB(name) {
       .from('experience_contents')
       .select('*')
       .eq('is_active', true)
-      .ilike('title', `%${keyword}%`)
+      .or(`title.ilike.%${keyword}%,api_title.ilike.%${keyword}%`)
       .limit(1)
 
     if (partialError) throw partialError
@@ -89,7 +91,8 @@ export async function findExperienceContentFromDB(name) {
 
     return activeContents?.find(content => {
       const title = content.title?.trim()
-      return title && keyword.includes(title)
+      const apiTitle = content.api_title?.trim()
+      return (title && keyword.includes(title)) || (apiTitle && keyword.includes(apiTitle))
     }) || null
   } catch (error) {
     console.warn('Supabase 체험 콘텐츠 조회 실패:', error)
@@ -101,11 +104,19 @@ function normalizeRegionName(regionName) {
   return regionName.replace(/[시군구]$/, '')
 }
 
+function getLocalExperienceContentsByRegion(regionName) {
+  const keyword = normalizeRegionName(regionName)
+
+  return Object.values(experienceContents).filter(content => {
+    const region = normalizeRegionName(content.region || '')
+    return region.includes(keyword) || keyword.includes(region)
+  })
+}
+
 export function makeImmersiveScript({ spotName, apiScript, experience }) {
   const parts = []
 
   if (experience) {
-    parts.push(`${experience.title || spotName}에 도착했습니다.`)
     if (experience.intro) parts.push(experience.intro)
     if (experience.story) parts.push(experience.story)
     if (apiScript) parts.push(`공식 해설에서는 이렇게 소개합니다. ${apiScript}`)
@@ -114,11 +125,6 @@ export function makeImmersiveScript({ spotName, apiScript, experience }) {
   } else if (apiScript) {
     parts.push(`${spotName || '이 장소'}의 해설을 시작합니다.`)
     parts.push(apiScript)
-  } else {
-    parts.push(`${spotName || '이 장소'}에 도착했습니다.`)
-    parts.push('잠시 주변의 소리와 풍경에 집중해보세요. 발걸음을 늦추면 이 장소가 가진 분위기가 조금 더 선명하게 다가옵니다.')
-    parts.push('오늘의 미션입니다. 가장 인상적인 장면 하나를 마음속에 남겨보세요.')
-    parts.push('마지막 질문입니다. 이곳을 떠올렸을 때 가장 먼저 생각나는 감각은 무엇인가요?')
   }
 
   return parts.filter(Boolean).join('\n\n')
