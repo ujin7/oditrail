@@ -1,5 +1,5 @@
-﻿// 코스 결과
-import { useCallback, useEffect, useState } from 'react'
+// 코스 결과
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { findAudioSpot } from '../api/audioSpots'
 import { getRelatedSpots, getSpotList } from '../api/tourApi'
@@ -23,6 +23,14 @@ export default function Result() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
+  const progressKey = useMemo(
+    () => `courseProgress:${spot?.name || 'unknown'}:${date?.baseYmd || 'no-date'}`,
+    [date?.baseYmd, spot?.name]
+  )
+  const [completedItems, setCompletedItems] = useState(() => readCourseProgress(progressKey))
+  const completedCount = course.filter(item => completedItems[getCourseItemId(item)]).length
+  const progressPercent = course.length ? Math.round((completedCount / course.length) * 100) : 0
+
   const loadCourse = useCallback(async () => {
     try {
       const relatedItems = await getRelatedSpots({ areaCd: spot.areaCd, signguCd: spot.signguCd })
@@ -35,6 +43,7 @@ export default function Result() {
       }
 
       setCourse(nextCourse)
+      writeSession('selectedCourse', nextCourse)
     } catch (e) {
       setError(e.message)
     } finally {
@@ -52,14 +61,18 @@ export default function Result() {
     return () => clearTimeout(timer)
   }, [loadCourse, navigate, spot])
 
-  function handleAudio(name) {
-    const audioSpot = findAudioSpot(name)
-    if (audioSpot) {
-      writeSession('audioSpot', audioSpot)
-    } else {
-      sessionStorage.setItem('audioKeyword', name)
-    }
-    window.open('/audio', '_blank')
+  function handleToggleComplete(item) {
+    const itemId = getCourseItemId(item)
+    setCompletedItems(prev => {
+      const next = { ...prev, [itemId]: !prev[itemId] }
+      writeCourseProgress(progressKey, next)
+      return next
+    })
+  }
+
+  function handleOpenDetail(index) {
+    writeSession('selectedCourse', course)
+    navigate(`/course-spot/${index}`)
   }
 
   if (loading) {
@@ -118,6 +131,26 @@ export default function Result() {
           </div>
         )}
 
+        <section className="bg-white border border-gray-100 rounded-2xl px-5 py-4 shadow-sm mb-5">
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <p className="text-xs text-gray-400">코스 진행률</p>
+              <p className="text-lg font-bold text-gray-800">
+                {completedCount} / {course.length} 완료 ({progressPercent}%)
+              </p>
+            </div>
+            <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-full">
+              체크리스트
+            </span>
+          </div>
+          <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-emerald-600 transition-all"
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
+        </section>
+
         <h2 className="text-sm font-semibold text-gray-500 mb-4">추천 하루 코스</h2>
         {course.length === 0 ? (
           <p className="text-center text-gray-400 mt-10">
@@ -127,18 +160,30 @@ export default function Result() {
           <div className="flex flex-col gap-3">
             {course.map((item, idx) => {
               const hasAudio = !!findAudioSpot(item.rlteTatsNm)
+              const itemId = getCourseItemId(item)
+              const isCompleted = !!completedItems[itemId]
+
               return (
                 <div key={item.rlteTatsCd || `${item.rlteTatsNm}-${idx}`} className="flex gap-3 items-start">
                   <div className="flex flex-col items-center">
-                    <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center text-sm font-bold shrink-0">
-                      {item.order}
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleComplete(item)}
+                      aria-label={`${item.rlteTatsNm} 완료 여부 변경`}
+                      className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0 transition-colors ${
+                        isCompleted ? 'bg-emerald-600 text-white' : 'bg-white border border-emerald-200 text-emerald-600'
+                      }`}
+                    >
+                      {isCompleted ? '✓' : item.order}
+                    </button>
                     {idx < course.length - 1 && <div className="w-0.5 h-6 bg-emerald-200 mt-1" />}
                   </div>
 
                   <button
-                    onClick={() => handleAudio(item.rlteTatsNm)}
-                    className="flex-1 bg-white border border-gray-100 rounded-2xl px-4 py-3 shadow-sm mb-2 text-left"
+                    onClick={() => handleOpenDetail(idx)}
+                    className={`flex-1 bg-white border rounded-2xl px-4 py-3 shadow-sm mb-2 text-left transition-colors ${
+                      isCompleted ? 'border-emerald-100 opacity-70' : 'border-gray-100 active:bg-emerald-50'
+                    }`}
                   >
                     <div className="flex items-center justify-between gap-3">
                       <div>
@@ -146,19 +191,23 @@ export default function Result() {
                           {CATEGORY_LABELS[item.rlteCtgryLclsNm] || item.rlteCtgryLclsNm}
                           {item.rlteCtgryMclsNm ? ` · ${item.rlteCtgryMclsNm}` : ''}
                         </span>
-                        <p className="font-semibold text-gray-800 mt-0.5">{item.rlteTatsNm}</p>
+                        <p className={`font-semibold mt-0.5 ${isCompleted ? 'text-gray-400 line-through' : 'text-gray-800'}`}>
+                          {item.rlteTatsNm}
+                        </p>
+                        <p className="text-xs text-gray-400 mt-1">
+                          눌러서 공식 오디오와 DB 체험 해설을 확인하세요.
+                        </p>
                       </div>
-                      {hasAudio && (
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            handleAudio(item.rlteTatsNm)
-                          }}
-                          className="text-xs bg-emerald-50 text-emerald-600 px-3 py-1.5 rounded-lg font-medium shrink-0"
-                        >
-                          해설
-                        </button>
-                      )}
+                      <div className="flex flex-col items-end gap-1 shrink-0">
+                        {hasAudio && (
+                          <span className="text-xs bg-emerald-50 text-emerald-600 px-3 py-1.5 rounded-lg font-medium">
+                            공식 오디오
+                          </span>
+                        )}
+                        {isCompleted && (
+                          <span className="text-xs text-emerald-600 font-semibold">완료</span>
+                        )}
+                      </div>
                     </div>
                   </button>
                 </div>
@@ -166,7 +215,6 @@ export default function Result() {
             })}
           </div>
         )}
-
       </div>
     </div>
   )
@@ -224,6 +272,7 @@ function pickTourSpots(items, selectedSpot, selectedNames) {
 
 function toRelatedTourItems(items) {
   return uniqueByName(items).map(item => ({
+    ...item,
     rlteTatsCd: item.tAtsCd || item.tAtsNm,
     rlteTatsNm: item.tAtsNm,
     rlteCtgryLclsNm: '관광지',
@@ -292,6 +341,8 @@ function makeSelectedItem(selectedSpot) {
     rlteTatsNm: name,
     rlteCtgryLclsNm: auxiliary ? 'auxiliary' : '관광지',
     rlteCtgryMclsNm: auxiliary?.area || selectedSpot.area,
+    audioSpot: selectedSpot.audioSpot || findAudioSpot(name),
+    experienceContent: selectedSpot.experienceContent || null,
   }
 }
 
@@ -305,4 +356,18 @@ function makeScheduleItem(id, name, category, area) {
   }
 }
 
+function getCourseItemId(item) {
+  return item.rlteTatsCd || `${item.order}-${item.rlteTatsNm}`
+}
 
+function readCourseProgress(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key) || '{}')
+  } catch {
+    return {}
+  }
+}
+
+function writeCourseProgress(key, value) {
+  localStorage.setItem(key, JSON.stringify(value))
+}
