@@ -1,3 +1,4 @@
+// 개발 환경 설정
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -24,6 +25,7 @@ export default defineConfig({
       },
     }),
   ],
+  // API 프록시 설정
   server: {
     proxy: {
       '/api': {
