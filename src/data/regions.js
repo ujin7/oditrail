@@ -9,7 +9,6 @@ export const REGIONS = [
   { name: '문경시', areaCd: '47', signguCd: '47280' },
   { name: '경산시', areaCd: '47', signguCd: '47290' },
   { name: '의성군', areaCd: '47', signguCd: '47730' },
-  { name: '청송군', areaCd: '47', signguCd: '47750' },
   { name: '영양군', areaCd: '47', signguCd: '47760' },
   { name: '영덕군', areaCd: '47', signguCd: '47770' },
   { name: '청도군', areaCd: '47', signguCd: '47820' },
@@ -26,5 +25,4 @@ export const FEATURED_REGIONS = [
   { name: '경주시', areaCd: '47', signguCd: '47130' },
   { name: '안동시', areaCd: '47', signguCd: '47170' },
   { name: '구미시', areaCd: '47', signguCd: '47190' },
-  { name: '청송군', areaCd: '47', signguCd: '47750' },
 ]

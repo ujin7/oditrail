@@ -4,7 +4,7 @@ const BASE = 'https://apis.data.go.kr/B551011'
 const NUM_OF_ROWS = Number(process.env.AUDIO_SPOTS_ROWS || 100)
 const DELAY_MS = Number(process.env.AUDIO_SPOTS_DELAY_MS || 700)
 const VERIFY_STORIES = process.env.AUDIO_SPOTS_VERIFY_STORIES !== 'false'
-const TARGET_REGIONS = ['경주시', '구미시', '안동시', '청송군']
+const TARGET_REGIONS = ['경주시', '구미시', '안동시']
 
 const SERVICE_KEY = process.env.VITE_TOUR_API_KEY || await readEnvValue('VITE_TOUR_API_KEY')
 

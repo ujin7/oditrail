@@ -12,16 +12,16 @@ storyBasedList 응답에 audioUrl 값이 없음 = 해설 텍스트는 있을 수
 검증일:
 
 ```txt
-2026-05-05
+2026-05-06
 ```
 
 ## 요약
 
 | 구분 | 개수 |
 |---|---:|
-| 전체 tid/tlid 후보 | 74 |
+| 전체 tid/tlid 후보 | 72 |
 | 실제 mp3 audioUrl 확인 | 45 |
-| audioUrl 없음 | 29 |
+| audioUrl 없음 | 27 |
 | 검증 실패 | 0 |
 
 ## 지역별 mp3 확인 개수
@@ -31,7 +31,6 @@ storyBasedList 응답에 audioUrl 값이 없음 = 해설 텍스트는 있을 수
 | 경주시 | 32 |
 | 구미시 | 1 |
 | 안동시 | 12 |
-| 청송군 | 0 |
 | 합계 | 45 |
 
 ---
@@ -40,67 +39,63 @@ storyBasedList 응답에 audioUrl 값이 없음 = 해설 텍스트는 있을 수
 
 ### 경주시
 
-| 장소명 | tid | tlid | audioUrl 수 | 첫 번째 audioUrl |
+| 장소명 | tid | tlid | audioUrl 수 | 전체 audioUrl |
 |---|---:|---:|---:|---|
-| 감은사지 | 6 | 20 | 2 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/160.mp3` |
-| 경주 감포 해국길 | 3689 | 6069 | 1 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/20410.mp3` |
-| 경주 계림 | 2971 | 4627 | 2 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16129.mp3` |
-| 경주 교촌한옥마을 - 월정교 - 남산자락도로 | 3711 | 6160 | 1 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/20495.mp3` |
-| 경주 국민힐링파크 | 3687 | 6067 | 1 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/20408.mp3` |
-| 경주 나정 | 2970 | 4626 | 2 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16127.mp3` |
-| 경주 대릉원 | 2960 | 4616 | 6 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16102.mp3` |
-| 경주 대릉원 | 3684 | 6064 | 1 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/20396.mp3` |
-| 경주 도리마을 | 3690 | 6070 | 1 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/20411.mp3` |
-| 경주 불국사 | 2 | 5 | 13 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16101.mp3` |
-| 경주 삼릉숲 | 3691 | 6071 | 1 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/20412.mp3` |
-| 경주 석굴암 석굴 | 2983 | 4639 | 6 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16095.mp3` |
-| 경주 양남 주상절리 전망대 | 3226 | 4947 | 1 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16785.mp3` |
-| 경주 오릉 | 2973 | 4629 | 3 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16136.mp3` |
-| 경주 옥산서원 | 2962 | 4618 | 1 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16176.mp3` |
-| 경주 옥산서원 | 3688 | 6068 | 1 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/20409.mp3` |
-| 경주 월성 | 2972 | 4628 | 5 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16131.mp3` |
-| 경주 첨성대 | 2967 | 4623 | 1 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16113.mp3` |
-| 경주 포석정지 | 2969 | 4625 | 1 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16126.mp3` |
-| 경주 황룡사지 | 2974 | 4630 | 4 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16139.mp3` |
-| 경주, 동궁과 월지 (나레이션 - 김윤주, 박세진) | 3736 | 6319 | 1 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/20706.mp3` |
-| 괘릉 | 4 | 13 | 3 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/511.mp3` |
-| 김유신묘 | 16 | 52 | 3 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/748.mp3` |
-| 동궁과 월지 | 2961 | 4617 | 5 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16108.mp3` |
-| 무열왕릉 | 14 | 46 | 3 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/707.mp3` |
-| 문무대왕릉 | 7 | 23 | 2 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/162.mp3` |
-| 분황사 | 9 | 30 | 5 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/607.mp3` |
-| 선덕여왕릉 | 15 | 49 | 3 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/727.mp3` |
-| 신라 역사 여행 | 3415 | 5189 | 6 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16373.mp3` |
-| 월정교 | 3334 | 5052 | 1 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/17104.mp3` |
-| 전설따라 설화따라-경주시 | 2834 | 4091 | 1 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/676.mp3` |
-| MCY 파크 | 3286 | 5005 | 1 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/17063.mp3` |
+| 감은사지 | 6 | 20 | 2 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/160.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/6611.mp3> |
+| 경주 감포 해국길 | 3689 | 6069 | 1 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/20410.mp3> |
+| 경주 계림 | 2971 | 4627 | 2 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16129.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16130.mp3> |
+| 경주 교촌한옥마을 - 월정교 - 남산자락도로 | 3711 | 6160 | 1 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/20495.mp3> |
+| 경주 국민힐링파크 | 3687 | 6067 | 1 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/20408.mp3> |
+| 경주 나정 | 2970 | 4626 | 2 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16127.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16128.mp3> |
+| 경주 대릉원 | 2960 | 4616 | 6 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16102.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16103.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16104.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16105.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16106.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16107.mp3> |
+| 경주 대릉원 | 3684 | 6064 | 1 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/20396.mp3> |
+| 경주 도리마을 | 3690 | 6070 | 1 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/20411.mp3> |
+| 경주 불국사 | 2 | 5 | 13 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16101.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/410.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/418.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/421.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/430.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/436.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/443.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/450.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/455.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/458.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/462.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/478.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/474.mp3> |
+| 경주 삼릉숲 | 3691 | 6071 | 1 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/20412.mp3> |
+| 경주 석굴암 석굴 | 2983 | 4639 | 6 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16095.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16096.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16097.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16098.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16099.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16100.mp3> |
+| 경주 양남 주상절리 전망대 | 3226 | 4947 | 1 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16785.mp3> |
+| 경주 오릉 | 2973 | 4629 | 3 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16136.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16137.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16138.mp3> |
+| 경주 옥산서원 | 2962 | 4618 | 1 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16176.mp3> |
+| 경주 옥산서원 | 3688 | 6068 | 1 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/20409.mp3> |
+| 경주 월성 | 2972 | 4628 | 5 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16131.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16132.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16133.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16134.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16135.mp3> |
+| 경주 첨성대 | 2967 | 4623 | 1 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16113.mp3> |
+| 경주 포석정지 | 2969 | 4625 | 1 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16126.mp3> |
+| 경주 황룡사지 | 2974 | 4630 | 4 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16139.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16140.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16141.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16142.mp3> |
+| 경주, 동궁과 월지 (나레이션 - 김윤주, 박세진) | 3736 | 6319 | 1 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/20706.mp3> |
+| 괘릉 | 4 | 13 | 3 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/511.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/518.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/523.mp3> |
+| 김유신묘 | 16 | 52 | 3 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/748.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/754.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/758.mp3> |
+| 동궁과 월지 | 2961 | 4617 | 5 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16108.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16109.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16110.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16111.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16112.mp3> |
+| 무열왕릉 | 14 | 46 | 3 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/707.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/714.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/720.mp3> |
+| 문무대왕릉 | 7 | 23 | 2 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/162.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/6599.mp3> |
+| 분황사 | 9 | 30 | 5 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/607.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/612.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/617.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/622.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/627.mp3> |
+| 선덕여왕릉 | 15 | 49 | 3 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/727.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/729.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/732.mp3> |
+| 신라 역사 여행 | 3415 | 5189 | 6 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16373.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16399.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16380.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16398.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16379.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16350.mp3> |
+| 월정교 | 3334 | 5052 | 1 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/17104.mp3> |
+| 전설따라 설화따라-경주시 | 2834 | 4091 | 1 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/676.mp3> |
+| MCY 파크 | 3286 | 5005 | 1 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/17063.mp3> |
 
 ### 구미시
 
-| 장소명 | tid | tlid | audioUrl 수 | 첫 번째 audioUrl |
+| 장소명 | tid | tlid | audioUrl 수 | 전체 audioUrl |
 |---|---:|---:|---:|---|
-| 열린관광지 - 구미 | 3511 | 5323 | 2 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/18984.mp3` |
+| 열린관광지 - 구미 | 3511 | 5323 | 2 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/18984.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/18985.mp3> |
 
 ### 안동시
 
-| 장소명 | tid | tlid | audioUrl 수 | 첫 번째 audioUrl |
+| 장소명 | tid | tlid | audioUrl 수 | 전체 audioUrl |
 |---|---:|---:|---:|---|
-| 구룡마을 | 2902 | 4487 | 1 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/14555.mp3` |
-| 선성 수상길 | 3336 | 5054 | 1 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/17100.mp3` |
-| 안동 | 2881 | 4449 | 9 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/15227.mp3` |
-| 안동 관광택시 | 2929 | 4567 | 12 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/15444.mp3` |
-| 안동 하회마을 | 3692 | 6072 | 1 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/20413.mp3` |
-| 안동구시장 | 3275 | 4996 | 1 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16834.mp3` |
-| 안동찜닭 골목 | 3610 | 5601 | 1 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/19681.mp3` |
-| 열린관광지 - 안동 | 3514 | 5326 | 2 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/18990.mp3` |
-| 조선 역사 여행 | 3413 | 5187 | 12 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16353.mp3` |
-| 하회마을 | 45 | 143 | 1 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/18747.mp3` |
-| 학가산 석탑 | 2901 | 4483 | 1 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/14554.mp3` |
-| 한국의 전통문화 | 3411 | 5185 | 10 | `https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16375.mp3` |
-
-### 청송군
-
-현재 검증된 공식 mp3 `audioUrl`이 있는 장소가 없다.
+| 구룡마을 | 2902 | 4487 | 1 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/14555.mp3> |
+| 선성 수상길 | 3336 | 5054 | 1 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/17100.mp3> |
+| 안동 | 2881 | 4449 | 9 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/15227.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/15228.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/15229.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/15230.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/15231.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/15232.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/15233.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/15234.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/15235.mp3> |
+| 안동 관광택시 | 2929 | 4567 | 12 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/15444.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/15448.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/15452.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/15456.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/15460.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/15464.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/15468.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/15472.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/15476.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/15480.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/15484.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/15488.mp3> |
+| 안동 하회마을 | 3692 | 6072 | 1 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/20413.mp3> |
+| 안동구시장 | 3275 | 4996 | 1 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16834.mp3> |
+| 안동찜닭 골목 | 3610 | 5601 | 1 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/19681.mp3> |
+| 열린관광지 - 안동 | 3514 | 5326 | 2 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/18990.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/18991.mp3> |
+| 조선 역사 여행 | 3413 | 5187 | 12 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16353.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16358.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16356.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16372.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16376.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16374.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16389.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16407.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16349.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16351.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16414.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16416.mp3> |
+| 하회마을 | 45 | 143 | 1 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/18747.mp3> |
+| 학가산 석탑 | 2901 | 4483 | 1 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/14554.mp3> |
+| 한국의 전통문화 | 3411 | 5185 | 10 | <https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16375.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/16394.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/18626.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/18627.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/18628.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/18629.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/18630.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/18631.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/18632.mp3><br><https://sfj608538-sfj608538.ktcdn.co.kr/file/audio/56/18633.mp3> |
 
 ---
 
@@ -150,9 +145,3 @@ storyBasedList 응답에 audioUrl 값이 없음 = 해설 텍스트는 있을 수
 | 안동호 | 390 | 1184 |
 | 퇴계오솔길 | 388 | 1182 |
 
-### 청송군
-
-| 장소명 | tid | tlid |
-|---|---:|---:|
-| 주산지 | 400 | 1194 |
-| 주왕산국립공원 | 3508 | 5317 |

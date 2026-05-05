@@ -57,7 +57,7 @@ const IMAGE_URL_KEYS = [
 ]
 const NO_AUDIO = 'NO_AUDIO'
 const AUDIO_CACHE_TTL = 1000 * 60 * 60
-const AUDIO_CACHE_PREFIX = 'officialAudio:v5:'
+const AUDIO_CACHE_PREFIX = 'officialAudio:v6:'
 const audioRequestCache = new Map()
 
 export default function CourseSpotDetail() {
@@ -85,6 +85,10 @@ export default function CourseSpotDetail() {
   const displayTitle = content?.title || item?.rlteTatsNm
   const officialStory = useMemo(
     () => officialStories.find(story => getOfficialAudioUrl(story)) || officialStories[0],
+    [officialStories]
+  )
+  const playableOfficialStories = useMemo(
+    () => getPlayableOfficialStories(officialStories),
     [officialStories]
   )
   const officialImageUrl = getOfficialImageUrl(officialStory)
@@ -257,10 +261,23 @@ export default function CourseSpotDetail() {
               <p className="text-xs text-gray-400 mt-1">{officialTitle}</p>
             )}
             <p className="text-xs text-gray-500 mt-1 mb-3">한국관광공사에서 제공하는 공식 관광 해설입니다.</p>
-            <audio controls preload="none" src={officialAudioUrl} className="w-full" />
-            {officialStories.length > 0 && (
-              <p className="text-xs text-gray-400 mt-2">공식 스토리 {officialStories.length}개 중 재생 가능한 해설입니다.</p>
+            {playableOfficialStories.length > 0 ? (
+              <div className="flex flex-col gap-3">
+                {playableOfficialStories.map((story, idx) => (
+                  <div key={getStoryIdentity(story) || `${getOfficialAudioUrl(story)}-${idx}`}>
+                    <p className="text-xs font-semibold text-gray-500 mb-1">
+                      {getStoryTitle(story, idx)}
+                    </p>
+                    <audio controls preload="none" src={getOfficialAudioUrl(story)} className="w-full" />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <audio controls preload="none" src={officialAudioUrl} className="w-full" />
             )}
+            <p className="text-xs text-gray-400 mt-2">
+              재생 가능한 공식 오디오 {playableOfficialStories.length || 1}개를 표시합니다.
+            </p>
           </section>
         )}
 
@@ -450,9 +467,18 @@ function getOfficialImageUrl(item) {
 async function getOfficialAudioResult({ cacheKey, spot, spotKey }) {
   const cachedAudio = readAudioCache(cacheKey)
   if (cachedAudio) {
-    const url = cachedAudio === NO_AUDIO ? '' : cachedAudio
+    if (cachedAudio === NO_AUDIO) {
+      console.log('officialAudioUrl:', '')
+      return { stories: [], url: '', error: '' }
+    }
+
+    const url = typeof cachedAudio === 'string' ? cachedAudio : cachedAudio.url || ''
     console.log('officialAudioUrl:', url)
-    return { stories: [], url, error: '' }
+    return {
+      stories: typeof cachedAudio === 'string' ? [] : cachedAudio.stories || [],
+      url,
+      error: typeof cachedAudio === 'string' ? '' : cachedAudio.error || '',
+    }
   }
 
   if (!audioRequestCache.has(cacheKey)) {
@@ -480,8 +506,13 @@ async function fetchOfficialAudioResult({ cacheKey, spot, spotKey }) {
   if (directAudioUrl) {
     console.log('audio stories:', [])
     console.log('officialAudioUrl:', directAudioUrl)
-    writeAudioCache(cacheKey, directAudioUrl)
-    return { stories: [], url: directAudioUrl, error: '' }
+    const directStory = {
+      title: matchedAudioSpot?.title || spotKey,
+      audioUrl: directAudioUrl,
+    }
+    const result = { stories: [directStory], url: directAudioUrl, error: '' }
+    writeAudioCache(cacheKey, result)
+    return result
   }
 
   if (!matchedAudioSpot) {
@@ -502,8 +533,8 @@ async function fetchOfficialAudioResult({ cacheKey, spot, spotKey }) {
     langCode: 'ko',
   })
   let nextStories = stories || []
-  let firstPlayableStory = nextStories.find(story => getOfficialAudioUrl(story))
-  let url = getOfficialAudioUrl(firstPlayableStory)
+  let playableStories = getPlayableOfficialStories(nextStories)
+  let url = getOfficialAudioUrl(playableStories[0])
   let canCacheNoAudio = true
 
   if (!url) {
@@ -511,8 +542,8 @@ async function fetchOfficialAudioResult({ cacheKey, spot, spotKey }) {
       console.log('storyBasedList 오디오 없음 - keyword 재검색:', spotKey)
       const fallbackStories = await getAudioStories({ keyword: spotKey, langCode: 'ko' })
       nextStories = fallbackStories || []
-      firstPlayableStory = nextStories.find(story => getOfficialAudioUrl(story))
-      url = getOfficialAudioUrl(firstPlayableStory)
+      playableStories = getPlayableOfficialStories(nextStories)
+      url = getOfficialAudioUrl(playableStories[0])
     } catch (error) {
       canCacheNoAudio = false
       console.warn('공식 오디오 키워드 재검색 실패:', error)
@@ -529,11 +560,13 @@ async function fetchOfficialAudioResult({ cacheKey, spot, spotKey }) {
   console.log('audio stories:', nextStories)
   console.log('officialAudioUrl:', url)
 
+  const result = { stories: playableStories.length ? playableStories : nextStories, url, error: '' }
+
   if (url || canCacheNoAudio) {
-    writeAudioCache(cacheKey, url || NO_AUDIO)
+    writeAudioCache(cacheKey, url ? result : NO_AUDIO)
   }
 
-  return { stories: nextStories, url, error: '' }
+  return result
 }
 
 function findUrlDeep(value) {
@@ -615,6 +648,21 @@ function areSameStories(prevStories, nextStories) {
 function getStoryIdentity(story) {
   if (!story) return ''
   return story.stlid || story.tlid || story.tid || story.title || story.name || getOfficialAudioUrl(story)
+}
+
+function getPlayableOfficialStories(stories = []) {
+  const map = new Map()
+
+  stories.forEach(story => {
+    const url = getOfficialAudioUrl(story)
+    if (url && !map.has(url)) map.set(url, story)
+  })
+
+  return [...map.values()]
+}
+
+function getStoryTitle(story, index) {
+  return story?.audioTitle || story?.title || story?.name || `공식 오디오 ${index + 1}`
 }
 
 function isLikelyAudioUrlKey(key) {

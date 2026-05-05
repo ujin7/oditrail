@@ -1,7 +1,7 @@
 import { experienceContents } from '../data/experienceContents'
 import { supabase } from '../lib/supabase'
 
-export const EXPERIENCE_REGION_FALLBACKS = ['구미', '청송', '안동', '경주']
+export const EXPERIENCE_REGION_FALLBACKS = ['구미', '안동', '경주']
 
 export function findExperienceContent(name) {
   const keyword = name?.trim()

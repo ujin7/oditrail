@@ -20,7 +20,7 @@ export default function RegionSelect() {
           뒤로
         </button>
         <h1 className="text-2xl font-bold">지역 선택</h1>
-        <p className="text-emerald-200 text-sm mt-1">현재는 경주, 안동, 구미, 청송을 중심으로 제공합니다.</p>
+        <p className="text-emerald-200 text-sm mt-1">현재는 경주, 안동, 구미를 중심으로 제공합니다.</p>
       </div>
 
       <div className="px-5 mt-5 flex flex-col gap-3">

@@ -6,6 +6,7 @@ import { getRelatedSpots, getSpotList } from '../api/tourApi'
 import { formatDateYmd, getCongestionColor, getCongestionLabel } from '../utils/congestion'
 import { getCourseCategoryLabel, isMealItem, isRestItem } from '../utils/course'
 import { createCongestionInsight, getRecommendationReasons } from '../utils/courseInsights'
+import { generateCourse } from '../utils/generateCourse'
 import { readSession, writeSession } from '../utils/session'
 
 export default function Result() {
@@ -28,12 +29,7 @@ export default function Result() {
         getRelatedSpots({ areaCd: spot.areaCd, signguCd: spot.signguCd }),
         getSpotList({ areaCd: spot.areaCd, signguCd: spot.signguCd }),
       ])
-      let nextCourse = createDayCourse(relatedItems, spot)
-
-      if (nextCourse.length < 4) {
-        const fallbackItems = toRelatedTourItems(spotItems)
-        nextCourse = createDayCourse([...relatedItems, ...fallbackItems], spot)
-      }
+      const nextCourse = generateCourse(spot, relatedItems, spotItems)
 
       setCourse(nextCourse)
       setCongestionInsight(createCongestionInsight({ date, spot, spotItems }))
@@ -194,6 +190,7 @@ export default function Result() {
                     <div className="flex items-center justify-between gap-3">
                       <div>
                         <span className="text-xs text-gray-400">
+                          {item.timeLabel ? `${item.timeLabel} · ` : ''}
                           {getCourseCategoryLabel(item.rlteCtgryLclsNm)}
                           {item.rlteCtgryMclsNm ? ` · ${item.rlteCtgryMclsNm}` : ''}
                         </span>
@@ -233,23 +230,6 @@ export default function Result() {
   )
 }
 
-function createDayCourse(items, selectedSpot) {
-  const selected = makeSelectedItem(selectedSpot)
-  const selectedNames = new Set([selected?.rlteTatsNm].filter(Boolean))
-  const tourSpots = pickTourSpots(items, selectedSpot, selectedNames)
-  tourSpots.forEach(item => selectedNames.add(item.rlteTatsNm))
-
-  const foods = pickCategoryItems(items, selectedNames, isFood, () => makeScheduleItem('meal', '점심 식사', '식사', selectedSpot.area))
-  foods.forEach(item => selectedNames.add(item.rlteTatsNm))
-
-  const rests = pickCategoryItems(items, selectedNames, isRest, () => makeScheduleItem('rest', '휴식 / 카페', '휴식', selectedSpot.area))
-
-  return [selected, foods[0], tourSpots[0], rests[0], tourSpots[1]]
-    .filter(Boolean)
-    .slice(0, 6)
-    .map((item, idx) => ({ ...item, order: idx + 1 }))
-}
-
 function getCourseItemReasonBadges(item, { hasAudio }) {
   const badges = []
 
@@ -272,123 +252,4 @@ function getCourseItemReasonBadges(item, { hasAudio }) {
   }
 
   return badges
-}
-
-function pickCategoryItems(items, selectedNames, predicate, fallbackFactory) {
-  const picked = uniqueByName(items.filter(predicate))
-    .filter(item => !selectedNames.has(item.rlteTatsNm))
-    .slice(0, 1)
-
-  return picked.length ? picked : [fallbackFactory()]
-}
-
-function pickTourSpots(items, selectedSpot, selectedNames) {
-  const excludedNames = new Set([
-    ...selectedNames,
-    selectedSpot?.name,
-    selectedSpot?.auxiliarySpot?.name,
-  ].filter(Boolean))
-
-  const tourItems = uniqueByName(items.filter(isTour))
-  const audioTours = tourItems
-    .filter(item => findAudioSpot(item.rlteTatsNm))
-    .filter(item => !excludedNames.has(item.rlteTatsNm))
-
-  const otherTours = tourItems
-    .filter(item => !findAudioSpot(item.rlteTatsNm))
-    .filter(item => !excludedNames.has(item.rlteTatsNm))
-
-  const fallbackPlaces = uniqueByName(items)
-    .filter(item => item.rlteTatsNm)
-    .filter(item => !excludedNames.has(item.rlteTatsNm))
-    .filter(item => !audioTours.some(tour => tour.rlteTatsNm === item.rlteTatsNm))
-    .filter(item => !otherTours.some(tour => tour.rlteTatsNm === item.rlteTatsNm))
-
-  return [...audioTours, ...otherTours, ...fallbackPlaces].slice(0, 3)
-}
-
-function toRelatedTourItems(items) {
-  return uniqueByName(items).map(item => ({
-    ...item,
-    rlteTatsCd: item.tAtsCd || item.tAtsNm,
-    rlteTatsNm: item.tAtsNm,
-    rlteCtgryLclsNm: '관광지',
-    rlteCtgryMclsNm: item.areaNm || item.signguNm || '지역 관광지',
-  }))
-}
-
-function uniqueByName(items) {
-  return [...new Map(items.filter(item => item.rlteTatsNm || item.tAtsNm).map(item => [item.rlteTatsNm || item.tAtsNm, normalizeItem(item)])).values()]
-}
-
-function normalizeItem(item) {
-  if (item.rlteTatsNm) return item
-  return {
-    ...item,
-    rlteTatsCd: item.tAtsCd || item.tAtsNm,
-    rlteTatsNm: item.tAtsNm,
-    rlteCtgryLclsNm: '관광지',
-    rlteCtgryMclsNm: item.areaNm || item.signguNm || '지역 관광지',
-  }
-}
-
-function isTour(item) {
-  const category = `${item.rlteCtgryLclsNm || ''} ${item.rlteCtgryMclsNm || ''}`
-  return category.includes('관광') || category.includes('명소') || category.includes('문화')
-}
-
-function isFood(item) {
-  const category = `${item.rlteCtgryLclsNm || ''} ${item.rlteCtgryMclsNm || ''}`
-  const name = item.rlteTatsNm || ''
-  return (
-    category.includes('음식') ||
-    category.includes('식음') ||
-    category.includes('식당') ||
-    category.includes('맛집') ||
-    name.includes('식당') ||
-    name.includes('맛집') ||
-    name.includes('카페') ||
-    name.includes('커피') ||
-    name.includes('한우') ||
-    name.includes('막국수') ||
-    name.includes('국밥')
-  )
-}
-
-function isRest(item) {
-  const category = `${item.rlteCtgryLclsNm || ''} ${item.rlteCtgryMclsNm || ''}`
-  const name = item.rlteTatsNm || ''
-  return (
-    category.includes('카페') ||
-    category.includes('휴식') ||
-    name.includes('카페') ||
-    name.includes('커피') ||
-    name.includes('찻집') ||
-    name.includes('휴게')
-  )
-}
-
-function makeSelectedItem(selectedSpot) {
-  const auxiliary = selectedSpot?.auxiliarySpot
-  const name = auxiliary?.name || selectedSpot?.name
-  if (!name) return null
-
-  return {
-    rlteTatsCd: `selected-${name}`,
-    rlteTatsNm: name,
-    rlteCtgryLclsNm: auxiliary ? 'auxiliary' : '관광지',
-    rlteCtgryMclsNm: auxiliary?.area || selectedSpot.area,
-    audioSpot: selectedSpot.audioSpot || findAudioSpot(name),
-    experienceContent: selectedSpot.experienceContent || null,
-  }
-}
-
-function makeScheduleItem(id, name, category, area) {
-  return {
-    rlteTatsCd: `schedule-${id}`,
-    rlteTatsNm: name,
-    rlteCtgryLclsNm: category,
-    rlteCtgryMclsNm: area,
-    isScheduleSlot: true,
-  }
 }

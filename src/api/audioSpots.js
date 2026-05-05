@@ -78,9 +78,6 @@ export const AUDIO_SPOTS = [
   { tid: '2901', tlid: '4483', title: '학가산 석탑', area: '안동시' },
   { tid: '3411', tlid: '5185', title: '한국의 전통문화', area: '안동시' },
 
-  // 청송군
-  { tid: '400', tlid: '1194', title: '주산지', area: '청송군' },
-  { tid: '3508', tlid: '5317', title: '주왕산국립공원', area: '청송군' },
 ]
 
 export function findAudioSpot(input) {
@@ -129,7 +126,7 @@ function getSpotNames(spot) {
 function normalize(value = '') {
   return String(value)
     .replace(/\[[^\]]*\]/g, '')
-    .replace(/경주시|경주|안동시|안동|구미시|구미|청송군|청송/g, '')
+    .replace(/경주시|경주|안동시|안동|구미시|구미/g, '')
     .replace(/\s/g, '')
     .trim()
     .toLowerCase()
