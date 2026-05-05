@@ -7,16 +7,14 @@ import {
   speakText,
   stopSpeaking,
 } from '../utils/experience'
+import {
+  completeCourseItem,
+  getCourseCategoryLabel,
+  getCourseItemId,
+  isMealItem,
+  isRestItem,
+} from '../utils/course'
 import { readSession } from '../utils/session'
-
-const CATEGORY_LABELS = {
-  관광지: '관광',
-  식사: '식사',
-  휴식: '휴식',
-  음식: '음식',
-  숙박: '숙박',
-  auxiliary: '선택 관광지',
-}
 
 const AUDIO_URL_KEYS = [
   'audioUrl',
@@ -80,13 +78,9 @@ export default function CourseSpotDetail() {
   const [answer, setAnswer] = useState(() => readAnswer(item, selectedSpot, selectedDate))
   const [answerSaved, setAnswerSaved] = useState(false)
 
-  const progressKey = useMemo(
-    () => `courseProgress:${selectedSpot?.name || 'unknown'}:${selectedDate?.baseYmd || 'no-date'}`,
-    [selectedDate?.baseYmd, selectedSpot?.name]
-  )
   const content = item?.experienceContent || dbExperience
   const details = useMemo(() => createCourseItemDetails(item, content), [content, item])
-  const categoryLabel = content?.category || CATEGORY_LABELS[item?.rlteCtgryLclsNm] || item?.rlteCtgryLclsNm
+  const categoryLabel = content?.category || getCourseCategoryLabel(item?.rlteCtgryLclsNm)
   const displayRegion = content?.region || selectedSpot?.area || item?.rlteCtgryMclsNm
   const displayTitle = content?.title || item?.rlteTatsNm
   const officialStory = useMemo(
@@ -204,9 +198,7 @@ export default function CourseSpotDetail() {
   }
 
   function handleComplete() {
-    const current = readCourseProgress(progressKey)
-    const itemId = getCourseItemId(item)
-    writeCourseProgress(progressKey, { ...current, [itemId]: true })
+    completeCourseItem({ item, spot: selectedSpot, date: selectedDate })
     stopSpeaking()
     navigate('/result')
   }
@@ -669,10 +661,6 @@ function normalizeSpotName(value = '') {
   return value.replace(/\s/g, '').trim()
 }
 
-function getCourseItemId(item) {
-  return item.rlteTatsCd || `${item.order}-${item.rlteTatsNm}`
-}
-
 function makeAnswerKey(item, selectedSpot, selectedDate) {
   return `courseAnswer:${selectedSpot?.name || 'unknown'}:${selectedDate?.baseYmd || 'no-date'}:${getCourseItemId(item)}`
 }
@@ -680,24 +668,4 @@ function makeAnswerKey(item, selectedSpot, selectedDate) {
 function readAnswer(item, selectedSpot, selectedDate) {
   if (!item) return ''
   return localStorage.getItem(makeAnswerKey(item, selectedSpot, selectedDate)) || ''
-}
-
-function readCourseProgress(key) {
-  try {
-    return JSON.parse(localStorage.getItem(key) || '{}')
-  } catch {
-    return {}
-  }
-}
-
-function writeCourseProgress(key, value) {
-  localStorage.setItem(key, JSON.stringify(value))
-}
-
-function isMealItem(item) {
-  return item?.rlteCtgryLclsNm === '식사' || item?.rlteCtgryLclsNm === '음식'
-}
-
-function isRestItem(item) {
-  return item?.rlteCtgryLclsNm === '휴식'
 }
