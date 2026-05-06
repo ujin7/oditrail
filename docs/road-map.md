@@ -45,7 +45,7 @@ CTA: 여행 시작하기
 (1) 오디오 매칭 정확도 개선   
 현재 audioSpot.js의 normalize 함수가 지역명을 단순 제거하는 방식으로 인해 이름이 조금만 달라도 매칭 불가.
 * official-audio-spot.md에서 검증된 45개를 기준으로 tid/tlid 직접 매칭 테이블 보강
-* audioUrl이 없는 27개는 AUDIO_SPOTS 목록에서 분리
+* audioUrl이 없는 27개는 has_official_audio:false 플래그 추가
 
 (2) DB 콘텐츠 보강
 * experience_contents 데이터 보강
