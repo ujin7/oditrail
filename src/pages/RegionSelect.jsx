@@ -1,5 +1,6 @@
 // 지역 선택 페이지: 사용자가 방문하고 싶은 경북 지역을 선택하는 화면
 import { useNavigate } from 'react-router-dom'
+import { getSpotList } from '../api/tourApi'
 import { FEATURED_REGIONS } from '../data/regions'
 import { useTripStore } from '../stores/tripStore'
 
@@ -12,6 +13,10 @@ export default function RegionSelect() {
   function handleSelect(region) { 
     setSelectedRegion(region)
     navigate('/spot-select')
+  }
+
+  function prefetchSpotList(region) {
+    getSpotList({ areaCd: region.areaCd, signguCd: region.signguCd }).catch(() => {})
   }
 
   return (
@@ -28,6 +33,8 @@ export default function RegionSelect() {
         {FEATURED_REGIONS.map(region => (
           <button
             key={region.signguCd}
+            onMouseEnter={() => prefetchSpotList(region)}
+            onTouchStart={() => prefetchSpotList(region)}
             onClick={() => handleSelect(region)}
             className="flex items-center justify-between bg-white border border-gray-200 rounded-2xl px-5 py-4 shadow-sm active:bg-emerald-50 transition-colors"
           >

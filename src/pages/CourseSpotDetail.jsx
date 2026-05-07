@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { AUDIO_SPOTS, findAudioSpot } from '../api/audioSpots'
 import { getAudioStories } from '../api/tourApi'
+import CourseMap from '../components/CourseMap'
 import OfficialScriptToggle from '../components/OfficialScriptToggle'
 import { getAudioUrl, getImageUrl, getPlayableAudioItems } from '../utils/audioUrl'
 import {
@@ -55,13 +56,14 @@ export default function CourseSpotDetail() {
   const [officialStories, setOfficialStories] = useState([])
   const [loading, setLoading] = useState(true)
   const [speaking, setSpeaking] = useState(false)
-  const [missionSpeaking, setMissionSpeaking] = useState(false)
   const [isStoryOpen, setIsStoryOpen] = useState(false)
   const [answer, setAnswer] = useState(() => readAnswer(item, selectedSpot, selectedDate))
   const [answerSaved, setAnswerSaved] = useState(false)
+  const [missionProgress, setMissionProgress] = useState(() => readMissionProgress(item))
 
   const content = item?.experienceContent || dbExperience
   const details = useMemo(() => createCourseItemDetails(item, content), [content, item])
+  const missionSteps = useMemo(() => parseMissionSteps(details.mission), [details.mission])
   const categoryLabel = content?.category || getCourseCategoryLabel(item?.rlteCtgryLclsNm)
   const displayRegion = content?.region || selectedSpot?.area || item?.rlteCtgryMclsNm
   const displayTitle = content?.title || item?.rlteTatsNm
@@ -174,6 +176,7 @@ export default function CourseSpotDetail() {
     const timer = setTimeout(() => {
       setAnswer(readAnswer(item, selectedSpot, selectedDate))
       setAnswerSaved(false)
+      setMissionProgress(readMissionProgress(item))
     }, 0)
 
     return () => clearTimeout(timer)
@@ -185,25 +188,26 @@ export default function CourseSpotDetail() {
     if (!details.story) return
     speakText(details.story)
     setSpeaking(true)
-    setMissionSpeaking(false)
-  }
-
-  function handleSpeakMission() {
-    if (!details.mission) return
-    speakText(details.mission)
-    setMissionSpeaking(true)
-    setSpeaking(false)
   }
 
   function handleStop() {
     stopSpeaking()
     setSpeaking(false)
-    setMissionSpeaking(false)
   }
 
   function handleSaveAnswer() {
     writeTextStorage(getLocalStorage(), makeAnswerKey(item, selectedSpot, selectedDate), answer)
     setAnswerSaved(true)
+  }
+
+  function handleToggleMissionStep(index) {
+    const nextProgress = {
+      ...missionProgress,
+      [index]: !missionProgress[index],
+    }
+
+    writeJsonStorage(getLocalStorage(), makeMissionProgressKey(item), nextProgress)
+    setMissionProgress(nextProgress)
   }
 
   function handleComplete() {
@@ -251,13 +255,27 @@ export default function CourseSpotDetail() {
       <div className="px-5 mt-5">
         {currentTrip && (
           <section className="bg-white border border-gray-100 rounded-2xl px-5 py-4 shadow-sm mb-4">
-            <p className="text-xs text-gray-400">현재 장소</p>
-            <p className="text-lg font-bold text-gray-800 mt-1">{item.rlteTatsNm}</p>
-            <p className="text-sm text-gray-500 mt-1">
-              {progressLabel}
-              {item.timeLabel ? ` · ${item.timeLabel}` : ''}
-            </p>
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-xs text-gray-400">현재 장소</p>
+                <p className="text-lg font-bold text-gray-800 mt-1">{item.rlteTatsNm}</p>
+                <p className="text-sm text-gray-500 mt-1">
+                  {progressLabel}
+                  {item.timeLabel ? ` · ${item.timeLabel}` : ''}
+                </p>
+              </div>
+              <button
+                onClick={handleComplete}
+                className="bg-emerald-600 text-white px-4 py-2.5 rounded-xl text-sm font-bold shrink-0"
+              >
+                {itemIndex < course.length - 1 ? '다음 장소' : '여행 완료'}
+              </button>
+            </div>
           </section>
+        )}
+
+        {currentTrip && (
+          <CourseMap course={course} currentIndex={itemIndex} title="현재 코스 지도" />
         )}
 
         <section className="bg-white border border-gray-100 rounded-2xl px-5 py-4 shadow-sm mb-4">
@@ -287,6 +305,7 @@ export default function CourseSpotDetail() {
                 className="w-full h-44 object-cover rounded-xl mb-4 bg-gray-100"
               />
             )}
+            <p className="text-xs text-emerald-600 font-bold mb-1">1. 오디오 듣기</p>
             <p className="text-sm font-bold text-gray-800">공식 오디오 가이드</p>
             {officialTitle && officialTitle !== displayTitle && (
               <p className="text-xs text-gray-400 mt-1">{officialTitle}</p>
@@ -325,7 +344,8 @@ export default function CourseSpotDetail() {
 
         {details.story && (
           <section className="bg-emerald-50 border border-emerald-200 rounded-2xl px-5 py-4 mb-4">
-            <p className="text-xs text-emerald-600 font-bold mb-3">OdiTrail 체험형 해설</p>
+            <p className="text-xs text-emerald-600 font-bold mb-1">2. 해설 보기</p>
+            <p className="text-sm text-emerald-900 font-bold mb-3">OdiTrail 체험형 해설</p>
             <div className="flex gap-2">
               <button
                 onClick={handleSpeakStory}
@@ -363,31 +383,62 @@ export default function CourseSpotDetail() {
         )}
 
         {details.mission && (
-          <section className="bg-white border border-gray-100 rounded-2xl px-5 py-4 shadow-sm mb-4">
-            <div className="flex items-center justify-between gap-3 mb-3">
-              <p className="text-sm font-bold text-gray-800">미션</p>
+          <section className="bg-white border border-gray-100 rounded-2xl px-6 py-5 shadow-sm mb-4">
+            <div className="flex items-start justify-between gap-3 mb-4">
+              <div>
+                <p className="text-xs text-emerald-600 font-bold mb-1">3. 체험하기</p>
+                <p className="text-sm font-bold text-gray-800">미션</p>
+              </div>
               <div className="flex gap-2">
-                <button
-                  onClick={handleSpeakMission}
-                  className="bg-emerald-50 text-emerald-700 px-3 py-2 rounded-lg text-xs font-bold"
-                >
-                  미션 듣기
-                </button>
-                <button
-                  onClick={handleStop}
-                  className="bg-white border border-gray-200 text-gray-500 px-3 py-2 rounded-lg text-xs font-bold"
-                >
-                  정지
-                </button>
+                <span className="bg-emerald-50 text-emerald-700 px-2 py-1 rounded-full text-xs font-bold">
+                  진행중
+                </span>
+                <span className="bg-gray-100 text-gray-500 px-2 py-1 rounded-full text-xs font-bold">
+                  체험 추천
+                </span>
               </div>
             </div>
-            <p className="text-sm text-gray-600 leading-relaxed">{details.mission}</p>
-            {missionSpeaking && <p className="text-xs text-emerald-600 mt-2">미션을 재생 중입니다.</p>}
+
+            {missionSteps.length > 0 ? (
+              <div className="flex flex-col gap-3">
+                {missionSteps.map((step, index) => (
+                  <button
+                    key={`${step}-${index}`}
+                    onClick={() => handleToggleMissionStep(index)}
+                    className={`flex gap-4 items-start text-left border rounded-xl px-4 py-4 transition ${
+                      missionProgress[index]
+                        ? 'bg-emerald-50/80 border-emerald-100 opacity-75'
+                        : 'bg-gray-50 border-gray-100'
+                    }`}
+                  >
+                    <span className={`w-7 h-7 rounded-lg border flex items-center justify-center text-xs shrink-0 mt-0.5 ${
+                      missionProgress[index]
+                        ? 'bg-emerald-600 border-emerald-600 text-white'
+                        : 'bg-white border-gray-300 text-transparent'
+                    }`}>
+                      ✓
+                    </span>
+                    <span className={`text-sm leading-relaxed ${
+                      missionProgress[index] ? 'text-gray-500 line-through decoration-gray-300' : 'text-gray-700'
+                    }`}>
+                      {step}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-line">{details.mission}</p>
+            )}
+
+            <p className="text-xs text-gray-400 mt-4">
+              천천히 둘러보며 가장 기억에 남는 장면을 찾아보세요.
+            </p>
           </section>
         )}
 
         {details.question && (
           <section className="bg-white border border-gray-100 rounded-2xl px-5 py-4 shadow-sm mb-4">
+            <p className="text-xs text-emerald-600 font-bold mb-1">4. 기록하기</p>
             <p className="text-sm font-bold text-gray-800">질문</p>
             <p className="text-sm text-gray-600 mt-2 leading-relaxed">{details.question}</p>
             <textarea
@@ -409,14 +460,14 @@ export default function CourseSpotDetail() {
           </section>
         )}
 
-        <button
-          onClick={handleComplete}
-          className="w-full bg-emerald-600 text-white py-4 rounded-2xl font-bold text-base"
-        >
-          {currentTrip
-            ? itemIndex < course.length - 1 ? '다음 장소로 이동' : '여행 완료하기'
-            : '완료하기'}
-        </button>
+        {!currentTrip && (
+          <button
+            onClick={handleComplete}
+            className="w-full bg-emerald-600 text-white py-4 rounded-2xl font-bold text-base"
+          >
+            완료하기
+          </button>
+        )}
       </div>
     </div>
   )
@@ -615,6 +666,27 @@ function getStoryTitle(story, index) {
 
 function normalizeSpotName(value = '') {
   return value.replace(/\s/g, '').trim()
+}
+
+function parseMissionSteps(mission = '') {
+  const text = mission.trim()
+  if (!text) return []
+
+  const matches = [...text.matchAll(/(?:^|\n)\s*\d+\.\s*([\s\S]*?)(?=(?:\n\s*\d+\.\s*)|$)/g)]
+  const steps = matches
+    .map(match => match[1].trim())
+    .filter(Boolean)
+
+  return steps.length >= 2 ? steps : []
+}
+
+function makeMissionProgressKey(item) {
+  return `mission-progress-${getCourseItemId(item)}`
+}
+
+function readMissionProgress(item) {
+  if (!item) return {}
+  return readJsonStorage(getLocalStorage(), makeMissionProgressKey(item), {})
 }
 
 function makeAnswerKey(item, selectedSpot, selectedDate) {

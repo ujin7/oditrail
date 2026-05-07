@@ -2,7 +2,6 @@ import { Link, useLocation } from 'react-router-dom'
 
 const menus = [
   { path: '/', label: '홈', icon: '⌂', activePaths: ['/'] },
-  { path: '/explore', label: '탐색', icon: '⌕', activePaths: ['/explore'] },
   { path: '/journey', label: '여행', icon: '▶', activePaths: ['/journey', '/result', '/course-spot', '/journey-summary'] },
   { path: '/saved', label: '저장', icon: '□', activePaths: ['/saved'] },
   { path: '/my', label: '마이', icon: '○', activePaths: ['/my'] },

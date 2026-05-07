@@ -1,4 +1,4 @@
-import { findAudioSpot } from '../api/audioSpots'
+import { findAudioSpot, findPlayableAudioSpot } from '../api/audioSpots'
 
 const CATEGORY_KEYWORDS = {
   historyCulture: ['역사', '문화', '사찰', '왕릉', '유적', '박물관', '한옥', '신라'],
@@ -181,7 +181,7 @@ function scoreSpot(item, slot, selectedItems, baseSpot) {
 
   if (isSameArea(item, baseSpot)) score += 30
   if (!hasCategoryOverlap(categories, baseCategories)) score += 20
-  if (findAudioSpot(item.rlteTatsNm)) score += 20
+  if (findPlayableAudioSpot(item.rlteTatsNm)) score += 20
   if (item.experienceContent) score += 20
   if (slot === 'lunch' && categories.includes('food')) score += 30
   if (slot === 'rest' && isCafeOrRest(item)) score += 30

@@ -24,5 +24,10 @@ export const REGIONS = [
 export const FEATURED_REGIONS = [
   { name: '경주시', areaCd: '47', signguCd: '47130' },
   { name: '안동시', areaCd: '47', signguCd: '47170' },
-  { name: '구미시', areaCd: '47', signguCd: '47190' },
+  {
+    name: '구미시',
+    areaCd: '47',
+    signguCd: '47190',
+    audioNote: '구미는 공식 오디오 해설 장소가 적습니다. 체험 콘텐츠 중심으로 즐겨보세요.',
+  },
 ]

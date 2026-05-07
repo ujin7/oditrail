@@ -7,6 +7,7 @@ import { getSessionStorage, readJsonStorage, writeJsonStorage } from '../utils/s
 const SERVICE_KEY = import.meta.env.VITE_TOUR_API_KEY
 const BASE = '/api'
 const AUDIO_STORIES_CACHE_PREFIX = 'audioStories:v1:'
+const SPOT_LIST_CACHE_PREFIX = 'spotList:v1:'
 const AUDIO_RATE_LIMIT = 'RATE_LIMIT'
 const CAPTION_FIELD_PATTERN = /caption|subtitle|script|sync|time|start|end|begin|duration|vtt|srt|transcript|story/i
 
@@ -67,6 +68,10 @@ export async function getCongestion({ areaCd, signguCd, tAtsNm }) {
 
 // 관광지 API: 특정 지역의 관광지 목록과 혼잡도 데이터를 가져옴
 export async function getSpotList({ areaCd, signguCd }) {
+  const cacheKey = makeSpotListCacheKey({ areaCd, signguCd })
+  const cached = readJsonStorage(getSessionStorage(), cacheKey)
+  if (cached?.items) return cached.items
+
   const params = createParams({
     numOfRows: 1000,
     pageNo: 1,
@@ -74,7 +79,9 @@ export async function getSpotList({ areaCd, signguCd }) {
     signguCd,
   })
   const body = await fetchJson(`${BASE}/TatsCnctrRateService/tatsCnctrRatedList?${params}`)
-  return readItems(body)
+  const items = readItems(body)
+  writeJsonStorage(getSessionStorage(), cacheKey, { items })
+  return items
 }
 
 // 연관 관광지 API: 특정 지역의 연관 관광지 목록을 가져옴
@@ -170,6 +177,10 @@ function writeAudioStoriesCache(cacheKey, value) {
 
 function normalizeCachePart(value = '') {
   return String(value).replace(/\s+/g, ' ').trim()
+}
+
+function makeSpotListCacheKey({ areaCd, signguCd }) {
+  return `${SPOT_LIST_CACHE_PREFIX}${areaCd || ''}:${signguCd || ''}`
 }
 
 async function getStorySearchList({ keyword, langCode }) {

@@ -1,8 +1,9 @@
 // 코스 결과
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { findAudioSpot } from '../api/audioSpots'
+import { findPlayableAudioSpot } from '../api/audioSpots'
 import { getRelatedSpots, getSpotList } from '../api/tourApi'
+import CourseMap from '../components/CourseMap'
 import { formatDateYmd, getCongestionColor, getCongestionLabel } from '../utils/congestion'
 import { getCourseCategoryLabel, isMealItem, isRestItem } from '../utils/course'
 import { createCongestionInsight, getRecommendationReasons } from '../utils/courseInsights'
@@ -171,20 +172,18 @@ export default function Result() {
         </section>
 
         {course.length > 0 && (
-          <div className="flex flex-col gap-3 mb-5">
+          <div className="mb-5">
             <button
               onClick={handleConfirmCourse}
               className="w-full bg-emerald-600 text-white py-4 rounded-2xl font-bold text-base shadow-sm"
             >
-              이 코스로 여행할게요
-            </button>
-            <button
-              onClick={() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })}
-              className="w-full bg-white border border-gray-200 text-gray-600 py-4 rounded-2xl font-bold text-base shadow-sm"
-            >
-              코스 장소 살펴보기
+              이 코스로 여행 시작하기
             </button>
           </div>
+        )}
+
+        {course.length > 0 && (
+          <CourseMap course={course} title="추천 코스 지도" />
         )}
 
         <h2 className="text-sm font-semibold text-gray-500 mb-4">추천 하루 코스</h2>
@@ -195,7 +194,7 @@ export default function Result() {
         ) : (
           <div className="flex flex-col gap-3">
             {course.map((item, idx) => {
-              const hasAudio = !!findAudioSpot(item.rlteTatsNm)
+              const hasAudio = !!findPlayableAudioSpot(item.rlteTatsNm)
               const reasonBadges = getCourseItemReasonBadges(item, { hasAudio })
 
               return (

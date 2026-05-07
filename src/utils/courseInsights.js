@@ -1,4 +1,4 @@
-import { findAudioSpot } from '../api/audioSpots'
+import { findPlayableAudioSpot } from '../api/audioSpots'
 import { formatDateYmd } from './congestion'
 
 export function createCongestionInsight({ date, spot, spotItems }) {
@@ -46,7 +46,7 @@ export function createCongestionInsight({ date, spot, spotItems }) {
 }
 
 export function getRecommendationReasons({ course, date, spot }) {
-  const audioCount = course.filter(item => findAudioSpot(item.rlteTatsNm)).length
+  const audioCount = course.filter(item => findPlayableAudioSpot(item.rlteTatsNm)).length
   const courseCount = course.length
   const hasDateCongestion = date?.cnctrRate !== undefined
   const spotName = spot?.name || '선택한 관광지'

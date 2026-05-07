@@ -1,4 +1,6 @@
 ﻿// 오디오 해설이 있는 관광지 목록과 검색 함수
+import { getAudioUrl } from '../utils/audioUrl'
+
 export const AUDIO_SPOTS = [
   // 경주시
   { tid: '6', tlid: '20', title: '감은사지', area: '경주시' },
@@ -80,6 +82,36 @@ export const AUDIO_SPOTS = [
 
 ]
 
+const AUDIO_SPOTS_WITHOUT_URL = new Set([
+  '1317:2368',
+  '421:1215',
+  '425:1219',
+  '385:1179',
+  '1308:2345',
+  '48:153',
+  '1314:2362',
+  '1319:2376',
+  '387:1181',
+  '18:58',
+  '46:147',
+  '1311:2353',
+  '386:1180',
+  '1318:2372',
+  '1312:2357',
+  '368:1145',
+  '408:1202',
+  '409:1203',
+  '1124:2126',
+  '1123:2125',
+  '389:1183',
+  '2953:4608',
+  '891:1889',
+  '419:1213',
+  '362:1121',
+  '390:1184',
+  '388:1182',
+])
+
 export function findAudioSpot(input) {
   const targets = getSpotNames(input).map(normalize).filter(Boolean)
   if (targets.length === 0) return null
@@ -97,13 +129,33 @@ export function findAudioSpot(input) {
   }) || null
 }
 
+export function findPlayableAudioSpot(input) {
+  const audioSpot = findAudioSpot(input)
+  return hasPlayableAudioUrl(audioSpot) ? audioSpot : null
+}
+
+export function hasPlayableAudioUrl(audioSpot) {
+  if (!audioSpot) return false
+  if (getAudioUrl(audioSpot)) return true
+
+  const audioSpotId = getAudioSpotId(audioSpot)
+  return Boolean(audioSpotId && !AUDIO_SPOTS_WITHOUT_URL.has(audioSpotId))
+}
+
 export function withAudioMeta(spot) {
   const audioSpot = findAudioSpot(spot)
+  const hasAudio = Boolean(getAudioUrl(spot)) || hasPlayableAudioUrl(audioSpot)
+
   return {
     ...spot,
-    hasAudio: !!audioSpot,
-    audioSpot,
+    hasAudio,
+    audioSpot: hasAudio ? audioSpot : null,
   }
+}
+
+function getAudioSpotId(audioSpot) {
+  if (!audioSpot?.tid || !audioSpot?.tlid) return ''
+  return `${audioSpot.tid}:${audioSpot.tlid}`
 }
 
 function getSpotNames(spot) {
