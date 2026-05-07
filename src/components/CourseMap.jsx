@@ -77,14 +77,7 @@ export default function CourseMap({ course = [], currentIndex = null, title = '�
         window.setTimeout(() => map.relayout(), 0)
       } catch (mapError) {
         logger.debug('Kakao map render failed:', mapError)
-        if (!cancelled) {
-          const errorMessage = getMapErrorMessage(mapError)
-          setError(errorMessage)
-          // 개발 환경에서는 맵 대신 간단한 정보 표시
-          if (import.meta.env.DEV && errorMessage.includes('Kakao')) {
-            logger.info('카카오 맵 로딩 실패 - 개발 환경에서는 텍스트로 대체 표시')
-          }
-        }
+        if (!cancelled) setError(getMapErrorMessage(mapError))
       }
     }
 
@@ -115,60 +108,24 @@ export default function CourseMap({ course = [], currentIndex = null, title = '�
           {spots.length}곳
         </span>
       </div>
-
-      {error && import.meta.env.DEV ? (
-        // 개발 환경에서는 맵 대신 코스 정보를 텍스트로 표시
-        <div className="w-full h-64 rounded-xl bg-gray-50 border-2 border-dashed border-gray-200 flex flex-col items-center justify-center p-4">
-          <div className="text-center">
-            <p className="text-sm font-semibold text-gray-600 mb-2">🗺️ 카카오맵 미연동</p>
-            <p className="text-xs text-gray-400 mb-4">개발 환경에서는 지도 대신 코스 정보를 표시합니다.</p>
-            <div className="text-left space-y-2 max-h-32 overflow-y-auto">
-              {spots.map((spot, index) => (
-                <div key={spot.index} className={`flex items-center gap-2 text-xs ${currentIndex === spot.index ? 'text-emerald-600 font-semibold' : 'text-gray-600'}`}>
-                  <span className={`w-5 h-5 rounded-full flex items-center justify-center text-white text-xs font-bold ${currentIndex === spot.index ? 'bg-emerald-600' : 'bg-gray-400'}`}>
-                    {spot.order}
-                  </span>
-                  <span>{spot.name}</span>
-                  {spot.lat && spot.lng && (
-                    <span className="text-gray-400">({spot.lat.toFixed(4)}, {spot.lng.toFixed(4)})</span>
-                  )}
-                </div>
-              ))}
-            </div>
-            {fallbackUrl && (
-              <a
-                href={fallbackUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 text-xs text-emerald-600 font-semibold mt-3 hover:text-emerald-700"
-              >
-                카카오맵에서 열기 →
-              </a>
-            )}
-          </div>
-        </div>
-      ) : (
-        <>
-          <div ref={containerRef} className="w-full h-64 rounded-xl bg-gray-100 overflow-hidden" />
-          {error && (
-            <div className="mt-2">
-              <p className="text-xs text-red-400">{error}</p>
-              <p className="text-xs text-gray-400 mt-1">
-                카카오 개발자 Web 플랫폼에 현재 주소 {getCurrentOrigin()} 를 등록해야 합니다.
-              </p>
-              {fallbackUrl && (
-                <a
-                  href={fallbackUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex text-xs text-emerald-600 font-semibold mt-1"
-                >
-                  카카오맵에서 장소 열기
-                </a>
-              )}
-            </div>
+      <div ref={containerRef} className="w-full h-64 rounded-xl bg-gray-100 overflow-hidden" />
+      {error && (
+        <div className="mt-2">
+          <p className="text-xs text-red-400">{error}</p>
+          <p className="text-xs text-gray-400 mt-1">
+            카카오 개발자 Web 플랫폼에 현재 주소 {getCurrentOrigin()} 를 등록해야 합니다.
+          </p>
+          {fallbackUrl && (
+            <a
+              href={fallbackUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex text-xs text-emerald-600 font-semibold mt-1"
+            >
+              카카오맵에서 장소 열기
+            </a>
           )}
-        </>
+        </div>
       )}
     </section>
   )

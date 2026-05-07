@@ -12,6 +12,9 @@ export function loadKakaoMapSdk() {
   }
 
   const jsKey = import.meta.env.VITE_KAKAO_JS_KEY?.trim()
+
+  console.log('KAKAO KEY:', import.meta.env.VITE_KAKAO_JS_KEY)
+
   if (!jsKey) {
     return Promise.reject(new Error('Kakao JavaScript key is missing.'))
   }
