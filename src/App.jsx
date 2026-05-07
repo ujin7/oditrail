@@ -8,6 +8,10 @@ import CourseSpotDetail from './pages/CourseSpotDetail'
 import Explore from './pages/Explore'
 import Audio from './pages/Audio'
 import Journey from './pages/Journey'
+import JourneySummary from './pages/JourneySummary'
+import Saved from './pages/Saved'
+import SavedTripDetail from './pages/SavedTripDetail'
+import My from './pages/My'
 import BottomNav from './components/BottomNav'
 
 export default function App() {
@@ -23,6 +27,10 @@ export default function App() {
         <Route path="/explore" element={<Explore />} />
         <Route path="/audio" element={<Audio />} />
         <Route path="/journey" element={<Journey />} />
+        <Route path="/journey-summary" element={<JourneySummary />} />
+        <Route path="/saved" element={<Saved />} />
+        <Route path="/saved/:id" element={<SavedTripDetail />} />
+        <Route path="/my" element={<My />} />
       </Routes>
       <BottomNav />
     </div>
