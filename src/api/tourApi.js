@@ -8,6 +8,7 @@ const SERVICE_KEY = import.meta.env.VITE_TOUR_API_KEY
 const BASE = '/api'
 const AUDIO_STORIES_CACHE_PREFIX = 'audioStories:v1:'
 const AUDIO_RATE_LIMIT = 'RATE_LIMIT'
+const CAPTION_FIELD_PATTERN = /caption|subtitle|script|sync|time|start|end|begin|duration|vtt|srt|transcript|story/i
 
 function createParams(params) {
   return new URLSearchParams({
@@ -129,6 +130,7 @@ async function loadAudioStories({ keyword, tid, tlid, langCode }) {
     debugLog('keyword:', candidate)
     const items = await getStorySearchList({ keyword: candidate, langCode })
     debugLog('storySearchList:', items)
+    debugLogAudioCaptionFields('storySearchList', items)
     debugLog('audioUrls:', items.map(getAudioUrl))
 
     const playable = getPlayableItems(items)
@@ -205,9 +207,29 @@ async function getStoryBasedList({ tid, tlid, langCode }) {
 
   debugLog('storyBasedList items:', items)
   debugLog('첫 번째 story keys:', Object.keys(items[0] || {}))
+  debugLogAudioCaptionFields('storyBasedList', items)
   debugLog('audioUrls:', items.map(getAudioUrl))
 
   return items
+}
+
+function debugLogAudioCaptionFields(label, items) {
+  const firstItem = items[0] || {}
+  const fields = Object.entries(firstItem)
+    .filter(([key]) => CAPTION_FIELD_PATTERN.test(key))
+    .map(([key, value]) => ({
+      key,
+      valueType: Array.isArray(value) ? 'array' : typeof value,
+      preview: typeof value === 'string' ? value.slice(0, 80) : value,
+    }))
+
+  const hasTimedCaptionField = fields.some(({ key, valueType }) =>
+    /caption|subtitle|sync|start|end|begin|duration|vtt|srt|transcript/i.test(key) ||
+    (key === 'script' && valueType === 'array')
+  )
+
+  debugLog(`${label} 자막/대본 후보 필드:`, fields)
+  debugLog(`${label} 문장별 시간 정보 여부:`, hasTimedCaptionField)
 }
 
 function getPlayableItems(items) {

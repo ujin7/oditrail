@@ -1,8 +1,14 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTripStore } from '../stores/tripStore'
+import { shareTripToKakao } from '../utils/kakaoShare'
+import { createSharedTrip } from '../utils/sharedTrips'
+import { getErrorMessage, logHandledError } from '../utils/errors'
 
 export default function JourneySummary() {
   const navigate = useNavigate()
+  const [shareStatus, setShareStatus] = useState('')
+  const [sharing, setSharing] = useState(false)
   const currentTrip = useTripStore(state => state.currentTrip)
   const clearCurrentTrip = useTripStore(state => state.clearCurrentTrip)
   const saveTrip = useTripStore(state => state.saveTrip)
@@ -18,6 +24,25 @@ export default function JourneySummary() {
   function handleHome() {
     clearCurrentTrip()
     navigate('/')
+  }
+
+  async function handleShareTrip() {
+    if (!currentTrip || sharing) return
+
+    try {
+      setSharing(true)
+      setShareStatus('공유 링크를 만들고 있어요.')
+      const id = await createSharedTrip(currentTrip)
+      const sharedUrl = `${window.location.origin}/shared/${id}`
+      const result = await shareTripToKakao(currentTrip, sharedUrl)
+
+      setShareStatus(result.fallback ? '카카오 공유를 열지 못해 공유 링크를 복사했어요.' : '')
+    } catch (error) {
+      logHandledError('공유 링크 생성 실패:', error)
+      setShareStatus(getShareErrorMessage(error))
+    } finally {
+      setSharing(false)
+    }
   }
 
   return (
@@ -53,9 +78,14 @@ export default function JourneySummary() {
           >
             나의 여행 기록에 저장하기
           </button>
-          <button className="w-full bg-white border border-gray-200 text-gray-600 py-3 rounded-xl font-bold text-sm">
-            공유하기
+          <button
+            onClick={handleShareTrip}
+            disabled={!currentTrip || sharing}
+            className="w-full bg-white border border-gray-200 text-gray-600 py-3 rounded-xl font-bold text-sm disabled:opacity-40"
+          >
+            {sharing ? '공유 준비 중' : '공유하기'}
           </button>
+          {shareStatus && <p className="text-xs text-gray-400">{shareStatus}</p>}
         </div>
 
         <button
@@ -67,4 +97,18 @@ export default function JourneySummary() {
       </div>
     </div>
   )
+}
+
+function getShareErrorMessage(error) {
+  const message = getErrorMessage(error, '')
+
+  if (message.includes('shared_trips') || message.includes('relation')) {
+    return '공유 테이블이 아직 준비되지 않았어요. Supabase에서 shared_trips SQL을 실행해주세요.'
+  }
+
+  if (message.includes('permission') || message.includes('policy') || message.includes('row-level security')) {
+    return '공유 테이블 권한 설정이 필요해요. shared_trips RLS 정책을 확인해주세요.'
+  }
+
+  return '공유 링크를 만들지 못했어요. 잠시 후 다시 시도해주세요.'
 }

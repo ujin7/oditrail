@@ -532,3 +532,39 @@ insert into experience_contents (
 --   tts_pitch
 -- from experience_contents
 -- where id = 'gyeongju-bulguksa-1';
+
+
+-- ============================================================
+-- OdiTrail · shared_trips
+-- ============================================================
+-- 카카오 공유용 공개 코스 스냅샷 테이블입니다.
+-- Supabase SQL Editor에서 아래 SQL을 실행한 뒤 앱의 공유 기능을 사용하세요.
+-- 이 테이블은 로그인 없이 공유 링크를 열 수 있는 MVP 구조입니다.
+
+create table if not exists shared_trips (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  date text,
+  region text,
+  spots jsonb not null,
+  course jsonb not null,
+  thumbnail_url text,
+  created_at timestamptz default now()
+);
+
+alter table shared_trips enable row level security;
+
+grant usage on schema public to anon, authenticated;
+grant select, insert on table public.shared_trips to anon, authenticated;
+
+drop policy if exists "Anyone can read shared trips" on shared_trips;
+create policy "Anyone can read shared trips"
+on shared_trips
+for select
+using (true);
+
+drop policy if exists "Anyone can create shared trips" on shared_trips;
+create policy "Anyone can create shared trips"
+on shared_trips
+for insert
+with check (true);

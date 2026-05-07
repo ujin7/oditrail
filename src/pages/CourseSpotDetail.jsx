@@ -74,6 +74,7 @@ export default function CourseSpotDetail() {
   )
   const officialImageUrl = getImageUrl(officialStory)
   const officialTitle = officialStory?.audioTitle || officialStory?.title || displayTitle
+  const canShowOfficialAudio = Boolean(item && !item.isScheduleSlot && !isMealItem(item) && !isRestItem(item))
   const spotKey = item?.experienceContent?.api_title ||
     item?.api_title ||
     item?.title ||
@@ -83,7 +84,7 @@ export default function CourseSpotDetail() {
   const badges = [
     { label: '공공데이터', tone: 'gray' },
     content && { label: '체험 콘텐츠 있음', tone: 'green' },
-    officialAudioUrl && { label: '공식 오디오', tone: 'gray' },
+    canShowOfficialAudio && officialAudioUrl && { label: '공식 오디오', tone: 'gray' },
   ].filter(Boolean)
 
   useEffect(() => {
@@ -130,14 +131,14 @@ export default function CourseSpotDetail() {
   }, [currentIndex, currentTrip, itemIndex, setCurrentIndex])
 
   useEffect(() => {
-    if (!item || !spotKey || isMealItem(item) || isRestItem(item)) return
-
     let ignore = false
 
     async function loadOfficialAudio() {
       setOfficialStories([])
       setOfficialAudioUrl('')
       setOfficialAudioError('')
+
+      if (!item || !spotKey || !canShowOfficialAudio) return
 
       try {
         const spot = item
@@ -166,7 +167,7 @@ export default function CourseSpotDetail() {
     return () => {
       ignore = true
     }
-  }, [item, spotKey])
+  }, [canShowOfficialAudio, item, spotKey])
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -276,7 +277,7 @@ export default function CourseSpotDetail() {
           </div>
         </section>
 
-        {officialAudioUrl && (
+        {canShowOfficialAudio && officialAudioUrl && (
           <section className="bg-white border border-gray-100 rounded-2xl px-5 py-4 shadow-sm mb-4">
             {officialImageUrl && (
               <img
@@ -310,7 +311,7 @@ export default function CourseSpotDetail() {
           </section>
         )}
 
-        {!officialAudioUrl && officialAudioError && (
+        {canShowOfficialAudio && !officialAudioUrl && officialAudioError && (
           <section className="bg-white border border-gray-100 rounded-2xl px-5 py-4 shadow-sm mb-4">
             <p className="text-sm font-bold text-gray-800">공식 오디오 가이드</p>
             <p className="text-xs text-gray-500 mt-1">{officialAudioError}</p>
