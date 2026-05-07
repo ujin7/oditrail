@@ -1,3 +1,5 @@
+import { getLocalStorage, readJsonStorage, writeJsonStorage } from './storage'
+
 export const COURSE_CATEGORY_LABELS = {
   관광지: '관광',
   식사: '식사',
@@ -20,15 +22,11 @@ export function makeCourseProgressKey(spot, date) {
 }
 
 export function readCourseProgress(key) {
-  try {
-    return JSON.parse(localStorage.getItem(key) || '{}')
-  } catch {
-    return {}
-  }
+  return readJsonStorage(getLocalStorage(), key, {})
 }
 
 export function writeCourseProgress(key, value) {
-  localStorage.setItem(key, JSON.stringify(value))
+  writeJsonStorage(getLocalStorage(), key, value)
 }
 
 export function completeCourseItem({ item, spot, date }) {

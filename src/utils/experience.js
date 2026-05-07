@@ -1,5 +1,6 @@
 import { experienceContents } from '../data/experienceContents'
 import { supabase } from '../lib/supabase'
+import { logHandledError } from './errors'
 
 export const EXPERIENCE_REGION_FALLBACKS = ['구미', '안동', '경주']
 
@@ -30,7 +31,7 @@ export async function getExperienceRegionsFromDB() {
     const regions = [...new Set(data?.map(item => item.region).filter(Boolean))]
     return regions.length ? regions : EXPERIENCE_REGION_FALLBACKS
   } catch (error) {
-    console.warn('Supabase 체험 지역 조회 실패:', error)
+    logHandledError('Supabase 체험 지역 조회 실패:', error)
     return EXPERIENCE_REGION_FALLBACKS
   }
 }
@@ -52,7 +53,7 @@ export async function getExperienceContentsByRegionFromDB(regionName) {
     if (error) throw error
     return data?.length ? data : getLocalExperienceContentsByRegion(keyword)
   } catch (error) {
-    console.warn('Supabase 지역별 체험 콘텐츠 조회 실패:', error)
+    logHandledError('Supabase 지역별 체험 콘텐츠 조회 실패:', error)
     return getLocalExperienceContentsByRegion(keyword)
   }
 }
@@ -95,7 +96,7 @@ export async function findExperienceContentFromDB(name) {
       return (title && keyword.includes(title)) || (apiTitle && keyword.includes(apiTitle))
     }) || null
   } catch (error) {
-    console.warn('Supabase 체험 콘텐츠 조회 실패:', error)
+    logHandledError('Supabase 체험 콘텐츠 조회 실패:', error)
     return null
   }
 }

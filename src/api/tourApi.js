@@ -1,7 +1,10 @@
 ﻿// 관광 API 호출
+import { getAudioUrl } from '../utils/audioUrl'
+import { logger } from '../utils/logger'
+import { getSessionStorage, readJsonStorage, writeJsonStorage } from '../utils/storage'
+
 const SERVICE_KEY = import.meta.env.VITE_TOUR_API_KEY
 const BASE = '/api'
-const isDev = import.meta.env.DEV
 const AUDIO_STORIES_CACHE_PREFIX = 'audioStories:v1:'
 const AUDIO_RATE_LIMIT = 'RATE_LIMIT'
 
@@ -44,7 +47,7 @@ function readItems(body) {
 }
 
 function debugLog(...args) {
-  if (isDev) console.log(...args)
+  logger.debug(...args)
 }
 
 // 혼잡도 API: 특정 관광지의 혼잡도 데이터를 가져옴
@@ -156,24 +159,11 @@ function makeAudioStoriesCacheKey({ keyword, tid, tlid, langCode }) {
 }
 
 function readAudioStoriesCache(cacheKey) {
-  if (typeof sessionStorage === 'undefined') return null
-
-  try {
-    const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null')
-    return cached?.value || null
-  } catch {
-    return null
-  }
+  return readJsonStorage(getSessionStorage(), cacheKey)?.value || null
 }
 
 function writeAudioStoriesCache(cacheKey, value) {
-  if (typeof sessionStorage === 'undefined') return
-
-  try {
-    sessionStorage.setItem(cacheKey, JSON.stringify({ value }))
-  } catch {
-    // 캐시 저장 실패는 API 동작에 영향을 주지 않습니다.
-  }
+  writeJsonStorage(getSessionStorage(), cacheKey, { value })
 }
 
 function normalizeCachePart(value = '') {
@@ -218,12 +208,6 @@ async function getStoryBasedList({ tid, tlid, langCode }) {
   debugLog('audioUrls:', items.map(getAudioUrl))
 
   return items
-}
-
-function getAudioUrl(item) {
-  if (!item) return ''
-  const audioUrlKey = Object.keys(item).find(key => key.toLowerCase() === 'audiourl')
-  return audioUrlKey && typeof item[audioUrlKey] === 'string' ? item[audioUrlKey].trim() : ''
 }
 
 function getPlayableItems(items) {

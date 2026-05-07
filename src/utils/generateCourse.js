@@ -206,8 +206,8 @@ function withTimeLabel(item, timeLabel) {
 }
 
 function getDistanceScore(item, selectedItems, baseSpot) {
-  const anchor = [...selectedItems].reverse().find(getCoordinates) || baseSpot
-  const distanceKm = calculateDistanceKm(anchor, item)
+  const referenceSpot = [...selectedItems].reverse().find(getCoordinates) || baseSpot
+  const distanceKm = calculateDistanceKm(referenceSpot, item)
   if (distanceKm === null) return null
   if (distanceKm <= 1) return 25
   if (distanceKm <= 3) return 20

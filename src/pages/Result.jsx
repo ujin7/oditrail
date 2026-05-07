@@ -7,12 +7,14 @@ import { formatDateYmd, getCongestionColor, getCongestionLabel } from '../utils/
 import { getCourseCategoryLabel, isMealItem, isRestItem } from '../utils/course'
 import { createCongestionInsight, getRecommendationReasons } from '../utils/courseInsights'
 import { generateCourse } from '../utils/generateCourse'
-import { readSession, writeSession } from '../utils/session'
+import { useTripStore } from '../stores/tripStore'
+import { getErrorMessage } from '../utils/errors'
 
 export default function Result() {
   const navigate = useNavigate()
-  const [spot] = useState(() => readSession('selectedSpot'))
-  const [date] = useState(() => readSession('selectedDate'))
+  const spot = useTripStore(state => state.selectedSpot)
+  const date = useTripStore(state => state.selectedDate)
+  const setSelectedCourse = useTripStore(state => state.setSelectedCourse)
   const [course, setCourse] = useState([])
   const [congestionInsight, setCongestionInsight] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -33,13 +35,13 @@ export default function Result() {
 
       setCourse(nextCourse)
       setCongestionInsight(createCongestionInsight({ date, spot, spotItems }))
-      writeSession('selectedCourse', nextCourse)
+      setSelectedCourse(nextCourse)
     } catch (e) {
-      setError(e.message)
+      setError(getErrorMessage(e, '코스를 생성하지 못했습니다.'))
     } finally {
       setLoading(false)
     }
-  }, [date, spot])
+  }, [date, setSelectedCourse, spot])
 
   useEffect(() => {
     if (!spot) {
@@ -52,7 +54,7 @@ export default function Result() {
   }, [loadCourse, navigate, spot])
 
   function handleOpenDetail(index) {
-    writeSession('selectedCourse', course)
+    setSelectedCourse(course)
     navigate(`/course-spot/${index}`)
   }
 

@@ -5,8 +5,9 @@ import { getSpotList } from '../api/tourApi'
 import { FEATURED_REGIONS } from '../data/regions'
 import { createAnchorPayload } from '../utils/audioCourse'
 import { formatDateYmd, getCongestionColor, getCongestionLabel, toInputDate } from '../utils/congestion'
-import { writeSession } from '../utils/session'
 import { withAudioMeta } from '../api/audioSpots'
+import { useTripStore } from '../stores/tripStore'
+import { getErrorMessage, withFallback } from '../utils/errors'
 
 export default function DateSearch() {
   const navigate = useNavigate()
@@ -17,6 +18,8 @@ export default function DateSearch() {
   const [recommended, setRecommended] = useState(null)
   const [showList, setShowList] = useState(false)
   const [progress, setProgress] = useState(0)
+  const setSelectedSpot = useTripStore(state => state.setSelectedSpot)
+  const setSelectedDateState = useTripStore(state => state.setSelectedDate)
 
   const today = toInputDate()
   const max = new Date()
@@ -41,7 +44,7 @@ export default function DateSearch() {
       await Promise.all(
         // FEATURED_REGIONS의 각 지역에 대해 API 호출 병렬 수행
         FEATURED_REGIONS.map(async region => {
-          try {
+          await withFallback(async () => {
             const data = await getSpotList({
               areaCd: region.areaCd,
               signguCd: region.signguCd,
@@ -55,11 +58,8 @@ export default function DateSearch() {
                 signguCd: region.signguCd,
               }))
               .forEach(item => results.push(item))
-          } catch {
-            // 한 지역 API가 실패해도 다른 지역 추천은 계속 진행합니다.
-          } finally {
-            setProgress(prev => prev + 1)
-          }
+          }, [], `날짜 추천 지역 조회 실패: ${region.name}`)
+          setProgress(prev => prev + 1)
         })
       )
 
@@ -74,16 +74,16 @@ export default function DateSearch() {
         setError('선택한 날짜에 오디오 해설 중심 코스로 추천할 관광지를 찾지 못했습니다.')
       }
     } catch (e) {
-      setError(e.message)
+      setError(getErrorMessage(e, '날짜 추천을 불러오지 못했습니다.'))
     } finally {
       setLoading(false)
     }
   }
 
   // 사용자가 추천된 관광지 또는 목록에서 관광지를 선택했을 때 세션에 저장하고 결과 페이지로 이동
-  function handleConfirm(anchor) {
-    writeSession('selectedSpot', createAnchorPayload(anchor, anchor.regionName))  // 결과 페이지에서 선택한 관광지 정보를 보여주기 위해 세션에 저장
-    writeSession('selectedDate', anchor)  // 결과 페이지에서 날짜별 혼잡도 그래프를 보여주기 위해 선택한 날짜 정보도 저장
+  function handleConfirm(recommendedSpot) {
+    setSelectedSpot(createAnchorPayload(recommendedSpot, recommendedSpot.regionName))  // 결과 페이지에서 선택한 관광지 정보를 보여주기 위해 저장
+    setSelectedDateState(recommendedSpot)  // 결과 페이지에서 날짜별 혼잡도 그래프를 보여주기 위해 선택한 날짜 정보도 저장
     navigate('/result')
   }
 
@@ -131,7 +131,7 @@ export default function DateSearch() {
         {recommended && !showList && (
           <div>
             <h2 className="text-sm font-semibold text-gray-500 mb-3">
-              {selectedDate} 추천 anchor 관광지
+              {selectedDate} 추천 중심 관광지
             </h2>
 
             <div className={`rounded-2xl p-5 mb-4 ${getCongestionColor(recommended.cnctrRate)}`}>
@@ -164,7 +164,7 @@ export default function DateSearch() {
               </button>
             </div>
 
-            <h3 className="text-sm font-semibold text-gray-500 mb-3">오디오 anchor TOP 10</h3>
+            <h3 className="text-sm font-semibold text-gray-500 mb-3">오디오 중심 관광지 TOP 10</h3>
             <RankingList spots={ranking.slice(0, 10)} onSelect={handleConfirm} readonly />
           </div>
         )}

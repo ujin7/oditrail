@@ -2,14 +2,17 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getSpotList } from '../api/tourApi'
 import { FEATURED_REGIONS } from '../data/regions'
+import { useTripStore } from '../stores/tripStore'
 import { getCongestionColor, getCongestionLabel, todayYmd } from '../utils/congestion'
-import { writeSession } from '../utils/session'
+import { withFallback } from '../utils/errors'
 
 export default function Explore() {
   const navigate = useNavigate()
   const [results, setResults] = useState([])
   const [loading, setLoading] = useState(true)
   const [userLocation, setUserLocation] = useState(null)
+  const setSelectedSpot = useTripStore(state => state.setSelectedSpot)
+  const setSelectedDate = useTripStore(state => state.setSelectedDate)
 
   useEffect(() => {
     if (navigator.geolocation) {
@@ -24,7 +27,7 @@ export default function Explore() {
 
     Promise.all(
       FEATURED_REGIONS.map(async region => {
-        try {
+        return withFallback(async () => {
           const data = await getSpotList({
             areaCd: region.areaCd,
             signguCd: region.signguCd,
@@ -39,9 +42,7 @@ export default function Explore() {
               areaCd: region.areaCd,
               signguCd: region.signguCd,
             }))
-        } catch {
-          return []
-        }
+        }, [], `지금 탐색 지역 조회 실패: ${region.name}`)
       })
     ).then(all => {
       setResults(all.flat().sort((a, b) => a.cnctrRate - b.cnctrRate))
@@ -50,13 +51,13 @@ export default function Explore() {
   }, [])
 
   function handleSelect(spot) {
-    writeSession('selectedSpot', {
+    setSelectedSpot({
       name: spot.tAtsNm,
       area: spot.regionName,
       areaCd: spot.areaCd,
       signguCd: spot.signguCd,
     })
-    writeSession('selectedDate', spot)
+    setSelectedDate(spot)
     navigate('/result')
   }
 

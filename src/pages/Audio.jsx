@@ -3,33 +3,16 @@ import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AUDIO_SPOTS, findAudioSpot } from '../api/audioSpots'
 import { getAudioStories } from '../api/tourApi'
+import { getAudioUrl } from '../utils/audioUrl'
+import { getErrorMessage } from '../utils/errors'
 import { readSession, removeSession } from '../utils/session'
+import { getSessionStorage, readTextStorage, removeStorageItem } from '../utils/storage'
 
 const LANGS = [
   { code: 'ko', label: '한국어' },
   { code: 'en', label: 'English' },
   { code: 'cn1', label: '中文' },
   { code: 'jp', label: '日本語' },
-]
-
-const AUDIO_URL_KEYS = [
-  'audioURL',
-  'audioFileUrl',
-  'audioFileURL',
-  'audioFile',
-  'audioFilePath',
-  'mp3Url',
-  'mp3URL',
-  'fileUrl',
-  'fileURL',
-  'soundUrl',
-  'soundURL',
-  'playUrl',
-  'playURL',
-  'listenUrl',
-  'voiceUrl',
-  'stAudioUrl',
-  'stAudioFile',
 ]
 
 export default function Audio() {
@@ -68,7 +51,7 @@ export default function Audio() {
       setStories(nextStories)
       if (nextStories.length === 0) setError('해설 데이터를 찾을 수 없습니다.')
     } catch (e) {
-      setError(e.message)
+      setError(getErrorMessage(e, '오디오 해설을 불러오지 못했습니다.'))
     } finally {
       setLoading(false)
     }
@@ -256,41 +239,7 @@ function StoryCard({ story }) {
 }
 
 function getStoryAudioUrl(story) {
-  if (typeof story.audioUrl === 'string' && story.audioUrl.trim()) {
-    return normalizeAudioUrl(story.audioUrl)
-  }
-
-  const audioUrlKey = Object.keys(story).find(key => key.toLowerCase() === 'audiourl')
-  if (audioUrlKey && typeof story[audioUrlKey] === 'string' && story[audioUrlKey].trim()) {
-    return normalizeAudioUrl(story[audioUrlKey])
-  }
-
-  const audioRelatedUrlKey = Object.keys(story).find(key => {
-    const lowerKey = key.toLowerCase()
-    const value = story[key]
-    return (
-      lowerKey.includes('audio') &&
-      lowerKey.includes('url') &&
-      typeof value === 'string' &&
-      value.trim()
-    )
-  })
-  if (audioRelatedUrlKey) {
-    return normalizeAudioUrl(story[audioRelatedUrlKey])
-  }
-
-  for (const key of AUDIO_URL_KEYS) {
-    const value = story[key]
-    if (typeof value === 'string' && value.trim()) {
-      return normalizeAudioUrl(value)
-    }
-  }
-
-  const urlLikeValue = Object.values(story).find(value =>
-    typeof value === 'string' && /\.(mp3|m4a|wav|ogg)(\?|$)/i.test(value)
-  )
-
-  return urlLikeValue ? normalizeAudioUrl(urlLikeValue) : ''
+  return getAudioUrl(story)
 }
 
 function getAudioStatus(story, audioUrl) {
@@ -323,16 +272,9 @@ function getStoryStatusLabel(status) {
   }
 }
 
-function normalizeAudioUrl(value) {
-  const trimmed = value.trim()
-  if (!trimmed) return ''
-  if (trimmed.startsWith('//')) return `https:${trimmed}`
-  return trimmed.replace(/^http:\/\//, 'https://')
-}
-
 function getInitialAudioState() {
   const savedSpot = readSession('audioSpot')
-  const savedKeyword = sessionStorage.getItem('audioKeyword') || ''
+  const savedKeyword = readTextStorage(getSessionStorage(), 'audioKeyword')
 
   if (savedSpot) {
     removeSession('audioSpot')
@@ -340,7 +282,7 @@ function getInitialAudioState() {
   }
 
   if (savedKeyword) {
-    sessionStorage.removeItem('audioKeyword')
+    removeStorageItem(getSessionStorage(), 'audioKeyword')
     const found = findAudioSpot(savedKeyword)
     return {
       spot: found,
@@ -351,4 +293,3 @@ function getInitialAudioState() {
 
   return { spot: null, keyword: '', error: null }
 }
-

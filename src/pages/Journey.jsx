@@ -1,10 +1,11 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { readSession, removeSession } from '../utils/session'
+import { useTripStore } from '../stores/tripStore'
 
 export default function Journey() {
   const navigate = useNavigate()
-  const selectedSpot = readSession('selectedSpot')
+  const selectedSpot = useTripStore(state => state.selectedSpot)
+  const clearJourney = useTripStore(state => state.clearJourney)
   const hasSavedJourney = isValidSavedJourney(selectedSpot)
 
   useEffect(() => {
@@ -14,11 +15,9 @@ export default function Journey() {
     }
 
     if (selectedSpot && !hasSavedJourney) {
-      removeSession('selectedSpot')
-      removeSession('selectedDate')
-      removeSession('selectedRegion')
+      clearJourney()
     }
-  }, [hasSavedJourney, navigate, selectedSpot])
+  }, [clearJourney, hasSavedJourney, navigate, selectedSpot])
 
   if (hasSavedJourney) {
     return (

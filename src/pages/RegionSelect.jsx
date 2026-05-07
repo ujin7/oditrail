@@ -1,15 +1,16 @@
 // 지역 선택 페이지: 사용자가 방문하고 싶은 경북 지역을 선택하는 화면
 import { useNavigate } from 'react-router-dom'
 import { FEATURED_REGIONS } from '../data/regions'
-import { writeSession } from '../utils/session'
+import { useTripStore } from '../stores/tripStore'
 
 // 사용자가 방문하고 싶은 지역을 선택하면 세션에 저장하고 관광지 선택 페이지로 이동
 export default function RegionSelect() {
   const navigate = useNavigate()  // 페이지 이동 함수
+  const setSelectedRegion = useTripStore(state => state.setSelectedRegion)
 
   // 사용자가 지역을 선택했을 때 세션에 저장하고 관광지 선택 페이지로 이동하는 함수
   function handleSelect(region) { 
-    writeSession('selectedRegion', region)
+    setSelectedRegion(region)
     navigate('/spot-select')
   }
 

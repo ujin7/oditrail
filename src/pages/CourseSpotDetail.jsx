@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { AUDIO_SPOTS, findAudioSpot } from '../api/audioSpots'
 import { getAudioStories } from '../api/tourApi'
+import { getAudioUrl, getImageUrl, getPlayableAudioItems } from '../utils/audioUrl'
 import {
   findExperienceContentFromDB,
   speakText,
@@ -14,47 +15,18 @@ import {
   isMealItem,
   isRestItem,
 } from '../utils/course'
-import { readSession } from '../utils/session'
-
-const AUDIO_URL_KEYS = [
-  'audioUrl',
-  'audioURL',
-  'audio_url',
-  'audio',
-  'audioFile',
-  'audiofile',
-  'audioFileUrl',
-  'audioFileURL',
-  'audioFilePath',
-  'audioGuideUrl',
-  'guideAudioUrl',
-  'playUrl',
-  'playURL',
-  'mp3Url',
-  'mp3URL',
-  'fileUrl',
-  'fileURL',
-  'url',
-  'voiceUrl',
-  'downloadUrl',
-  'soundUrl',
-  'soundURL',
-  'listenUrl',
-  'stAudioUrl',
-  'stAudioFile',
-]
-const IMAGE_URL_KEYS = [
-  'imageUrl',
-  'imageURL',
-  'image_url',
-  'imgUrl',
-  'imgURL',
-  'thumbnailUrl',
-  'thumbnail_url',
-  'thumbUrl',
-  'firstImage',
-  'firstimage',
-]
+import { getErrorMessage, logHandledError } from '../utils/errors'
+import { logger } from '../utils/logger'
+import {
+  getLocalStorage,
+  getSessionStorage,
+  readJsonStorage,
+  readTextStorage,
+  removeStorageItem,
+  writeJsonStorage,
+  writeTextStorage,
+} from '../utils/storage'
+import { useTripStore } from '../stores/tripStore'
 const NO_AUDIO = 'NO_AUDIO'
 const AUDIO_CACHE_TTL = 1000 * 60 * 60
 const AUDIO_CACHE_PREFIX = 'officialAudio:v6:'
@@ -63,9 +35,9 @@ const audioRequestCache = new Map()
 export default function CourseSpotDetail() {
   const navigate = useNavigate()
   const { index } = useParams()
-  const [course] = useState(() => readSession('selectedCourse') || [])
-  const [selectedSpot] = useState(() => readSession('selectedSpot'))
-  const [selectedDate] = useState(() => readSession('selectedDate'))
+  const course = useTripStore(state => state.selectedCourse || [])
+  const selectedSpot = useTripStore(state => state.selectedSpot)
+  const selectedDate = useTripStore(state => state.selectedDate)
   const item = course[Number(index)]
   const [dbExperience, setDbExperience] = useState(null)
   const [officialAudioUrl, setOfficialAudioUrl] = useState('')
@@ -84,14 +56,14 @@ export default function CourseSpotDetail() {
   const displayRegion = content?.region || selectedSpot?.area || item?.rlteCtgryMclsNm
   const displayTitle = content?.title || item?.rlteTatsNm
   const officialStory = useMemo(
-    () => officialStories.find(story => getOfficialAudioUrl(story)) || officialStories[0],
+    () => officialStories.find(story => getAudioUrl(story)) || officialStories[0],
     [officialStories]
   )
   const playableOfficialStories = useMemo(
-    () => getPlayableOfficialStories(officialStories),
+    () => getPlayableAudioItems(officialStories),
     [officialStories]
   )
-  const officialImageUrl = getOfficialImageUrl(officialStory)
+  const officialImageUrl = getImageUrl(officialStory)
   const officialTitle = officialStory?.audioTitle || officialStory?.title || displayTitle
   const spotKey = item?.experienceContent?.api_title ||
     item?.api_title ||
@@ -158,11 +130,11 @@ export default function CourseSpotDetail() {
           setOfficialAudioError(prev => (prev === audioResult.error ? prev : audioResult.error || ''))
         }
       } catch (error) {
-        console.warn('공식 오디오 조회 실패:', error)
+        logHandledError('공식 오디오 조회 실패:', error)
         if (!ignore) {
           setOfficialStories(prev => (prev.length === 0 ? prev : []))
           setOfficialAudioUrl(prev => (prev === '' ? prev : ''))
-          setOfficialAudioError('공식 오디오를 불러오지 못했습니다.')
+          setOfficialAudioError(getErrorMessage(error, '공식 오디오를 불러오지 못했습니다.'))
         }
       }
     }
@@ -197,7 +169,7 @@ export default function CourseSpotDetail() {
   }
 
   function handleSaveAnswer() {
-    localStorage.setItem(makeAnswerKey(item, selectedSpot, selectedDate), answer)
+    writeTextStorage(getLocalStorage(), makeAnswerKey(item, selectedSpot, selectedDate), answer)
     setAnswerSaved(true)
   }
 
@@ -264,11 +236,11 @@ export default function CourseSpotDetail() {
             {playableOfficialStories.length > 0 ? (
               <div className="flex flex-col gap-3">
                 {playableOfficialStories.map((story, idx) => (
-                  <div key={getStoryIdentity(story) || `${getOfficialAudioUrl(story)}-${idx}`}>
+                  <div key={getStoryIdentity(story) || `${getAudioUrl(story)}-${idx}`}>
                     <p className="text-xs font-semibold text-gray-500 mb-1">
                       {getStoryTitle(story, idx)}
                     </p>
-                    <audio controls preload="none" src={getOfficialAudioUrl(story)} className="w-full" />
+                    <audio controls preload="none" src={getAudioUrl(story)} className="w-full" />
                   </div>
                 ))}
               </div>
@@ -432,48 +404,16 @@ function getAudioKeyword(spot, experienceContent, matchedAudioSpot) {
     ''
 }
 
-function getOfficialAudioUrl(item) {
-  if (!item) return ''
-
-  const value = AUDIO_URL_KEYS.map(key => item?.[key]).find(isNonEmptyString) ||
-    item?.officialAudio?.url ||
-    item?.officialAudio?.audioUrl ||
-    item?.raw?.audioUrl ||
-    item?.raw?.audio_url ||
-    item?.raw?.audio ||
-    item?.raw?.playUrl ||
-    item?.raw?.mp3Url ||
-    item?.raw?.fileUrl ||
-    item?.raw?.voiceUrl ||
-    item?.raw?.downloadUrl ||
-    findUrlDeep(item)
-
-  return isNonEmptyString(value) ? normalizeAudioUrl(value) : ''
-}
-
-function getOfficialImageUrl(item) {
-  if (!item) return ''
-
-  const value = IMAGE_URL_KEYS.map(key => item?.[key]).find(isNonEmptyString) ||
-    item?.raw?.imageUrl ||
-    item?.raw?.image_url ||
-    item?.raw?.thumbnailUrl ||
-    item?.raw?.thumbnail_url ||
-    findImageUrlDeep(item)
-
-  return isNonEmptyString(value) ? normalizeImageUrl(value) : ''
-}
-
 async function getOfficialAudioResult({ cacheKey, spot, spotKey }) {
   const cachedAudio = readAudioCache(cacheKey)
   if (cachedAudio) {
     if (cachedAudio === NO_AUDIO) {
-      console.log('officialAudioUrl:', '')
+      logger.debug('officialAudioUrl:', '')
       return { stories: [], url: '', error: '' }
     }
 
     const url = typeof cachedAudio === 'string' ? cachedAudio : cachedAudio.url || ''
-    console.log('officialAudioUrl:', url)
+    logger.debug('officialAudioUrl:', url)
     return {
       stories: typeof cachedAudio === 'string' ? [] : cachedAudio.stories || [],
       url,
@@ -496,16 +436,16 @@ async function fetchOfficialAudioResult({ cacheKey, spot, spotKey }) {
   const audioContent = { api_title: spotKey, title: spotKey }
   const matchedAudioSpot = getMatchedAudioSpot(spot, audioContent)
   const directAudioUrl =
-    getOfficialAudioUrl(spot) ||
-    getOfficialAudioUrl(spot?.apiSpot) ||
-    getOfficialAudioUrl(matchedAudioSpot)
+    getAudioUrl(spot) ||
+    getAudioUrl(spot?.apiSpot) ||
+    getAudioUrl(matchedAudioSpot)
 
-  console.log('detail spot:', spot)
-  console.log('matched audio spot:', matchedAudioSpot)
+  logger.debug('detail spot:', spot)
+  logger.debug('matched audio spot:', matchedAudioSpot)
 
   if (directAudioUrl) {
-    console.log('audio stories:', [])
-    console.log('officialAudioUrl:', directAudioUrl)
+    logger.debug('audio stories:', [])
+    logger.debug('officialAudioUrl:', directAudioUrl)
     const directStory = {
       title: matchedAudioSpot?.title || spotKey,
       audioUrl: directAudioUrl,
@@ -516,13 +456,13 @@ async function fetchOfficialAudioResult({ cacheKey, spot, spotKey }) {
   }
 
   if (!matchedAudioSpot) {
-    console.log('no matched audio spot - skip official audio API')
+    logger.debug('no matched audio spot - skip official audio API')
     writeAudioCache(cacheKey, NO_AUDIO)
     return { stories: [], url: '', error: '' }
   }
 
   if (!matchedAudioSpot.tid || !matchedAudioSpot.tlid) {
-    console.log('matched audio spot has no tid/tlid - skip official audio API')
+    logger.debug('matched audio spot has no tid/tlid - skip official audio API')
     writeAudioCache(cacheKey, NO_AUDIO)
     return { stories: [], url: '', error: '' }
   }
@@ -533,20 +473,20 @@ async function fetchOfficialAudioResult({ cacheKey, spot, spotKey }) {
     langCode: 'ko',
   })
   let nextStories = stories || []
-  let playableStories = getPlayableOfficialStories(nextStories)
-  let url = getOfficialAudioUrl(playableStories[0])
+  let playableStories = getPlayableAudioItems(nextStories)
+  let url = getAudioUrl(playableStories[0])
   let canCacheNoAudio = true
 
   if (!url) {
     try {
-      console.log('storyBasedList 오디오 없음 - keyword 재검색:', spotKey)
+      logger.debug('storyBasedList 오디오 없음 - keyword 재검색:', spotKey)
       const fallbackStories = await getAudioStories({ keyword: spotKey, langCode: 'ko' })
       nextStories = fallbackStories || []
-      playableStories = getPlayableOfficialStories(nextStories)
-      url = getOfficialAudioUrl(playableStories[0])
+      playableStories = getPlayableAudioItems(nextStories)
+      url = getAudioUrl(playableStories[0])
     } catch (error) {
       canCacheNoAudio = false
-      console.warn('공식 오디오 키워드 재검색 실패:', error)
+      logHandledError('공식 오디오 키워드 재검색 실패:', error)
       if (error.status === 429) {
         return {
           stories: nextStories,
@@ -557,8 +497,8 @@ async function fetchOfficialAudioResult({ cacheKey, spot, spotKey }) {
     }
   }
 
-  console.log('audio stories:', nextStories)
-  console.log('officialAudioUrl:', url)
+  logger.debug('audio stories:', nextStories)
+  logger.debug('officialAudioUrl:', url)
 
   const result = { stories: playableStories.length ? playableStories : nextStories, url, error: '' }
 
@@ -569,71 +509,22 @@ async function fetchOfficialAudioResult({ cacheKey, spot, spotKey }) {
   return result
 }
 
-function findUrlDeep(value) {
-  if (!value || typeof value !== 'object') return ''
-
-  for (const [key, nestedValue] of Object.entries(value)) {
-    if (isNonEmptyString(nestedValue) && isLikelyAudioUrlKey(key) && isLikelyPlayableUrl(nestedValue)) {
-      return nestedValue
-    }
-  }
-
-  for (const nestedValue of Object.values(value)) {
-    if (nestedValue && typeof nestedValue === 'object') {
-      const nestedUrl = findUrlDeep(nestedValue)
-      if (nestedUrl) return nestedUrl
-    }
-  }
-
-  return ''
-}
-
-function findImageUrlDeep(value) {
-  if (!value || typeof value !== 'object') return ''
-
-  for (const [key, nestedValue] of Object.entries(value)) {
-    if (isNonEmptyString(nestedValue) && isLikelyImageUrlKey(key) && isLikelyImageUrl(nestedValue)) {
-      return nestedValue
-    }
-  }
-
-  for (const nestedValue of Object.values(value)) {
-    if (nestedValue && typeof nestedValue === 'object') {
-      const nestedUrl = findImageUrlDeep(nestedValue)
-      if (nestedUrl) return nestedUrl
-    }
-  }
-
-  return ''
-}
-
 function readAudioCache(cacheKey) {
-  if (typeof sessionStorage === 'undefined') return ''
-
-  try {
-    const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null')
-    if (!cached) return ''
-    if (cached.expiresAt && cached.expiresAt < Date.now()) {
-      sessionStorage.removeItem(cacheKey)
-      return ''
-    }
-    return cached.value || ''
-  } catch {
+  const storage = getSessionStorage()
+  const cached = readJsonStorage(storage, cacheKey)
+  if (!cached) return ''
+  if (cached.expiresAt && cached.expiresAt < Date.now()) {
+    removeStorageItem(storage, cacheKey)
     return ''
   }
+  return cached.value || ''
 }
 
 function writeAudioCache(cacheKey, value) {
-  if (typeof sessionStorage === 'undefined') return
-
-  try {
-    sessionStorage.setItem(cacheKey, JSON.stringify({
-      value,
-      expiresAt: Date.now() + AUDIO_CACHE_TTL,
-    }))
-  } catch {
-    // 캐시 저장 실패는 화면 표시를 막지 않습니다.
-  }
+  writeJsonStorage(getSessionStorage(), cacheKey, {
+    value,
+    expiresAt: Date.now() + AUDIO_CACHE_TTL,
+  })
 }
 
 function areSameStories(prevStories, nextStories) {
@@ -647,62 +538,11 @@ function areSameStories(prevStories, nextStories) {
 
 function getStoryIdentity(story) {
   if (!story) return ''
-  return story.stlid || story.tlid || story.tid || story.title || story.name || getOfficialAudioUrl(story)
-}
-
-function getPlayableOfficialStories(stories = []) {
-  const map = new Map()
-
-  stories.forEach(story => {
-    const url = getOfficialAudioUrl(story)
-    if (url && !map.has(url)) map.set(url, story)
-  })
-
-  return [...map.values()]
+  return story.stlid || story.tlid || story.tid || story.title || story.name || getAudioUrl(story)
 }
 
 function getStoryTitle(story, index) {
   return story?.audioTitle || story?.title || story?.name || `공식 오디오 ${index + 1}`
-}
-
-function isLikelyAudioUrlKey(key) {
-  const normalizedKey = key.toLowerCase()
-  return ['audio', 'url', 'mp3', 'file', 'voice', 'download', 'play', 'sound'].some(part =>
-    normalizedKey.includes(part)
-  )
-}
-
-function isLikelyImageUrlKey(key) {
-  const normalizedKey = key.toLowerCase()
-  return ['image', 'img', 'thumb', 'photo', 'picture'].some(part =>
-    normalizedKey.includes(part)
-  )
-}
-
-function isLikelyPlayableUrl(value) {
-  return /^https?:\/\//i.test(value) || /\.(mp3|m4a|wav|ogg)(\?|$)/i.test(value)
-}
-
-function isLikelyImageUrl(value) {
-  return /^https?:\/\//i.test(value) || /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(value)
-}
-
-function isNonEmptyString(value) {
-  return typeof value === 'string' && value.trim()
-}
-
-function normalizeAudioUrl(value) {
-  const trimmed = value.trim()
-  if (!trimmed) return ''
-  if (trimmed.startsWith('//')) return `https:${trimmed}`
-  return trimmed.replace(/^http:\/\//, 'https://')
-}
-
-function normalizeImageUrl(value) {
-  const trimmed = value.trim()
-  if (!trimmed) return ''
-  if (trimmed.startsWith('//')) return `https:${trimmed}`
-  return trimmed.replace(/^http:\/\//, 'https://')
 }
 
 function normalizeSpotName(value = '') {
@@ -715,5 +555,5 @@ function makeAnswerKey(item, selectedSpot, selectedDate) {
 
 function readAnswer(item, selectedSpot, selectedDate) {
   if (!item) return ''
-  return localStorage.getItem(makeAnswerKey(item, selectedSpot, selectedDate)) || ''
+  return readTextStorage(getLocalStorage(), makeAnswerKey(item, selectedSpot, selectedDate))
 }
