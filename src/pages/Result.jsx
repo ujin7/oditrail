@@ -15,6 +15,7 @@ export default function Result() {
   const spot = useTripStore(state => state.selectedSpot)
   const date = useTripStore(state => state.selectedDate)
   const setSelectedCourse = useTripStore(state => state.setSelectedCourse)
+  const startTrip = useTripStore(state => state.startTrip)
   const [course, setCourse] = useState([])
   const [congestionInsight, setCongestionInsight] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -56,6 +57,19 @@ export default function Result() {
   function handleOpenDetail(index) {
     setSelectedCourse(course)
     navigate(`/course-spot/${index}`)
+  }
+
+  function handleConfirmCourse() {
+    const currentTrip = {
+      course,
+      spot,
+      date,
+      startedAt: new Date().toISOString(),
+    }
+
+    setSelectedCourse(course)
+    startTrip(currentTrip)
+    navigate('/course-spot/0')
   }
 
   if (loading) {
@@ -157,12 +171,20 @@ export default function Result() {
         </section>
 
         {course.length > 0 && (
-          <button
-            onClick={() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })}
-            className="w-full bg-emerald-600 text-white py-4 rounded-2xl font-bold text-base mb-5 shadow-sm"
-          >
-            코스 장소 살펴보기
-          </button>
+          <div className="flex flex-col gap-3 mb-5">
+            <button
+              onClick={handleConfirmCourse}
+              className="w-full bg-emerald-600 text-white py-4 rounded-2xl font-bold text-base shadow-sm"
+            >
+              이 코스로 여행할게요
+            </button>
+            <button
+              onClick={() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })}
+              className="w-full bg-white border border-gray-200 text-gray-600 py-4 rounded-2xl font-bold text-base shadow-sm"
+            >
+              코스 장소 살펴보기
+            </button>
+          </div>
         )}
 
         <h2 className="text-sm font-semibold text-gray-500 mb-4">추천 하루 코스</h2>
