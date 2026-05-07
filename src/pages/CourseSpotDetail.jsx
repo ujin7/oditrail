@@ -35,10 +35,19 @@ const audioRequestCache = new Map()
 export default function CourseSpotDetail() {
   const navigate = useNavigate()
   const { index } = useParams()
-  const course = useTripStore(state => state.selectedCourse || [])
-  const selectedSpot = useTripStore(state => state.selectedSpot)
-  const selectedDate = useTripStore(state => state.selectedDate)
-  const item = course[Number(index)]
+  const selectedCourse = useTripStore(state => state.selectedCourse || [])
+  const storedSelectedSpot = useTripStore(state => state.selectedSpot)
+  const storedSelectedDate = useTripStore(state => state.selectedDate)
+  const currentTrip = useTripStore(state => state.currentTrip)
+  const currentIndex = useTripStore(state => state.currentIndex)
+  const setCurrentIndex = useTripStore(state => state.setCurrentIndex)
+  const goNextSpot = useTripStore(state => state.goNextSpot)
+  const course = currentTrip?.course || selectedCourse
+  const itemIndex = Number.isFinite(Number(index)) ? Number(index) : currentIndex
+  const selectedSpot = currentTrip?.spot || storedSelectedSpot
+  const selectedDate = currentTrip?.date || storedSelectedDate
+  const item = course[itemIndex]
+  const progressLabel = `${Math.min(itemIndex + 1, course.length)} / ${course.length}`
   const [dbExperience, setDbExperience] = useState(null)
   const [officialAudioUrl, setOfficialAudioUrl] = useState('')
   const [officialAudioError, setOfficialAudioError] = useState('')
@@ -79,13 +88,16 @@ export default function CourseSpotDetail() {
 
   useEffect(() => {
     if (!item) {
-      navigate('/result', { replace: true })
+      navigate(currentTrip ? '/journey' : '/result', { replace: true })
       return
     }
 
     let ignore = false
 
     async function loadExperience() {
+      setLoading(true)
+      setDbExperience(null)
+
       if (isMealItem(item) || isRestItem(item)) {
         setLoading(false)
         return
@@ -109,7 +121,13 @@ export default function CourseSpotDetail() {
     return () => {
       ignore = true
     }
-  }, [item, navigate])
+  }, [currentTrip, item, navigate])
+
+  useEffect(() => {
+    if (currentTrip && itemIndex !== currentIndex) {
+      setCurrentIndex(itemIndex)
+    }
+  }, [currentIndex, currentTrip, itemIndex, setCurrentIndex])
 
   useEffect(() => {
     if (!item || !spotKey || isMealItem(item) || isRestItem(item)) return
@@ -117,6 +135,10 @@ export default function CourseSpotDetail() {
     let ignore = false
 
     async function loadOfficialAudio() {
+      setOfficialStories([])
+      setOfficialAudioUrl('')
+      setOfficialAudioError('')
+
       try {
         const spot = item
         const normalizedSpotKey = normalizeSpotName(spotKey)
@@ -145,6 +167,15 @@ export default function CourseSpotDetail() {
       ignore = true
     }
   }, [item, spotKey])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setAnswer(readAnswer(item, selectedSpot, selectedDate))
+      setAnswerSaved(false)
+    }, 0)
+
+    return () => clearTimeout(timer)
+  }, [item, selectedDate, selectedSpot])
 
   useEffect(() => stopSpeaking, [])
 
@@ -176,6 +207,18 @@ export default function CourseSpotDetail() {
   function handleComplete() {
     completeCourseItem({ item, spot: selectedSpot, date: selectedDate })
     stopSpeaking()
+
+    if (currentTrip && itemIndex < course.length - 1) {
+      const nextIndex = goNextSpot()
+      navigate(`/course-spot/${nextIndex}`)
+      return
+    }
+
+    if (currentTrip) {
+      navigate('/journey-summary')
+      return
+    }
+
     navigate('/result')
   }
 
@@ -190,17 +233,31 @@ export default function CourseSpotDetail() {
   return (
     <div className="pb-20">
       <div className="bg-emerald-700 text-white px-5 pt-12 pb-6">
-        <button onClick={() => navigate('/result')} className="text-emerald-300 text-sm mb-2">
-          코스로 돌아가기
+        <button onClick={() => navigate(currentTrip ? '/journey' : '/result')} className="text-emerald-300 text-sm mb-2">
+          {currentTrip ? '여행으로 돌아가기' : '코스로 돌아가기'}
         </button>
         <h1 className="text-2xl font-bold">{displayTitle}</h1>
         <p className="text-emerald-200 text-sm mt-1">
           {displayRegion}
           {categoryLabel ? ` · ${categoryLabel}` : ''}
         </p>
+        {currentTrip && (
+          <p className="text-emerald-100 text-sm mt-3">현재 여행 {progressLabel}</p>
+        )}
       </div>
 
       <div className="px-5 mt-5">
+        {currentTrip && (
+          <section className="bg-white border border-gray-100 rounded-2xl px-5 py-4 shadow-sm mb-4">
+            <p className="text-xs text-gray-400">현재 장소</p>
+            <p className="text-lg font-bold text-gray-800 mt-1">{item.rlteTatsNm}</p>
+            <p className="text-sm text-gray-500 mt-1">
+              {progressLabel}
+              {item.timeLabel ? ` · ${item.timeLabel}` : ''}
+            </p>
+          </section>
+        )}
+
         <section className="bg-white border border-gray-100 rounded-2xl px-5 py-4 shadow-sm mb-4">
           {details.intro && <p className="text-sm text-gray-700 leading-relaxed mb-3">{details.intro}</p>}
           <div className="flex flex-wrap gap-1">
@@ -350,7 +407,9 @@ export default function CourseSpotDetail() {
           onClick={handleComplete}
           className="w-full bg-emerald-600 text-white py-4 rounded-2xl font-bold text-base"
         >
-          완료하기
+          {currentTrip
+            ? itemIndex < course.length - 1 ? '다음 장소로 이동' : '여행 완료하기'
+            : '완료하기'}
         </button>
       </div>
     </div>
