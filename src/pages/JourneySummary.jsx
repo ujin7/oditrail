@@ -5,6 +5,7 @@ import { shareTripToKakao } from '../utils/kakaoShare'
 import { createSharedTrip } from '../utils/sharedTrips'
 import { getErrorMessage, logHandledError } from '../utils/errors'
 import { logger } from '../utils/logger'
+import { getCourseItemTone, getSummaryItemLabel, getTripDisplaySummary } from '../utils/tripSummary'
 
 const DEFAULT_PUBLIC_SITE_URL = 'https://oditrail.vercel.app'
 
@@ -16,6 +17,7 @@ export default function JourneySummary() {
   const clearCurrentTrip = useTripStore(state => state.clearCurrentTrip)
   const saveTrip = useTripStore(state => state.saveTrip)
   const course = currentTrip?.course || []
+  const summary = getTripDisplaySummary(currentTrip)
 
   function handleSaveTrip() {
     if (!currentTrip) return
@@ -57,15 +59,35 @@ export default function JourneySummary() {
 
       <div className="px-5 mt-10 text-center">
         <p className="text-xl font-bold text-gray-800">여행이 완료되었습니다</p>
-        <p className="text-sm text-gray-400 mt-2">총 방문 장소 수: {course.length}</p>
+        <p className="text-sm text-gray-400 mt-2">
+          {summary.title}
+          {summary.dateLabel ? ` · ${summary.dateLabel}` : ''}
+        </p>
+
+        <section className="bg-white border border-gray-100 rounded-2xl px-5 py-4 shadow-sm mt-6 text-left">
+          <p className="text-sm font-bold text-gray-800">여행 요약</p>
+          <div className="grid grid-cols-2 gap-2 mt-4">
+            <SummaryStat label="총 장소" value={`${summary.totalCount}곳`} />
+            <SummaryStat label="관광지" value={`${summary.tourSpotCount}곳`} />
+            <SummaryStat label="공식 오디오" value={`${summary.audioCount}개`} />
+            <SummaryStat label="식사/휴식" value={`${summary.scheduleCount}개`} />
+          </div>
+        </section>
 
         <div className="text-left mt-6">
           <p className="text-sm font-semibold text-gray-500 mb-3">방문한 관광지 목록</p>
           <div className="flex flex-col gap-2">
             {course.map((item, index) => (
               <div key={item.rlteTatsCd || `${item.rlteTatsNm}-${index}`} className="border border-gray-100 rounded-xl px-4 py-3">
-                <p className="text-sm font-semibold text-gray-800">{index + 1}. {item.rlteTatsNm}</p>
-                {item.timeLabel && <p className="text-xs text-gray-400 mt-1">{item.timeLabel}</p>}
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-semibold text-gray-800">{index + 1}. {item.rlteTatsNm}</p>
+                    {item.timeLabel && <p className="text-xs text-gray-400 mt-1">{item.timeLabel}</p>}
+                  </div>
+                  <span className={`text-xs px-2 py-1 rounded-full font-semibold shrink-0 ${getCourseItemTone(item)}`}>
+                    {getSummaryItemLabel(item)}
+                  </span>
+                </div>
               </div>
             ))}
             {course.length === 0 && (
@@ -99,6 +121,15 @@ export default function JourneySummary() {
           홈으로 돌아가기
         </button>
       </div>
+    </div>
+  )
+}
+
+function SummaryStat({ label, value }) {
+  return (
+    <div className="bg-gray-50 rounded-xl px-4 py-3">
+      <p className="text-xs text-gray-400">{label}</p>
+      <p className="text-lg font-bold text-gray-800 mt-1">{value}</p>
     </div>
   )
 }
