@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AUDIO_SPOTS, findAudioSpot } from '../api/audioSpots'
 import { getAudioStories } from '../api/tourApi'
+import OfficialScriptToggle from '../components/OfficialScriptToggle'
 import { SESSION_KEYS } from '../constants/sessionKeys'
 import { getTripState, useTripStore } from '../stores/tripStore'
 import { getAudioUrl } from '../utils/audioUrl'
@@ -234,12 +235,7 @@ function StoryCard({ story }) {
         </div>
       )}
 
-      {story.script && (
-        <details className="mt-3">
-          <summary className="text-xs text-gray-400 cursor-pointer">대본 보기</summary>
-          <p className="text-xs text-gray-600 mt-2 leading-relaxed">{story.script}</p>
-        </details>
-      )}
+      <OfficialScriptToggle script={story.script} />
     </div>
   )
 }

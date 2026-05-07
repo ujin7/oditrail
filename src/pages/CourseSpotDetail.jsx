@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { AUDIO_SPOTS, findAudioSpot } from '../api/audioSpots'
 import { getAudioStories } from '../api/tourApi'
+import OfficialScriptToggle from '../components/OfficialScriptToggle'
 import { getAudioUrl, getImageUrl, getPlayableAudioItems } from '../utils/audioUrl'
 import {
   findExperienceContentFromDB,
@@ -299,11 +300,15 @@ export default function CourseSpotDetail() {
                       {getStoryTitle(story, idx)}
                     </p>
                     <audio controls preload="none" src={getAudioUrl(story)} className="w-full" />
+                    <OfficialScriptToggle script={story.script} />
                   </div>
                 ))}
               </div>
             ) : (
-              <audio controls preload="none" src={officialAudioUrl} className="w-full" />
+              <>
+                <audio controls preload="none" src={officialAudioUrl} className="w-full" />
+                <OfficialScriptToggle script={officialStory?.script} />
+              </>
             )}
             <p className="text-xs text-gray-400 mt-2">
               재생 가능한 공식 오디오 {playableOfficialStories.length || 1}개를 표시합니다.

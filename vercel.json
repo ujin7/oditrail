@@ -3,6 +3,10 @@
     {
       "source": "/api/:path*",
       "destination": "https://apis.data.go.kr/B551011/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }

@@ -1,7 +1,9 @@
 import { getImageUrl } from './audioUrl'
+import { logger } from './logger'
 
 const KAKAO_SDK_URL = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.6/kakao.min.js'
 const KAKAO_SDK_ID = 'kakao-js-sdk'
+const DEFAULT_SHARE_IMAGE_URL = 'https://oditrail.vercel.app/kakao-share.png'
 
 let sdkPromise = null
 
@@ -11,16 +13,21 @@ export async function shareTripToKakao(trip, sharedUrl) {
 
     const kakao = await getKakaoSdk()
     const jsKey = import.meta.env.VITE_KAKAO_JS_KEY
+    const imageUrl = getShareImageUrl(trip)
 
     if (!jsKey) throw new Error('Kakao JavaScript key is missing.')
     if (!kakao.isInitialized()) kakao.init(jsKey)
+
+    logger.debug('Kakao share sharedUrl:', sharedUrl)
+    logger.debug('Kakao share imageUrl:', imageUrl)
+    logger.debug('Kakao SDK initialized:', kakao.isInitialized())
 
     kakao.Share.sendDefault({
       objectType: 'feed',
       content: {
         title: getShareTitle(trip),
         description: getShareDescription(trip),
-        imageUrl: getShareImageUrl(trip),
+        imageUrl,
         link: {
           mobileWebUrl: sharedUrl,
           webUrl: sharedUrl,
@@ -93,8 +100,8 @@ function getShareDescription(trip) {
 function getShareImageUrl(trip) {
   const imageUrl = trip?.thumbnail_url || trip?.thumbnailUrl || getImageUrl(trip?.course?.[0]) || getImageUrl(trip?.spots?.[0])
 
-  if (imageUrl) return imageUrl
-  return new URL('/favicon.svg', getCurrentOrigin()).href
+  if (isPublicHttpsImageUrl(imageUrl)) return imageUrl
+  return DEFAULT_SHARE_IMAGE_URL
 }
 
 function getTripDate(trip) {
@@ -102,12 +109,17 @@ function getTripDate(trip) {
   return trip?.date?.baseYmd || trip?.originalDate?.baseYmd || ''
 }
 
-function getCurrentOrigin() {
-  if (typeof window === 'undefined') return 'https://oditrail.app'
-  return window.location.origin
-}
-
 async function copyShareLink(link) {
   if (!link || typeof navigator === 'undefined' || !navigator.clipboard) return
   await navigator.clipboard.writeText(link)
+}
+
+function isPublicHttpsImageUrl(value) {
+  return typeof value === 'string' &&
+    /^https:\/\//i.test(value) &&
+    !value.startsWith('https://localhost') &&
+    !value.includes('127.0.0.1') &&
+    !value.startsWith('blob:') &&
+    !value.startsWith('data:') &&
+    !value.endsWith('.svg')
 }

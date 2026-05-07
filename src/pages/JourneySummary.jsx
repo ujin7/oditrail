@@ -4,6 +4,7 @@ import { useTripStore } from '../stores/tripStore'
 import { shareTripToKakao } from '../utils/kakaoShare'
 import { createSharedTrip } from '../utils/sharedTrips'
 import { getErrorMessage, logHandledError } from '../utils/errors'
+import { logger } from '../utils/logger'
 
 export default function JourneySummary() {
   const navigate = useNavigate()
@@ -33,7 +34,8 @@ export default function JourneySummary() {
       setSharing(true)
       setShareStatus('공유 링크를 만들고 있어요.')
       const id = await createSharedTrip(currentTrip)
-      const sharedUrl = `${window.location.origin}/shared/${id}`
+      const sharedUrl = makeSharedUrl(id)
+      logger.debug('Kakao share generated sharedUrl:', sharedUrl)
       const result = await shareTripToKakao(currentTrip, sharedUrl)
 
       setShareStatus(result.fallback ? '카카오 공유를 열지 못해 공유 링크를 복사했어요.' : '')
@@ -97,6 +99,11 @@ export default function JourneySummary() {
       </div>
     </div>
   )
+}
+
+function makeSharedUrl(id) {
+  const siteUrl = import.meta.env.VITE_PUBLIC_SITE_URL || window.location.origin
+  return `${siteUrl.replace(/\/$/, '')}/shared/${id}`
 }
 
 function getShareErrorMessage(error) {

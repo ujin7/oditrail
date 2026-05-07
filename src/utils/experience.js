@@ -60,7 +60,8 @@ export async function getExperienceContentsByRegionFromDB(regionName) {
 
 export async function findExperienceContentFromDB(name) {
   const keyword = name?.trim()
-  if (!keyword || !supabase) return null
+  if (!keyword) return null
+  if (!supabase) return findExperienceContent(keyword)
 
   try {
     const { data: exactMatch, error: exactError } = await supabase
@@ -94,10 +95,10 @@ export async function findExperienceContentFromDB(name) {
       const title = content.title?.trim()
       const apiTitle = content.api_title?.trim()
       return (title && keyword.includes(title)) || (apiTitle && keyword.includes(apiTitle))
-    }) || null
+    }) || findExperienceContent(keyword)
   } catch (error) {
     logHandledError('Supabase 체험 콘텐츠 조회 실패:', error)
-    return null
+    return findExperienceContent(keyword)
   }
 }
 
