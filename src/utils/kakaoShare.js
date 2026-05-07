@@ -100,7 +100,7 @@ function getShareDescription(trip) {
 function getShareImageUrl(trip) {
   const imageUrl = trip?.thumbnail_url || trip?.thumbnailUrl || getImageUrl(trip?.course?.[0]) || getImageUrl(trip?.spots?.[0])
 
-  if (isPublicHttpsImageUrl(imageUrl)) return imageUrl
+  logger.debug('Kakao share candidate imageUrl:', imageUrl)
   return DEFAULT_SHARE_IMAGE_URL
 }
 
@@ -112,14 +112,4 @@ function getTripDate(trip) {
 async function copyShareLink(link) {
   if (!link || typeof navigator === 'undefined' || !navigator.clipboard) return
   await navigator.clipboard.writeText(link)
-}
-
-function isPublicHttpsImageUrl(value) {
-  return typeof value === 'string' &&
-    /^https:\/\//i.test(value) &&
-    !value.startsWith('https://localhost') &&
-    !value.includes('127.0.0.1') &&
-    !value.startsWith('blob:') &&
-    !value.startsWith('data:') &&
-    !value.endsWith('.svg')
 }

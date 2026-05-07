@@ -6,6 +6,8 @@ import { createSharedTrip } from '../utils/sharedTrips'
 import { getErrorMessage, logHandledError } from '../utils/errors'
 import { logger } from '../utils/logger'
 
+const DEFAULT_PUBLIC_SITE_URL = 'https://oditrail.vercel.app'
+
 export default function JourneySummary() {
   const navigate = useNavigate()
   const [shareStatus, setShareStatus] = useState('')
@@ -102,8 +104,13 @@ export default function JourneySummary() {
 }
 
 function makeSharedUrl(id) {
-  const siteUrl = import.meta.env.VITE_PUBLIC_SITE_URL || window.location.origin
+  const origin = window.location.origin
+  const siteUrl = import.meta.env.VITE_PUBLIC_SITE_URL || (isLocalOrigin(origin) ? DEFAULT_PUBLIC_SITE_URL : origin)
   return `${siteUrl.replace(/\/$/, '')}/shared/${id}`
+}
+
+function isLocalOrigin(origin) {
+  return origin.includes('localhost') || origin.includes('127.0.0.1')
 }
 
 function getShareErrorMessage(error) {
