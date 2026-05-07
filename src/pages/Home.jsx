@@ -1,16 +1,33 @@
 // 메인 화면
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import Onboarding from '../components/Onboarding'
+import Splash from '../components/Splash'
 
 export default function Home() {
   const navigate = useNavigate()  // 페이지 이동 함수
+  const [entryStep, setEntryStep] = useState('splash')
+
+  useEffect(() => {
+    if (entryStep !== 'splash') return
+
+    const timer = setTimeout(() => setEntryStep('onboarding'), 1000)
+    return () => clearTimeout(timer)
+  }, [entryStep])
+
+  function handleOnboardingComplete() {
+    setEntryStep('home')
+  }
+
+  if (entryStep === 'splash') return <Splash />
+  if (entryStep === 'onboarding') return <Onboarding onComplete={handleOnboardingComplete} />
 
   return (
     <div className="pb-20 min-h-screen bg-gray-50">
       <div className="bg-emerald-700 text-white px-5 pt-14 pb-10">
-        <p className="text-emerald-300 text-sm mb-2">경북 역사문화 관광</p>
         <h1 className="text-4xl font-bold mb-2">OdiTrail</h1>
         <p className="text-emerald-100 text-sm leading-relaxed">
-          혼잡도를 참고해 여유로운 경북 여행 코스를 찾아보세요.
+          여유로운 여행을 시작해보세요
         </p>
       </div>
 
@@ -19,8 +36,7 @@ export default function Home() {
           onClick={() => navigate('/date-search')}
           className="w-full bg-white rounded-3xl p-6 shadow-sm border border-gray-100 text-left active:bg-emerald-50 transition-colors"
         >
-          <div className="text-3xl mb-3">▦</div>
-          <h2 className="text-lg font-bold text-gray-800 mb-1">날짜로 찾기</h2>
+          <h2 className="text-lg font-bold text-gray-800 mb-1">혼잡도 기반 자동 추천</h2>
           <p className="text-sm text-gray-500 leading-relaxed">
             여행 날짜를 선택하면 그날 가장 여유로운 관광지를 추천해드려요.
           </p>
@@ -33,8 +49,7 @@ export default function Home() {
           onClick={() => navigate('/region-select')}
           className="w-full bg-white rounded-3xl p-6 shadow-sm border border-gray-100 text-left active:bg-emerald-50 transition-colors"
         >
-          <div className="text-3xl mb-3">◇</div>
-          <h2 className="text-lg font-bold text-gray-800 mb-1">관광지로 찾기</h2>
+          <h2 className="text-lg font-bold text-gray-800 mb-1">원하는 관광지 직접 선택</h2>
           <p className="text-sm text-gray-500 leading-relaxed">
             방문하고 싶은 지역과 관광지를 고르면 최적 방문일과 코스를 보여드려요.
           </p>
