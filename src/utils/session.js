@@ -13,6 +13,8 @@ export function writeSession(key, value) {
   if (key === SESSION_KEYS.selectedSpot) return store.setSelectedSpot(value)
   if (key === SESSION_KEYS.selectedDate) return store.setSelectedDate(value)
   if (key === SESSION_KEYS.selectedCourse) return store.setSelectedCourse(value)
+  if (key === SESSION_KEYS.currentTrip) return store.startTrip(value)
+  if (key === SESSION_KEYS.currentIndex) return store.setCurrentIndex(value)
 
   writeJsonStorage(getLocalStorage(), key, value)
 }
