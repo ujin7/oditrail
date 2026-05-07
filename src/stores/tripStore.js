@@ -20,6 +20,9 @@ export const useTripStore = create(set => ({
   selectedSpot: readJsonStorage(local(), SESSION_KEYS.selectedSpot),
   selectedDate: readJsonStorage(local(), SESSION_KEYS.selectedDate),
   selectedCourse: readJsonStorage(local(), SESSION_KEYS.selectedCourse, []),
+  currentTrip: readJsonStorage(local(), SESSION_KEYS.currentTrip),
+  currentIndex: readJsonStorage(local(), SESSION_KEYS.currentIndex, 0),
+  savedTrips: readJsonStorage(local(), SESSION_KEYS.savedTrips, []),
   audioSpot: readJsonStorage(local(), SESSION_KEYS.audioSpot),
   audioKeyword: readTextStorage(session(), SESSION_KEYS.audioKeyword),
 
@@ -39,12 +42,60 @@ export const useTripStore = create(set => ({
     writeJsonStorage(local(), SESSION_KEYS.selectedCourse, selectedCourse)
     set({ selectedCourse })
   },
+  setCurrentTrip: currentTrip => {
+    writeJsonStorage(local(), SESSION_KEYS.currentTrip, currentTrip)
+    set({ currentTrip })
+  },
+  startTrip: currentTrip => {
+    getTripState().setCurrentTrip(currentTrip)
+    getTripState().setCurrentIndex(0)
+  },
+  setCurrentIndex: currentIndex => {
+    writeJsonStorage(local(), SESSION_KEYS.currentIndex, currentIndex)
+    set({ currentIndex })
+  },
+  goNextSpot: () => {
+    const nextIndex = getTripState().currentIndex + 1
+    getTripState().setCurrentIndex(nextIndex)
+    return nextIndex
+  },
+  clearCurrentTrip: () => {
+    removeStorageItem(local(), SESSION_KEYS.currentTrip)
+    removeStorageItem(local(), SESSION_KEYS.currentIndex)
+    set({ currentTrip: null, currentIndex: 0 })
+  },
+  saveTrip: trip => {
+    const savedTrips = getTripState().savedTrips || []
+    const nextTrip = normalizeSavedTrip(trip)
+    const nextSavedTrips = [nextTrip, ...savedTrips.filter(item => item.id !== nextTrip.id)]
+
+    writeJsonStorage(local(), SESSION_KEYS.savedTrips, nextSavedTrips)
+    set({ savedTrips: nextSavedTrips })
+    return nextTrip
+  },
+  removeSavedTrip: id => {
+    const nextSavedTrips = (getTripState().savedTrips || []).filter(trip => trip.id !== id)
+    writeJsonStorage(local(), SESSION_KEYS.savedTrips, nextSavedTrips)
+    set({ savedTrips: nextSavedTrips })
+  },
+  getSavedTrip: id => {
+    return (getTripState().savedTrips || []).find(trip => trip.id === id) || null
+  },
   clearJourney: () => {
     removeStorageItem(local(), SESSION_KEYS.selectedSpot)
     removeStorageItem(local(), SESSION_KEYS.selectedDate)
     removeStorageItem(local(), SESSION_KEYS.selectedRegion)
     removeStorageItem(local(), SESSION_KEYS.selectedCourse)
-    set({ selectedSpot: null, selectedDate: null, selectedRegion: null, selectedCourse: [] })
+    removeStorageItem(local(), SESSION_KEYS.currentTrip)
+    removeStorageItem(local(), SESSION_KEYS.currentIndex)
+    set({
+      selectedSpot: null,
+      selectedDate: null,
+      selectedRegion: null,
+      selectedCourse: [],
+      currentTrip: null,
+      currentIndex: 0,
+    })
   },
   clearAudioSpot: () => {
     removeStorageItem(local(), SESSION_KEYS.audioSpot)
@@ -58,4 +109,25 @@ export const useTripStore = create(set => ({
 
 export function getTripState() {
   return useTripStore.getState()
+}
+
+function normalizeSavedTrip(trip) {
+  const createdAt = new Date().toISOString()
+  const spots = (trip?.course || []).map(item => ({
+    id: item.rlteTatsCd || item.rlteTatsNm,
+    name: item.rlteTatsNm,
+    category: item.rlteCtgryLclsNm,
+    timeLabel: item.timeLabel,
+  }))
+
+  return {
+    id: trip?.id || `trip-${Date.now()}`,
+    title: trip?.title || trip?.spot?.name || spots[0]?.name || 'OdiTrail 여행',
+    date: trip?.date?.baseYmd || trip?.date || '',
+    spots,
+    course: trip?.course || [],
+    spot: trip?.spot || null,
+    originalDate: trip?.date || null,
+    createdAt: trip?.createdAt || createdAt,
+  }
 }
