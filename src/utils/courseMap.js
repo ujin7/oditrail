@@ -1,4 +1,5 @@
 import { isMealItem, isRestItem } from './course'
+import { logger } from './logger'
 
 const FALLBACK_COORDINATES = [
   { keywords: ['불국사'], lat: 35.7902, lng: 129.3317 },
@@ -7,7 +8,9 @@ const FALLBACK_COORDINATES = [
   { keywords: ['동궁과 월지', '월지', '안압지'], lat: 35.8347, lng: 129.2252 },
   { keywords: ['대릉원', '천마총'], lat: 35.835, lng: 129.2145 },
   { keywords: ['경주 나정', '나정'], lat: 35.8167, lng: 129.2028 },
+  { keywords: ['경주 계림', '계림'], lat: 35.8345, lng: 129.2214 },
   { keywords: ['월정교'], lat: 35.8291, lng: 129.2187 },
+  { keywords: ['교촌마을', '교촌한옥마을'], lat: 35.8299, lng: 129.2169 },
   { keywords: ['경주 월성', '월성'], lat: 35.8319, lng: 129.225 },
   { keywords: ['황룡사지'], lat: 35.8374, lng: 129.2321 },
   { keywords: ['분황사'], lat: 35.8407, lng: 129.2336 },
@@ -15,6 +18,8 @@ const FALLBACK_COORDINATES = [
   { keywords: ['오릉'], lat: 35.8186, lng: 129.2116 },
   { keywords: ['포석정지', '포석정'], lat: 35.8095, lng: 129.2166 },
   { keywords: ['감은사지'], lat: 35.7455, lng: 129.4752 },
+  { keywords: ['경주 도리마을', '도리마을'], lat: 35.9896, lng: 129.2025 },
+  { keywords: ['경주 삼릉숲', '삼릉숲'], lat: 35.7984, lng: 129.2123 },
   { keywords: ['주상절리', '양남'], lat: 35.6779, lng: 129.4758 },
   { keywords: ['하회마을'], lat: 36.539, lng: 128.5181 },
   { keywords: ['도산서원'], lat: 36.7274, lng: 128.8437 },
@@ -26,17 +31,24 @@ export function getMappableCourseSpots(course = []) {
     .filter(item => item && !item.isScheduleSlot && !isMealItem(item) && !isRestItem(item))
     .map((item, index) => {
       const coordinates = getCourseItemCoordinates(item)
-      if (!coordinates) return null
+      if (!coordinates) {
+        logger.debug('Missing coordinates:', item)
+        return null
+      }
 
       return {
         ...coordinates,
         item,
         index,
-        order: item.order || index + 1,
+        originalOrder: item.order || index + 1,
         name: item.rlteTatsNm || item.title || item.name || `장소 ${index + 1}`,
       }
     })
     .filter(Boolean)
+    .map((spot, index) => ({
+      ...spot,
+      order: index + 1,
+    }))
 }
 
 export function getCourseItemCoordinates(item = {}) {

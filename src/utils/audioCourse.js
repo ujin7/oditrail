@@ -31,6 +31,7 @@ export function createSelectedSpotPayload(spot, regionName) {
     areaCd: spot.areaCd,
     signguCd: spot.signguCd,
     hasAudio: !!spot.hasAudio,
+    ...getCoordinateFields(spot),
   }
 }
 
@@ -42,6 +43,7 @@ export function createAudioCenterSpotPayload(centerSpot, regionName, auxiliarySp
     signguCd: centerSpot.signguCd,
     hasAudio: true,
     audioSpot: centerSpot.audioSpot || findAudioSpot(centerSpot.tAtsNm),
+    ...getCoordinateFields(centerSpot),
     auxiliarySpot: auxiliarySpot
       ? createSelectedSpotPayload(auxiliarySpot, auxiliarySpot.regionName || regionName)
       : null,
@@ -61,4 +63,17 @@ function shouldPreferUniqueSpot(nextItem, currentItem) {
   if (nextHasRate && currentHasRate) return nextRate < currentRate
 
   return false
+}
+
+function getCoordinateFields(spot = {}) {
+  return {
+    mapX: spot.mapX,
+    mapY: spot.mapY,
+    lat: spot.lat,
+    lng: spot.lng,
+    latitude: spot.latitude,
+    longitude: spot.longitude,
+    wgs84Lat: spot.wgs84Lat,
+    wgs84Lon: spot.wgs84Lon,
+  }
 }

@@ -12,7 +12,7 @@ const TIME_LABELS = ['오전', '점심', '오후', '휴식', '저녁', '마무�
 
 export function generateCourse(selectedSpot, relatedItems = [], spotItems = [], options = {}) {
   const fallbackItems = uniqueByName(spotItems).map(item => normalizeItem(item))
-  const items = uniqueByName([...relatedItems, ...fallbackItems])
+  const items = uniqueByName([...fallbackItems, ...relatedItems])
   return createDayCourse(items, selectedSpot, options)
 }
 
@@ -115,7 +115,15 @@ export function uniqueByName(items = []) {
   items.forEach(item => {
     const normalized = normalizeItem(item)
     const name = normalized.rlteTatsNm
-    if (name && !map.has(name)) map.set(name, normalized)
+    if (!name) return
+
+    const current = map.get(name)
+    if (!current) {
+      map.set(name, normalized)
+      return
+    }
+
+    map.set(name, mergeCourseItem(current, normalized))
   })
 
   return [...map.values()]
@@ -144,6 +152,7 @@ export function normalizeItem(item = {}) {
 export function makeSelectedItem(selectedSpot) {
   const auxiliary = selectedSpot?.auxiliarySpot
   const name = auxiliary?.name || selectedSpot?.name
+  const coordinateSource = auxiliary || selectedSpot
   if (!name) return null
 
   return {
@@ -155,6 +164,7 @@ export function makeSelectedItem(selectedSpot) {
     audioSpot: selectedSpot.audioSpot || findAudioSpot(name),
     experienceContent: selectedSpot.experienceContent || null,
     excludedNames: [selectedSpot.name, auxiliary?.name].filter(Boolean),
+    ...getCoordinateFields(coordinateSource),
   }
 }
 
@@ -203,6 +213,28 @@ function scoreSpot(item, slot, selectedItems, baseSpot) {
 
 function withTimeLabel(item, timeLabel) {
   return item ? { ...item, timeLabel } : item
+}
+
+function mergeCourseItem(current, next) {
+  return {
+    ...current,
+    ...getCoordinateFields(next, current),
+    experienceContent: current.experienceContent || next.experienceContent,
+    audioSpot: current.audioSpot || next.audioSpot,
+  }
+}
+
+function getCoordinateFields(primary = {}, fallback = {}) {
+  return {
+    mapX: primary.mapX ?? fallback.mapX,
+    mapY: primary.mapY ?? fallback.mapY,
+    lat: primary.lat ?? fallback.lat,
+    lng: primary.lng ?? fallback.lng,
+    latitude: primary.latitude ?? fallback.latitude,
+    longitude: primary.longitude ?? fallback.longitude,
+    wgs84Lat: primary.wgs84Lat ?? fallback.wgs84Lat,
+    wgs84Lon: primary.wgs84Lon ?? fallback.wgs84Lon,
+  }
 }
 
 function getDistanceScore(item, selectedItems, baseSpot) {
