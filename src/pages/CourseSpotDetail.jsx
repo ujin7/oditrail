@@ -15,7 +15,7 @@ import {
   isMealItem,
   isRestItem,
 } from '../utils/course'
-import { getErrorMessage, logHandledError } from '../utils/errors'
+import { getErrorMessage, isRateLimitError, logHandledError, withFallback } from '../utils/errors'
 import { logger } from '../utils/logger'
 import {
   getLocalStorage,
@@ -478,22 +478,25 @@ async function fetchOfficialAudioResult({ cacheKey, spot, spotKey }) {
   let canCacheNoAudio = true
 
   if (!url) {
-    try {
+    const fallbackResult = await withFallback(async () => {
       logger.debug('storyBasedList 오디오 없음 - keyword 재검색:', spotKey)
       const fallbackStories = await getAudioStories({ keyword: spotKey, langCode: 'ko' })
-      nextStories = fallbackStories || []
-      playableStories = getPlayableAudioItems(nextStories)
-      url = getAudioUrl(playableStories[0])
-    } catch (error) {
+      return { stories: fallbackStories || [], error: null }
+    }, error => ({ stories: [], error }), '공식 오디오 키워드 재검색 실패')
+
+    if (fallbackResult.error) {
       canCacheNoAudio = false
-      logHandledError('공식 오디오 키워드 재검색 실패:', error)
-      if (error.status === 429) {
+      if (isRateLimitError(fallbackResult.error)) {
         return {
           stories: nextStories,
           url: '',
           error: '공식 오디오를 불러오지 못했습니다.',
         }
       }
+    } else {
+      nextStories = fallbackResult.stories
+      playableStories = getPlayableAudioItems(nextStories)
+      url = getAudioUrl(playableStories[0])
     }
   }
 

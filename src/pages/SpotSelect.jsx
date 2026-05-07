@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { getSpotList } from '../api/tourApi'
 import { FEATURED_REGIONS } from '../data/regions'
 import { useTripStore } from '../stores/tripStore'
-import { createAnchorPayload, getAudioAnchors, getUniqueSpots } from '../utils/audioCourse'
+import { createAudioCenterSpotPayload, getAudioCenterSpots, getUniqueSpots } from '../utils/audioCourse'
 import { formatDateYmd, getCongestionColor, getCongestionLabel } from '../utils/congestion'
 import { getErrorMessage, withFallback } from '../utils/errors'
 
@@ -23,17 +23,17 @@ export default function SpotSelect() {
   const setSelectedDateState = useTripStore(state => state.setSelectedDate)
   const [allItems, setAllItems] = useState([])
   const [spots, setSpots] = useState([])
-  const [anchorCandidates, setAnchorCandidates] = useState([])
-  const [anchorIndex, setAnchorIndex] = useState(0)
+  const [centerSpotCandidates, setCenterSpotCandidates] = useState([])
+  const [centerSpotIndex, setCenterSpotIndex] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [notice, setNotice] = useState(null)
   const [selectedSpot, setSelectedSpot] = useState(null)
-  const [anchorSpot, setAnchorSpot] = useState(null)
+  const [centerSpot, setCenterSpot] = useState(null)
   const [selectedDate, setSelectedDate] = useState(null)
 
   // 현재 지역에 오디오 해설이 없는 경우, 다른 지역의 오디오 해설 중심 코스를 불러오는 함수
-  const loadFallbackAnchors = useCallback(async () => {
+  const loadFallbackCenterSpots = useCallback(async () => {
     const fallbackRegions = FEATURED_REGIONS.filter(item => item.signguCd !== region.signguCd) // 현재 지역 제외
     // fallbackRegions의 각 지역에 대해 관광지 목록과 오디오 중심 관광지를 병렬로 불러옴
     const loaded = await Promise.all(
@@ -43,43 +43,43 @@ export default function SpotSelect() {
           return {
             region: item,
             items: data,
-            anchors: getAudioAnchors(data).map(anchor => ({
-              ...anchor,
+            centerSpots: getAudioCenterSpots(data).map(candidate => ({
+              ...candidate,
               regionName: item.name,
               areaCd: item.areaCd,
               signguCd: item.signguCd,
             })),
           }
-        }, { region: item, items: [], anchors: [] }, `오디오 중심 관광지 보강 조회 실패: ${item.name}`)
+        }, { region: item, items: [], centerSpots: [] }, `오디오 중심 관광지 보강 조회 실패: ${item.name}`)
       })
     )
 
     return {
       items: loaded.flatMap(item => item.items),
-      anchors: loaded.flatMap(item => item.anchors).sort((a, b) => (a.cnctrRate ?? 999) - (b.cnctrRate ?? 999)),
+      centerSpots: loaded.flatMap(item => item.centerSpots).sort((a, b) => (a.cnctrRate ?? 999) - (b.cnctrRate ?? 999)),
     }
   }, [region])
 
   // 현재 지역의 관광지 목록과 오디오 중심 관광지를 불러오는 함수.
-  // 오디오 중심 관광지가 없는 경우 loadFallbackAnchors를 호출하여 다른 지역의 오디오 해설 코스를 불러옵니다.
+  // 오디오 중심 관광지가 없는 경우 loadFallbackCenterSpots를 호출하여 다른 지역의 오디오 해설 코스를 불러옵니다.
   const loadRegion = useCallback(async () => {
     try {
       const currentItems = await getSpotList({ areaCd: region.areaCd, signguCd: region.signguCd })
       const currentSpots = getUniqueSpots(currentItems)
-      const localAnchors = getAudioAnchors(currentItems).map(anchor => ({
-        ...anchor,
+      const localCenterSpots = getAudioCenterSpots(currentItems).map(candidate => ({
+        ...candidate,
         regionName: region.name,
         areaCd: region.areaCd,
         signguCd: region.signguCd,
       }))
 
       let nextItems = currentItems
-      let nextAnchors = localAnchors
+      let nextCenterSpots = localCenterSpots
 
-      if (localAnchors.length === 0) {
-        const fallback = await loadFallbackAnchors()
+      if (localCenterSpots.length === 0) {
+        const fallback = await loadFallbackCenterSpots()
         nextItems = [...currentItems, ...fallback.items]
-        nextAnchors = fallback.anchors
+        nextCenterSpots = fallback.centerSpots
         setNotice({
           title: '현재 이 지역은 오디오 해설 중심 코스 제공이 어렵습니다.',
           body: '인근 지역의 오디오 해설 코스를 추천합니다.',
@@ -88,14 +88,14 @@ export default function SpotSelect() {
 
       setAllItems(nextItems)
       setSpots(currentSpots)
-      setAnchorCandidates(nextAnchors)
-      setAnchorIndex(0)
+      setCenterSpotCandidates(nextCenterSpots)
+      setCenterSpotIndex(0)
     } catch (e) {
       setError(getErrorMessage(e, '관광지 목록을 불러오지 못했습니다.'))
     } finally {
       setLoading(false)
     }
-  }, [loadFallbackAnchors, region])
+  }, [loadFallbackCenterSpots, region])
 
   useEffect(() => {
     if (!region) {
@@ -110,38 +110,38 @@ export default function SpotSelect() {
   // 사용자가 관광지를 선택했을 때, 
   // 해당 관광지가 오디오 해설이 없는 경우 첫 번째 오디오 해설 관광지를 중심 관광지로 설정하고 안내 메시지를 보여줍니다.
   function handleSpotSelect(spot) {
-    const nextAnchor = spot.hasAudio ? spot : anchorCandidates[0]
+    const nextCenterSpot = spot.hasAudio ? spot : centerSpotCandidates[0]
     setSelectedSpot(spot)
-    setAnchorSpot(nextAnchor || null)
-    setAnchorIndex(0)
+    setCenterSpot(nextCenterSpot || null)
+    setCenterSpotIndex(0)
     setSelectedDate(null)
 
-    if (!spot.hasAudio && nextAnchor) {
+    if (!spot.hasAudio && nextCenterSpot) {
       setNotice({
         title: `${spot.tAtsNm}은 현재 오디오 해설이 없습니다.`,
-        body: `${nextAnchor.regionName || region.name}의 ${nextAnchor.tAtsNm}을 중심 관광지로 추천하고, 선택한 관광지는 보조 방문지로 포함합니다.`,
+        body: `${nextCenterSpot.regionName || region.name}의 ${nextCenterSpot.tAtsNm}을 중심 관광지로 추천하고, 선택한 관광지는 보조 방문지로 포함합니다.`,
       })
     }
   }
 
   // 추천 후보에서 다음 오디오 해설 관광지를 중심 관광지로 설정하는 함수
-  function handleNextAnchor() {
-    if (anchorCandidates.length < 2) return
-    const nextIndex = (anchorIndex + 1) % anchorCandidates.length
-    setAnchorIndex(nextIndex)
-    setAnchorSpot(anchorCandidates[nextIndex])
+  function handleNextCenterSpot() {
+    if (centerSpotCandidates.length < 2) return
+    const nextIndex = (centerSpotIndex + 1) % centerSpotCandidates.length
+    setCenterSpotIndex(nextIndex)
+    setCenterSpot(centerSpotCandidates[nextIndex])
     setSelectedDate(null)
   }
 
   // 사용자가 추천된 관광지 또는 목록에서 관광지를 선택했을 때 세션에 저장하고 결과 페이지로 이동
   function handleConfirm() {
-    setSelectedSpotState(createAnchorPayload(anchorSpot, anchorSpot.regionName || region.name, selectedSpot.hasAudio ? null : selectedSpot))
+    setSelectedSpotState(createAudioCenterSpotPayload(centerSpot, centerSpot.regionName || region.name, selectedSpot.hasAudio ? null : selectedSpot))
     setSelectedDateState(selectedDate)
     navigate('/result')
   }
 
   // 중심 관광지를 기준으로 모든 관광지 데이터에서 날짜별 혼잡도 정보를 가져와서 calendar에 저장합니다.
-  const calendar = anchorSpot ? getCalendar(allItems, anchorSpot.tAtsNm) : []
+  const calendar = centerSpot ? getCalendar(allItems, centerSpot.tAtsNm) : []
   const bestDate = calendar.length > 0
     ? calendar.reduce((best, item) => (best.cnctrRate < item.cnctrRate ? best : item))
     : null
@@ -221,7 +221,7 @@ export default function SpotSelect() {
               <button
                 onClick={() => {
                   setSelectedSpot(null)
-                  setAnchorSpot(null)
+                  setCenterSpot(null)
                   setSelectedDate(null)
                 }}
                 className="text-sm text-gray-400"
@@ -230,13 +230,13 @@ export default function SpotSelect() {
               </button>
             </div>
 
-            {anchorSpot && (
+            {centerSpot && (
               <div className="bg-white border border-emerald-100 rounded-2xl px-5 py-4 mb-4 shadow-sm">
                 <p className="text-xs text-emerald-600 font-semibold mb-1">오디오 중심 관광지</p>
-                <p className="text-lg font-bold text-gray-800">{anchorSpot.tAtsNm}</p>
-                <p className="text-sm text-gray-500">{anchorSpot.regionName || region.name}</p>
-                {anchorCandidates.length > 1 && (
-                  <button onClick={handleNextAnchor} className="text-sm text-emerald-600 font-semibold mt-3">
+                <p className="text-lg font-bold text-gray-800">{centerSpot.tAtsNm}</p>
+                <p className="text-sm text-gray-500">{centerSpot.regionName || region.name}</p>
+                {centerSpotCandidates.length > 1 && (
+                  <button onClick={handleNextCenterSpot} className="text-sm text-emerald-600 font-semibold mt-3">
                     다른 추천 보기
                   </button>
                 )}
@@ -273,7 +273,7 @@ export default function SpotSelect() {
               ))}
             </div>
 
-            {selectedDate && anchorSpot && (
+            {selectedDate && centerSpot && (
               <button
                 onClick={handleConfirm}
                 className="w-full bg-emerald-600 text-white py-4 rounded-2xl font-bold text-base"

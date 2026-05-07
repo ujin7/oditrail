@@ -4,7 +4,7 @@ export function getUniqueSpots(items) {
   return [...new Map(items.map(item => [item.tAtsNm, withAudioMeta(item)])).values()]
 }
 
-export function getAudioAnchors(items) {
+export function getAudioCenterSpots(items) {
   return getUniqueSpots(items)
     .filter(item => item.hasAudio)
     .sort((a, b) => (a.cnctrRate ?? 999) - (b.cnctrRate ?? 999))
@@ -20,16 +20,19 @@ export function createSelectedSpotPayload(spot, regionName) {
   }
 }
 
-export function createAnchorPayload(anchor, regionName, auxiliarySpot = null) {
+export function createAudioCenterSpotPayload(centerSpot, regionName, auxiliarySpot = null) {
   return {
-    name: anchor.tAtsNm,
-    area: anchor.regionName || regionName,
-    areaCd: anchor.areaCd,
-    signguCd: anchor.signguCd,
+    name: centerSpot.tAtsNm,
+    area: centerSpot.regionName || regionName,
+    areaCd: centerSpot.areaCd,
+    signguCd: centerSpot.signguCd,
     hasAudio: true,
-    audioSpot: anchor.audioSpot || findAudioSpot(anchor.tAtsNm),
+    audioSpot: centerSpot.audioSpot || findAudioSpot(centerSpot.tAtsNm),
     auxiliarySpot: auxiliarySpot
       ? createSelectedSpotPayload(auxiliarySpot, auxiliarySpot.regionName || regionName)
       : null,
   }
 }
+
+export const getAudioAnchors = getAudioCenterSpots
+export const createAnchorPayload = createAudioCenterSpotPayload

@@ -3,9 +3,10 @@ import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AUDIO_SPOTS, findAudioSpot } from '../api/audioSpots'
 import { getAudioStories } from '../api/tourApi'
+import { SESSION_KEYS } from '../constants/sessionKeys'
+import { getTripState, useTripStore } from '../stores/tripStore'
 import { getAudioUrl } from '../utils/audioUrl'
 import { getErrorMessage } from '../utils/errors'
-import { readSession, removeSession } from '../utils/session'
 import { getSessionStorage, readTextStorage, removeStorageItem } from '../utils/storage'
 
 const LANGS = [
@@ -17,6 +18,8 @@ const LANGS = [
 
 export default function Audio() {
   const navigate = useNavigate()
+  const clearAudioSpot = useTripStore(state => state.clearAudioSpot)
+  const clearAudioKeyword = useTripStore(state => state.clearAudioKeyword)
   const [initialAudio] = useState(getInitialAudioState)
   const [langCode, setLangCode] = useState('ko')
   const [stories, setStories] = useState([])
@@ -58,11 +61,14 @@ export default function Audio() {
   }, [keyword])
 
   useEffect(() => {
+    if (initialAudio.spot) clearAudioSpot()
+    if (initialAudio.keyword) clearAudioKeyword()
+
     if (initialAudio.spot) {
       const timer = setTimeout(() => fetchStories(initialAudio.spot, 'ko'), 0)
       return () => clearTimeout(timer)
     }
-  }, [fetchStories, initialAudio.spot])
+  }, [clearAudioKeyword, clearAudioSpot, fetchStories, initialAudio.keyword, initialAudio.spot])
 
   function handleLang(code) {
     setLangCode(code)
@@ -273,16 +279,15 @@ function getStoryStatusLabel(status) {
 }
 
 function getInitialAudioState() {
-  const savedSpot = readSession('audioSpot')
-  const savedKeyword = readTextStorage(getSessionStorage(), 'audioKeyword')
+  const { audioSpot, audioKeyword } = getTripState()
+  const savedKeyword = audioKeyword || readTextStorage(getSessionStorage(), SESSION_KEYS.audioKeyword)
 
-  if (savedSpot) {
-    removeSession('audioSpot')
-    return { spot: savedSpot, keyword: '', error: null }
+  if (audioSpot) {
+    return { spot: audioSpot, keyword: '', error: null }
   }
 
   if (savedKeyword) {
-    removeStorageItem(getSessionStorage(), 'audioKeyword')
+    removeStorageItem(getSessionStorage(), SESSION_KEYS.audioKeyword)
     const found = findAudioSpot(savedKeyword)
     return {
       spot: found,

@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { SESSION_KEYS } from '../constants/sessionKeys'
 import {
   getLocalStorage,
   getSessionStorage,
@@ -8,55 +9,49 @@ import {
   writeJsonStorage,
 } from '../utils/storage'
 
-const KEYS = {
-  selectedRegion: 'selectedRegion',
-  selectedSpot: 'selectedSpot',
-  selectedDate: 'selectedDate',
-  selectedCourse: 'selectedCourse',
-  audioSpot: 'audioSpot',
-  audioKeyword: 'audioKeyword',
-}
-
 const local = () => getLocalStorage()
 const session = () => getSessionStorage()
 
+// Zustand persist middleware is intentionally not used here.
+// The app already stores legacy keys such as selectedSpot/selectedCourse directly,
+// so each setter writes to the same storage keys to keep existing journey restore behavior.
 export const useTripStore = create(set => ({
-  selectedRegion: readJsonStorage(local(), KEYS.selectedRegion),
-  selectedSpot: readJsonStorage(local(), KEYS.selectedSpot),
-  selectedDate: readJsonStorage(local(), KEYS.selectedDate),
-  selectedCourse: readJsonStorage(local(), KEYS.selectedCourse, []),
-  audioSpot: readJsonStorage(local(), KEYS.audioSpot),
-  audioKeyword: readTextStorage(session(), KEYS.audioKeyword),
+  selectedRegion: readJsonStorage(local(), SESSION_KEYS.selectedRegion),
+  selectedSpot: readJsonStorage(local(), SESSION_KEYS.selectedSpot),
+  selectedDate: readJsonStorage(local(), SESSION_KEYS.selectedDate),
+  selectedCourse: readJsonStorage(local(), SESSION_KEYS.selectedCourse, []),
+  audioSpot: readJsonStorage(local(), SESSION_KEYS.audioSpot),
+  audioKeyword: readTextStorage(session(), SESSION_KEYS.audioKeyword),
 
   setSelectedRegion: selectedRegion => {
-    writeJsonStorage(local(), KEYS.selectedRegion, selectedRegion)
+    writeJsonStorage(local(), SESSION_KEYS.selectedRegion, selectedRegion)
     set({ selectedRegion })
   },
   setSelectedSpot: selectedSpot => {
-    writeJsonStorage(local(), KEYS.selectedSpot, selectedSpot)
+    writeJsonStorage(local(), SESSION_KEYS.selectedSpot, selectedSpot)
     set({ selectedSpot })
   },
   setSelectedDate: selectedDate => {
-    writeJsonStorage(local(), KEYS.selectedDate, selectedDate)
+    writeJsonStorage(local(), SESSION_KEYS.selectedDate, selectedDate)
     set({ selectedDate })
   },
   setSelectedCourse: selectedCourse => {
-    writeJsonStorage(local(), KEYS.selectedCourse, selectedCourse)
+    writeJsonStorage(local(), SESSION_KEYS.selectedCourse, selectedCourse)
     set({ selectedCourse })
   },
   clearJourney: () => {
-    removeStorageItem(local(), KEYS.selectedSpot)
-    removeStorageItem(local(), KEYS.selectedDate)
-    removeStorageItem(local(), KEYS.selectedRegion)
-    removeStorageItem(local(), KEYS.selectedCourse)
+    removeStorageItem(local(), SESSION_KEYS.selectedSpot)
+    removeStorageItem(local(), SESSION_KEYS.selectedDate)
+    removeStorageItem(local(), SESSION_KEYS.selectedRegion)
+    removeStorageItem(local(), SESSION_KEYS.selectedCourse)
     set({ selectedSpot: null, selectedDate: null, selectedRegion: null, selectedCourse: [] })
   },
   clearAudioSpot: () => {
-    removeStorageItem(local(), KEYS.audioSpot)
+    removeStorageItem(local(), SESSION_KEYS.audioSpot)
     set({ audioSpot: null })
   },
   clearAudioKeyword: () => {
-    removeStorageItem(session(), KEYS.audioKeyword)
+    removeStorageItem(session(), SESSION_KEYS.audioKeyword)
     set({ audioKeyword: '' })
   },
 }))

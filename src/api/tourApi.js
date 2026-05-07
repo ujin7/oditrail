@@ -1,5 +1,6 @@
 ﻿// 관광 API 호출
 import { getAudioUrl } from '../utils/audioUrl'
+import { withHandledError } from '../utils/errors'
 import { logger } from '../utils/logger'
 import { getSessionStorage, readJsonStorage, writeJsonStorage } from '../utils/storage'
 
@@ -104,16 +105,15 @@ export async function getAudioStories({ keyword, tid, tlid, langCode = 'ko' }) {
     return cached
   }
 
-  try {
+  return withHandledError(async () => {
     const stories = await loadAudioStories({ keyword, tid, tlid, langCode })
     writeAudioStoriesCache(cacheKey, stories)
     return stories
-  } catch (error) {
+  }, error => {
     if (error.status === 429) {
       writeAudioStoriesCache(cacheKey, AUDIO_RATE_LIMIT)
     }
-    throw error
-  }
+  }, 'Odii 오디오 해설 조회 실패')
 }
 
 async function loadAudioStories({ keyword, tid, tlid, langCode }) {
