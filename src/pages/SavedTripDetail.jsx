@@ -94,6 +94,23 @@ export default function SavedTripDetail() {
           </div>
         </section>
 
+        {hasReflection(trip.reflection) && (
+          <section className="bg-white border border-gray-100 rounded-2xl px-5 py-4 shadow-sm mt-6">
+            <p className="text-sm font-bold text-gray-800">여행 회고</p>
+            <div className="flex flex-col gap-2 mt-4">
+              {trip.reflection.mood && (
+                <ReflectionRow label="오늘의 느낌" value={trip.reflection.mood} />
+              )}
+              {trip.reflection.favoriteSpotName && (
+                <ReflectionRow label="기억에 남은 장소" value={trip.reflection.favoriteSpotName} />
+              )}
+              {trip.reflection.note && (
+                <ReflectionRow label="한 줄 기록" value={trip.reflection.note} />
+              )}
+            </div>
+          </section>
+        )}
+
         <section className="mt-6">
           <p className="text-sm font-semibold text-gray-500 mb-3">방문 장소</p>
           <div className="flex flex-col gap-2">
@@ -148,6 +165,19 @@ function SummaryStat({ label, value }) {
       <p className="text-lg font-bold text-gray-800 mt-1">{value}</p>
     </div>
   )
+}
+
+function ReflectionRow({ label, value }) {
+  return (
+    <div className="bg-gray-50 rounded-xl px-4 py-3">
+      <p className="text-xs text-gray-400">{label}</p>
+      <p className="text-sm font-semibold text-gray-700 mt-1 leading-relaxed">{value}</p>
+    </div>
+  )
+}
+
+function hasReflection(reflection) {
+  return Boolean(reflection?.mood || reflection?.favoriteSpotName || reflection?.note)
 }
 
 function makeSharedUrl(sharedId) {

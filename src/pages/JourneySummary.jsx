@@ -8,11 +8,15 @@ import { logger } from '../utils/logger'
 import { getCourseItemTone, getSummaryItemLabel, getTripDisplaySummary } from '../utils/tripSummary'
 
 const DEFAULT_PUBLIC_SITE_URL = 'https://oditrail.vercel.app'
+const MOOD_OPTIONS = ['여유로웠어요', '적당했어요', '조금 바빴어요']
 
 export default function JourneySummary() {
   const navigate = useNavigate()
   const [shareStatus, setShareStatus] = useState('')
   const [sharing, setSharing] = useState(false)
+  const [mood, setMood] = useState(MOOD_OPTIONS[0])
+  const [favoriteSpotName, setFavoriteSpotName] = useState('')
+  const [note, setNote] = useState('')
   const currentTrip = useTripStore(state => state.currentTrip)
   const clearCurrentTrip = useTripStore(state => state.clearCurrentTrip)
   const saveTrip = useTripStore(state => state.saveTrip)
@@ -21,7 +25,7 @@ export default function JourneySummary() {
 
   function handleSaveTrip() {
     if (!currentTrip) return
-    saveTrip(currentTrip)
+    saveTrip(withReflection(currentTrip, { mood, favoriteSpotName, note }))
     clearCurrentTrip()
     navigate('/saved')
   }
@@ -72,6 +76,55 @@ export default function JourneySummary() {
             <SummaryStat label="공식 오디오" value={`${summary.audioCount}개`} />
             <SummaryStat label="식사/휴식" value={`${summary.scheduleCount}개`} />
           </div>
+        </section>
+
+        <section className="bg-white border border-gray-100 rounded-2xl px-5 py-4 shadow-sm mt-6 text-left">
+          <p className="text-sm font-bold text-gray-800">오늘 여행은 어땠나요?</p>
+          <p className="text-xs text-gray-400 mt-1">짧게 남겨두면 저장된 여행에서 다시 볼 수 있어요.</p>
+
+          <div className="grid grid-cols-1 gap-2 mt-4">
+            {MOOD_OPTIONS.map(option => (
+              <button
+                key={option}
+                onClick={() => setMood(option)}
+                className={`text-left rounded-xl px-4 py-3 text-sm font-semibold border transition ${
+                  mood === option
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                    : 'bg-white border-gray-100 text-gray-500'
+                }`}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+
+          <label className="block mt-4">
+            <span className="text-xs font-semibold text-gray-500">가장 기억에 남은 장소</span>
+            <select
+              value={favoriteSpotName}
+              onChange={event => setFavoriteSpotName(event.target.value)}
+              className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-emerald-400 mt-2 bg-white"
+            >
+              <option value="">선택하지 않음</option>
+              {course.map((item, index) => (
+                <option key={item.rlteTatsCd || `${item.rlteTatsNm}-${index}`} value={item.rlteTatsNm}>
+                  {item.rlteTatsNm}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="block mt-4">
+            <span className="text-xs font-semibold text-gray-500">한 줄 기록</span>
+            <textarea
+              value={note}
+              onChange={event => setNote(event.target.value)}
+              placeholder="오늘 여행을 한 문장으로 남겨보세요."
+              className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-emerald-400 mt-2 min-h-24 resize-none"
+              maxLength={160}
+            />
+            <span className="block text-right text-xs text-gray-300 mt-1">{note.length}/160</span>
+          </label>
         </section>
 
         <div className="text-left mt-6">
@@ -132,6 +185,18 @@ function SummaryStat({ label, value }) {
       <p className="text-lg font-bold text-gray-800 mt-1">{value}</p>
     </div>
   )
+}
+
+function withReflection(trip, reflection) {
+  return {
+    ...trip,
+    reflection: {
+      mood: reflection.mood,
+      favoriteSpotName: reflection.favoriteSpotName || '',
+      note: reflection.note.trim(),
+      createdAt: new Date().toISOString(),
+    },
+  }
 }
 
 function makeSharedUrl(id) {

@@ -128,6 +128,7 @@ function normalizeSavedTrip(trip) {
     course: trip?.course || [],
     spot: trip?.spot || null,
     originalDate: trip?.date || null,
+    reflection: trip?.reflection || null,
     createdAt: trip?.createdAt || createdAt,
   }
 }
