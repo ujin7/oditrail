@@ -68,6 +68,7 @@ export default function Result() {
       spot,
       date,
       startedAt: new Date().toISOString(),
+      localPlacesEnriched: true,
     }
 
     setSelectedCourse(course)

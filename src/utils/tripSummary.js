@@ -34,16 +34,16 @@ export function getTripSpots(trip) {
 }
 
 export function getSummaryItemLabel(item) {
-  if (isScheduleItem(item)) return '일정'
+  if (isMealLikeItem(item)) return '식사'
+  if (isRestLikeItem(item)) return '휴식'
+  if (item?.isScheduleSlot) return '일정'
   if (findPlayableAudioSpot(getItemName(item))) return '오디오'
   return getCourseCategoryLabel(getItemCategory(item)) || '관광'
 }
 
 export function getCourseItemTone(item) {
-  if (isMealItem(item) || getItemCategory(item) === '식사' || getItemCategory(item) === '음식') {
-    return 'bg-orange-50 text-orange-600'
-  }
-  if (isRestItem(item) || getItemCategory(item) === '휴식') return 'bg-sky-50 text-sky-600'
+  if (isMealLikeItem(item)) return 'bg-orange-50 text-orange-600'
+  if (isRestLikeItem(item)) return 'bg-sky-50 text-sky-600'
   if (isScheduleItem(item)) return 'bg-gray-100 text-gray-500'
   if (findPlayableAudioSpot(getItemName(item))) return 'bg-emerald-50 text-emerald-600'
   return 'bg-gray-100 text-gray-500'
@@ -66,7 +66,7 @@ function getRepresentativeSpotNames(spots, limit = 3) {
 }
 
 function isScheduleItem(item) {
-  return isMealItem(item) || isRestItem(item) || item?.isScheduleSlot
+  return isMealLikeItem(item) || isRestLikeItem(item) || item?.isScheduleSlot
 }
 
 function getItemName(item) {
@@ -75,4 +75,14 @@ function getItemName(item) {
 
 function getItemCategory(item) {
   return item?.category || item?.rlteCtgryLclsNm || ''
+}
+
+function isMealLikeItem(item) {
+  const category = getItemCategory(item)
+  return item?.timeLabel === '점심' || isMealItem(item) || category === '식사' || category === '음식'
+}
+
+function isRestLikeItem(item) {
+  const category = getItemCategory(item)
+  return item?.timeLabel === '휴식' || isRestItem(item) || category === '휴식'
 }

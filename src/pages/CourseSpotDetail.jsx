@@ -5,6 +5,7 @@ import { getAudioStories } from '../api/tourApi'
 import CourseMap from '../components/CourseMap'
 import OfficialScriptToggle from '../components/OfficialScriptToggle'
 import { getAudioUrl, getImageUrl, getPlayableAudioItems } from '../utils/audioUrl'
+import { enrichCourseWithLocalPlaces } from '../utils/enrichCourseWithLocalPlaces'
 import {
   findExperienceContentFromDB,
   speakText,
@@ -42,6 +43,7 @@ export default function CourseSpotDetail() {
   const storedSelectedDate = useTripStore(state => state.selectedDate)
   const currentTrip = useTripStore(state => state.currentTrip)
   const currentIndex = useTripStore(state => state.currentIndex)
+  const setCurrentTrip = useTripStore(state => state.setCurrentTrip)
   const setCurrentIndex = useTripStore(state => state.setCurrentIndex)
   const goNextSpot = useTripStore(state => state.goNextSpot)
   const course = currentTrip?.course || selectedCourse
@@ -132,6 +134,29 @@ export default function CourseSpotDetail() {
       setCurrentIndex(itemIndex)
     }
   }, [currentIndex, currentTrip, itemIndex, setCurrentIndex])
+
+  useEffect(() => {
+    if (!currentTrip?.course?.length || currentTrip.localPlacesEnriched) return
+
+    let ignore = false
+
+    async function enrichCurrentTrip() {
+      const nextCourse = await enrichCourseWithLocalPlaces(currentTrip.course, currentTrip.spot || selectedSpot)
+      if (ignore) return
+
+      setCurrentTrip({
+        ...currentTrip,
+        course: hasCourseChanged(currentTrip.course, nextCourse) ? nextCourse : currentTrip.course,
+        localPlacesEnriched: true,
+      })
+    }
+
+    enrichCurrentTrip()
+
+    return () => {
+      ignore = true
+    }
+  }, [currentTrip, selectedSpot, setCurrentTrip])
 
   useEffect(() => {
     let ignore = false
@@ -678,6 +703,17 @@ function parseMissionSteps(mission = '') {
     .filter(Boolean)
 
   return steps.length >= 2 ? steps : []
+}
+
+function hasCourseChanged(previousCourse = [], nextCourse = []) {
+  if (previousCourse.length !== nextCourse.length) return true
+
+  return nextCourse.some((item, index) => {
+    const previous = previousCourse[index]
+    return previous?.rlteTatsCd !== item?.rlteTatsCd ||
+      previous?.rlteTatsNm !== item?.rlteTatsNm ||
+      previous?.isLocalPlace !== item?.isLocalPlace
+  })
 }
 
 function makeMissionProgressKey(item) {

@@ -1,4 +1,4 @@
-import { searchNearbyCafe, searchNearbyFood } from '../api/kakaoLocalApi'
+import { searchNearbyCafe, searchNearbyFood, searchPlacesByKeyword } from '../api/kakaoLocalApi'
 import { isMealItem, isRestItem } from './course'
 import { getCourseItemCoordinates } from './courseMap'
 import { logger } from './logger'
@@ -10,6 +10,7 @@ export async function enrichCourseWithLocalPlaces(course = [], selectedSpot) {
   if (!course.length) return course
 
   const nextCourse = [...course]
+  await enrichMissingCoordinates(nextCourse, selectedSpot)
   await replaceLocalSlot(nextCourse, 'meal', selectedSpot)
   await replaceLocalSlot(nextCourse, 'rest', selectedSpot)
 
@@ -19,10 +20,34 @@ export async function enrichCourseWithLocalPlaces(course = [], selectedSpot) {
   }))
 }
 
+async function enrichMissingCoordinates(course, selectedSpot) {
+  const region = selectedSpot?.area || selectedSpot?.region || ''
+
+  await Promise.all(course.map(async (item, index) => {
+    if (!item || item.isScheduleSlot || item.isLocalPlace || getCourseItemCoordinates(item)) return
+
+    const keyword = [region, item.rlteTatsNm].filter(Boolean).join(' ')
+    const places = await searchPlacesByKeyword(keyword, { size: 1, label: `코스 장소 좌표 검색 실패: ${keyword}` })
+    const place = places[0]
+    if (!place?.lat || !place?.lng) return
+
+    course[index] = {
+      ...item,
+      lat: place.lat,
+      lng: place.lng,
+      mapY: place.lat,
+      mapX: place.lng,
+      placeUrl: item.placeUrl || place.placeUrl,
+      address: item.address || place.address,
+      kakaoCategoryName: item.kakaoCategoryName || place.categoryName,
+    }
+  }))
+}
+
 async function replaceLocalSlot(course, slot, selectedSpot) {
   const index = course.findIndex(item => {
-    if (!item?.isScheduleSlot) return false
-    return slot === 'meal' ? isMealItem(item) : isRestItem(item)
+    if (!item || item.isLocalPlace) return false
+    return slot === 'meal' ? isLunchSlot(item) : isRestSlot(item)
   })
 
   if (index < 0) return
@@ -37,7 +62,7 @@ async function replaceLocalSlot(course, slot, selectedSpot) {
   const place = pickLocalPlace(places, course)
   if (!place) return
 
-  logger.debug(`Replace ${slot} schedule with Kakao Local place:`, place.name)
+  logger.debug(`Replace ${slot} slot with Kakao Local place:`, place.name)
   course[index] = makeLocalCourseItem(place, course[index], slot)
 }
 
@@ -90,4 +115,12 @@ function makeLocalCourseItem(place, fallbackItem, slot) {
 
 function normalizeName(value = '') {
   return String(value).replace(/\s+/g, '').trim()
+}
+
+function isLunchSlot(item) {
+  return item.timeLabel === '점심' || (item.isScheduleSlot && isMealItem(item)) || isMealItem(item)
+}
+
+function isRestSlot(item) {
+  return item.timeLabel === '휴식' || (item.isScheduleSlot && isRestItem(item)) || isRestItem(item)
 }
