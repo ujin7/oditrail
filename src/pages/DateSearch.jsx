@@ -2,9 +2,12 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getSpotList } from '../api/tourApi'
+import CandidateSpotSection from '../components/date/CandidateSpotSection'
+import DateSearchForm from '../components/date/DateSearchForm'
+import RecommendedSpotSection from '../components/date/RecommendedSpotSection'
 import { FEATURED_REGIONS } from '../data/regions'
 import { createAnchorPayload } from '../utils/audioCourse'
-import { formatDateYmd, getCongestionColor, getCongestionLabel, toInputDate } from '../utils/congestion'
+import { toInputDate } from '../utils/congestion'
 import { withAudioMeta } from '../api/audioSpots'
 import { useTripStore } from '../stores/tripStore'
 import { getErrorMessage, withFallback } from '../utils/errors'
@@ -108,123 +111,38 @@ export default function DateSearch() {
       </div>
 
       <div className="px-5 mt-5">
-        <label className="text-sm font-semibold text-gray-700 mb-2 block">여행 날짜</label>
-        <input
-          type="date"
-          value={selectedDate}
-          min={today}
-          max={maxDate}
-          onChange={e => setSelectedDate(e.target.value)}
-          className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-emerald-400 mb-5"
+        <DateSearchForm
+          selectedDate={selectedDate}
+          minDate={today}
+          maxDate={maxDate}
+          loading={loading}
+          progress={progress}
+          total={FEATURED_REGIONS.length}
+          onDateChange={setSelectedDate}
+          onSearch={handleSearch}
         />
-
-        <button
-          onClick={handleSearch}
-          disabled={!selectedDate || loading}
-          className="w-full bg-emerald-600 text-white py-4 rounded-2xl font-bold text-base disabled:opacity-40 mb-5"
-        >
-          {loading ? `오디오 코스 찾는 중... (${progress}/${FEATURED_REGIONS.length})` : '오디오 중심 코스 추천'}
-        </button>
 
         {error && <p className="text-red-400 text-center mb-4">{error}</p>}
 
         {recommended && !showList && (
-          <div>
-            <h2 className="text-sm font-semibold text-gray-500 mb-3">
-              {selectedDate} 추천 중심 관광지
-            </h2>
-
-            <div className={`rounded-2xl p-5 mb-4 ${getCongestionColor(recommended.cnctrRate)}`}>
-              <p className="text-xs font-semibold mb-1">오디오 해설 중심 관광지</p>
-              <p className="text-2xl font-bold mb-1">{recommended.tAtsNm}</p>
-              <p className="text-sm font-medium mb-1">{recommended.regionName}</p>
-              <p className="text-sm">
-                혼잡도 {recommended.cnctrRate}% · {getCongestionLabel(recommended.cnctrRate)}
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-3 mb-5">
-              <button
-                onClick={() => handleConfirm(recommended)}
-                className="w-full bg-emerald-600 text-white py-4 rounded-2xl font-bold"
-              >
-                이 추천으로 코스 생성
-              </button>
-              <button
-                onClick={handleRandom}
-                className="w-full bg-white border border-gray-200 text-gray-600 py-4 rounded-2xl font-bold"
-              >
-                다른 추천 보기
-              </button>
-              <button
-                onClick={() => setShowList(true)}
-                className="w-full bg-white border border-emerald-300 text-emerald-600 py-4 rounded-2xl font-bold"
-              >
-                후보 직접 보기
-              </button>
-            </div>
-
-            <h3 className="text-sm font-semibold text-gray-500 mb-3">오디오 중심 관광지 TOP 10</h3>
-            <RankingList spots={ranking.slice(0, 10)} onSelect={handleConfirm} readonly />
-          </div>
+          <RecommendedSpotSection
+            selectedDate={selectedDate}
+            recommended={recommended}
+            ranking={ranking}
+            onConfirm={handleConfirm}
+            onRandom={handleRandom}
+            onShowList={() => setShowList(true)}
+          />
         )}
 
         {showList && (
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-semibold text-gray-700">후보 목록 ({ranking.length}개)</h2>
-              <button onClick={() => setShowList(false)} className="text-sm text-gray-400">
-                추천으로
-              </button>
-            </div>
-            <RankingList spots={ranking} onSelect={handleConfirm} />
-          </div>
+          <CandidateSpotSection
+            ranking={ranking}
+            onSelect={handleConfirm}
+            onBack={() => setShowList(false)}
+          />
         )}
       </div>
-    </div>
-  )
-}
-
-function RankingList({ spots, onSelect, readonly = false }) {
-  return (
-    <div className="flex flex-col gap-2">
-      {spots.map((spot, idx) => {
-        const content = (
-          <>
-            <div className="flex items-center gap-3">
-              <span className="text-sm font-bold text-gray-400 w-5">{idx + 1}</span>
-              <div className="text-left">
-                <p className="text-sm font-medium text-gray-800">{spot.tAtsNm}</p>
-                <p className="text-xs text-gray-400">{spot.regionName} · {formatDateYmd(spot.baseYmd)}</p>
-              </div>
-            </div>
-            <span className={`text-xs px-2 py-1 rounded-full font-semibold ${getCongestionColor(spot.cnctrRate)}`}>
-              {spot.cnctrRate}%
-            </span>
-          </>
-        )
-
-        if (readonly) {
-          return (
-            <div
-              key={`${spot.tAtsNm}-${idx}`}
-              className="flex items-center justify-between bg-white border border-gray-100 rounded-xl px-4 py-3"
-            >
-              {content}
-            </div>
-          )
-        }
-
-        return (
-          <button
-            key={`${spot.tAtsNm}-${idx}`}
-            onClick={() => onSelect(spot)}
-            className="flex items-center justify-between bg-white border border-gray-100 rounded-xl px-4 py-3 shadow-sm"
-          >
-            {content}
-          </button>
-        )
-      })}
     </div>
   )
 }

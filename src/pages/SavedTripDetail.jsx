@@ -12,17 +12,20 @@ import {
 } from '../utils/tripSummary'
 
 const DEFAULT_PUBLIC_SITE_URL = 'https://oditrail.vercel.app'
+const MOOD_OPTIONS = ['여유로웠어요', '적당했어요', '조금 바빴어요']
 
 export default function SavedTripDetail() {
   const navigate = useNavigate()
   const { id } = useParams()
   const [shareStatus, setShareStatus] = useState('')
   const [sharing, setSharing] = useState(false)
-  const getSavedTrip = useTripStore(state => state.getSavedTrip)
+  const [editingReflection, setEditingReflection] = useState(false)
   const removeSavedTrip = useTripStore(state => state.removeSavedTrip)
+  const saveTrip = useTripStore(state => state.saveTrip)
   const setCurrentTrip = useTripStore(state => state.setCurrentTrip)
   const setCurrentIndex = useTripStore(state => state.setCurrentIndex)
-  const trip = getSavedTrip(id)
+  const trip = useTripStore(state => (state.savedTrips || []).find(item => item.id === id) || null)
+  const [reflectionDraft, setReflectionDraft] = useState(() => makeReflectionDraft(trip?.reflection))
 
   function handleReopen() {
     if (!trip?.course?.length) return
@@ -35,6 +38,32 @@ export default function SavedTripDetail() {
     if (!trip) return
     removeSavedTrip(trip.id)
     navigate('/saved')
+  }
+
+  function handleStartEditReflection() {
+    setReflectionDraft(makeReflectionDraft(trip?.reflection))
+    setEditingReflection(true)
+  }
+
+  function handleCancelEditReflection() {
+    setReflectionDraft(makeReflectionDraft(trip?.reflection))
+    setEditingReflection(false)
+  }
+
+  function handleSaveReflection() {
+    if (!trip) return
+
+    saveTrip({
+      ...trip,
+      reflection: {
+        mood: reflectionDraft.mood,
+        favoriteSpotName: reflectionDraft.favoriteSpotName,
+        note: reflectionDraft.note.trim(),
+        createdAt: trip.reflection?.createdAt || new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+    })
+    setEditingReflection(false)
   }
 
   async function handleShare() {
@@ -94,9 +123,31 @@ export default function SavedTripDetail() {
           </div>
         </section>
 
-        {hasReflection(trip.reflection) && (
-          <section className="bg-white border border-gray-100 rounded-2xl px-5 py-4 shadow-sm mt-6">
-            <p className="text-sm font-bold text-gray-800">여행 회고</p>
+        <section className="bg-white border border-gray-100 rounded-2xl px-5 py-4 shadow-sm mt-6">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-sm font-bold text-gray-800">여행 회고</p>
+              <p className="text-xs text-gray-400 mt-1">저장한 여행의 느낌을 나중에 다시 고칠 수 있어요.</p>
+            </div>
+            {!editingReflection && (
+              <button
+                onClick={handleStartEditReflection}
+                className="bg-gray-100 text-gray-500 px-3 py-1.5 rounded-full text-xs font-bold shrink-0"
+              >
+                {hasReflection(trip.reflection) ? '수정' : '추가'}
+              </button>
+            )}
+          </div>
+
+          {editingReflection ? (
+            <ReflectionEditor
+              course={trip.course || []}
+              value={reflectionDraft}
+              onChange={setReflectionDraft}
+              onCancel={handleCancelEditReflection}
+              onSave={handleSaveReflection}
+            />
+          ) : hasReflection(trip.reflection) ? (
             <div className="flex flex-col gap-2 mt-4">
               {trip.reflection.mood && (
                 <ReflectionRow label="오늘의 느낌" value={trip.reflection.mood} />
@@ -108,8 +159,10 @@ export default function SavedTripDetail() {
                 <ReflectionRow label="한 줄 기록" value={trip.reflection.note} />
               )}
             </div>
-          </section>
-        )}
+          ) : (
+            <p className="text-sm text-gray-400 mt-4">아직 남긴 회고가 없습니다.</p>
+          )}
+        </section>
 
         <section className="mt-6">
           <p className="text-sm font-semibold text-gray-500 mb-3">방문 장소</p>
@@ -176,8 +229,88 @@ function ReflectionRow({ label, value }) {
   )
 }
 
+function ReflectionEditor({ course, value, onChange, onCancel, onSave }) {
+  function updateDraft(patch) {
+    onChange({
+      ...value,
+      ...patch,
+    })
+  }
+
+  return (
+    <div className="mt-4">
+      <div className="grid grid-cols-1 gap-2">
+        {MOOD_OPTIONS.map(option => (
+          <button
+            key={option}
+            onClick={() => updateDraft({ mood: option })}
+            className={`text-left rounded-xl px-4 py-3 text-sm font-semibold border transition ${
+              value.mood === option
+                ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                : 'bg-white border-gray-100 text-gray-500'
+            }`}
+          >
+            {option}
+          </button>
+        ))}
+      </div>
+
+      <label className="block mt-4">
+        <span className="text-xs font-semibold text-gray-500">가장 기억에 남은 장소</span>
+        <select
+          value={value.favoriteSpotName}
+          onChange={event => updateDraft({ favoriteSpotName: event.target.value })}
+          className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-emerald-400 mt-2 bg-white"
+        >
+          <option value="">선택하지 않음</option>
+          {course.map((item, index) => (
+            <option key={item.rlteTatsCd || `${item.rlteTatsNm}-${index}`} value={item.rlteTatsNm}>
+              {item.rlteTatsNm}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label className="block mt-4">
+        <span className="text-xs font-semibold text-gray-500">한 줄 기록</span>
+        <textarea
+          value={value.note}
+          onChange={event => updateDraft({ note: event.target.value })}
+          placeholder="오늘 여행을 한 문장으로 남겨보세요."
+          className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-emerald-400 mt-2 min-h-24 resize-none"
+          maxLength={160}
+        />
+        <span className="block text-right text-xs text-gray-300 mt-1">{value.note.length}/160</span>
+      </label>
+
+      <div className="flex gap-2 mt-4">
+        <button
+          onClick={onSave}
+          className="flex-1 bg-emerald-600 text-white py-3 rounded-xl font-bold text-sm"
+        >
+          회고 저장
+        </button>
+        <button
+          onClick={onCancel}
+          className="flex-1 bg-white border border-gray-200 text-gray-500 py-3 rounded-xl font-bold text-sm"
+        >
+          취소
+        </button>
+      </div>
+    </div>
+  )
+}
+
 function hasReflection(reflection) {
   return Boolean(reflection?.mood || reflection?.favoriteSpotName || reflection?.note)
+}
+
+function makeReflectionDraft(reflection) {
+  return {
+    mood: reflection?.mood || MOOD_OPTIONS[0],
+    favoriteSpotName: reflection?.favoriteSpotName || '',
+    note: reflection?.note || '',
+  }
 }
 
 function makeSharedUrl(sharedId) {

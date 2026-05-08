@@ -2,10 +2,16 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getSpotList } from '../api/tourApi'
+import AudioCenterSpotCard from '../components/spot/AudioCenterSpotCard'
+import BestDateButton from '../components/spot/BestDateButton'
+import CreateCourseButton from '../components/spot/CreateCourseButton'
+import DateChoiceGrid from '../components/spot/DateChoiceGrid'
+import SelectedSpotHeader from '../components/spot/SelectedSpotHeader'
+import SpotList from '../components/spot/SpotList'
+import SpotNoticeBanner from '../components/spot/SpotNoticeBanner'
 import { FEATURED_REGIONS } from '../data/regions'
 import { useTripStore } from '../stores/tripStore'
 import { createAudioCenterSpotPayload, getAudioCenterSpots, getUniqueSpots } from '../utils/audioCourse'
-import { formatDateYmd, getCongestionColor, getCongestionLabel } from '../utils/congestion'
 import { getErrorMessage, withFallback } from '../utils/errors'
 
 // 특정 관광지의 날짜별 혼잡도 정보 목록을 반환하는 함수
@@ -133,6 +139,12 @@ export default function SpotSelect() {
     setSelectedDate(null)
   }
 
+  function handleResetSelectedSpot() {
+    setSelectedSpot(null)
+    setCenterSpot(null)
+    setSelectedDate(null)
+  }
+
   // 사용자가 추천된 관광지 또는 목록에서 관광지를 선택했을 때 세션에 저장하고 결과 페이지로 이동
   function handleConfirm() {
     setSelectedSpotState(createAudioCenterSpotPayload(centerSpot, centerSpot.regionName || region.name, selectedSpot.hasAudio ? null : selectedSpot))
@@ -173,134 +185,43 @@ export default function SpotSelect() {
       </div>
 
       <div className="px-5 mt-5">
-        {notice && (
-          <div className="bg-amber-50 border border-amber-200 rounded-2xl px-5 py-4 mb-4">
-            <p className="text-sm font-semibold text-amber-800">{notice.title}</p>
-            <p className="text-xs text-amber-700 mt-1">{notice.body}</p>
-          </div>
-        )}
+        {notice && <SpotNoticeBanner title={notice.title} body={notice.body} />}
 
         {region?.audioNote && !selectedSpot && (
-          <div className="bg-emerald-50 border border-emerald-100 rounded-2xl px-5 py-4 mb-4">
-            <p className="text-sm font-semibold text-emerald-800">{region.audioNote}</p>
-          </div>
+          <SpotNoticeBanner title={region.audioNote} tone="emerald" />
         )}
 
         {!selectedSpot && (
-          <div className="flex flex-col gap-3">
-            {spots.length === 0 && (
-              <div className="bg-gray-50 border border-gray-100 rounded-2xl px-5 py-6 text-center">
-                <p className="text-gray-600 font-semibold">관광지 데이터를 찾지 못했습니다.</p>
-                <p className="text-gray-400 text-sm mt-1">다른 지역을 선택해보세요.</p>
-              </div>
-            )}
-
-            {spots.map(spot => (
-              <SpotSelectItem
-                key={spot.tAtsNm}
-                spot={spot}
-                onSelect={handleSpotSelect}
-              />
-            ))}
-          </div>
+          <SpotList spots={spots} onSelect={handleSpotSelect} />
         )}
 
         {selectedSpot && (
           <div>
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <p className="text-xs text-gray-400">선택 관광지</p>
-                <h2 className="font-bold text-gray-800">{selectedSpot.tAtsNm}</h2>
-              </div>
-              <button
-                onClick={() => {
-                  setSelectedSpot(null)
-                  setCenterSpot(null)
-                  setSelectedDate(null)
-                }}
-                className="text-sm text-gray-400"
-              >
-                다른 관광지 선택
-              </button>
-            </div>
+            <SelectedSpotHeader selectedSpot={selectedSpot} onReset={handleResetSelectedSpot} />
 
-            {centerSpot && (
-              <div className="bg-white border border-emerald-100 rounded-2xl px-5 py-4 mb-4 shadow-sm">
-                <p className="text-xs text-emerald-600 font-semibold mb-1">오디오 중심 관광지</p>
-                <p className="text-lg font-bold text-gray-800">{centerSpot.tAtsNm}</p>
-                <p className="text-sm text-gray-500">{centerSpot.regionName || region.name}</p>
-                {centerSpotCandidates.length > 1 && (
-                  <button onClick={handleNextCenterSpot} className="text-sm text-emerald-600 font-semibold mt-3">
-                    다른 추천 보기
-                  </button>
-                )}
-              </div>
-            )}
+            <AudioCenterSpotCard
+              centerSpot={centerSpot}
+              regionName={region.name}
+              canChange={centerSpotCandidates.length > 1}
+              onNextCenterSpot={handleNextCenterSpot}
+            />
 
-            {bestDate && (
-              <button
-                className="w-full text-left bg-emerald-50 border border-emerald-200 rounded-2xl px-5 py-4 mb-4"
-                onClick={() => setSelectedDate(bestDate)}
-              >
-                <p className="text-xs text-emerald-600 font-semibold mb-1">최적 방문일 추천</p>
-                <p className="text-lg font-bold text-emerald-800">{formatDateYmd(bestDate.baseYmd)}</p>
-                <p className="text-sm text-emerald-600">
-                  중심 관광지 기준 혼잡도 {bestDate.cnctrRate}%로 가장 여유로운 날이에요.
-                </p>
-              </button>
-            )}
+            <BestDateButton bestDate={bestDate} onSelect={setSelectedDate} />
 
-            <h3 className="text-sm font-semibold text-gray-500 mb-3">직접 날짜 선택</h3>
-            <div className="grid grid-cols-3 gap-2 mb-5">
-              {calendar.map(item => (
-                <button
-                  key={item.baseYmd}
-                  onClick={() => setSelectedDate(item)}
-                  className={`rounded-xl p-3 text-center transition-all ${getCongestionColor(item.cnctrRate)} ${
-                    selectedDate?.baseYmd === item.baseYmd ? 'ring-2 ring-offset-1 ring-emerald-700' : ''
-                  }`}
-                >
-                  <p className="text-xs opacity-80">{item.baseYmd.slice(4, 6)}/{item.baseYmd.slice(6, 8)}</p>
-                  <p className="text-sm font-bold mt-1">{getCongestionLabel(item.cnctrRate)}</p>
-                  <p className="text-xs opacity-80">{item.cnctrRate}%</p>
-                </button>
-              ))}
-            </div>
+            <DateChoiceGrid
+              calendar={calendar}
+              selectedDate={selectedDate}
+              onSelect={setSelectedDate}
+            />
 
-            {selectedDate && centerSpot && (
-              <button
-                onClick={handleConfirm}
-                className="w-full bg-emerald-600 text-white py-4 rounded-2xl font-bold text-base"
-              >
-                {formatDateYmd(selectedDate.baseYmd)} 오디오 중심 코스 생성
-              </button>
-            )}
+            <CreateCourseButton
+              selectedDate={selectedDate}
+              centerSpot={centerSpot}
+              onConfirm={handleConfirm}
+            />
           </div>
         )}
       </div>
     </div>
-  )
-}
-
-function SpotSelectItem({ spot, onSelect }) {
-  return (
-    <button
-      onClick={() => onSelect(spot)}
-      className="flex items-center justify-between gap-3 bg-white border border-gray-200 rounded-2xl px-5 py-4 shadow-sm active:bg-emerald-50 transition-colors"
-    >
-      <div className="text-left">
-        <p className="font-semibold text-gray-800">{spot.tAtsNm}</p>
-        <div className="flex flex-wrap gap-1.5 mt-1">
-          <span
-            className={`inline-flex px-2 py-0.5 rounded-full text-xs font-semibold ${
-              spot.hasAudio ? 'bg-emerald-50 text-emerald-600' : 'bg-gray-100 text-gray-400'
-            }`}
-          >
-            {spot.hasAudio ? '오디오 해설 있음' : '오디오 해설 없음'}
-          </span>
-        </div>
-      </div>
-      <span className="text-gray-300 text-xl">›</span>
-    </button>
   )
 }

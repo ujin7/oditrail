@@ -1,0 +1,23 @@
+import { formatDateYmd, getCongestionColor, getCongestionLabel } from '../../utils/congestion'
+
+export default function VisitInfoCard({ date, spot }) {
+  if (!date) return null
+
+  return (
+    <div className="bg-white border border-gray-100 rounded-2xl px-5 py-4 shadow-sm mb-5">
+      <p className="text-xs text-gray-400 mb-2">방문 정보</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-lg font-bold text-gray-800">{formatDateYmd(date.baseYmd)}</p>
+          <p className="text-sm text-gray-500 mt-0.5">{spot?.area} · {spot?.name}</p>
+        </div>
+        {date.cnctrRate !== undefined && (
+          <div className={`px-3 py-2 rounded-xl text-sm font-bold ${getCongestionColor(date.cnctrRate)}`}>
+            <p>{getCongestionLabel(date.cnctrRate)}</p>
+            <p className="text-xs">{date.cnctrRate}%</p>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
