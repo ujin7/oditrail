@@ -3,7 +3,9 @@ import { logger } from './logger'
 
 const KAKAO_SDK_URL = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.6/kakao.min.js'
 const KAKAO_SDK_ID = 'kakao-js-sdk'
-const DEFAULT_SHARE_IMAGE_URL = 'https://oditrail.vercel.app/kakao-share.png'
+const DEFAULT_SHARE_IMAGE_URL = import.meta.env.DEV
+  ? '/kakao-share.png'  // 로컬 개발 시 public 폴더의 이미지 사용
+  : 'https://oditrail.vercel.app/kakao-share.png'  // 프로덕션 시 Vercel URL 사용
 
 let sdkPromise = null
 
@@ -98,10 +100,13 @@ function getShareDescription(trip) {
 }
 
 function getShareImageUrl(trip) {
+  // 여행 데이터에서 이미지 URL을 우선 찾기
   const imageUrl = trip?.thumbnail_url || trip?.thumbnailUrl || getImageUrl(trip?.course?.[0]) || getImageUrl(trip?.spots?.[0])
 
   logger.debug('Kakao share candidate imageUrl:', imageUrl)
-  return DEFAULT_SHARE_IMAGE_URL
+
+  // 실제 이미지 URL이 있으면 사용, 없으면 기본 이미지 사용
+  return imageUrl || DEFAULT_SHARE_IMAGE_URL
 }
 
 function getTripDate(trip) {
