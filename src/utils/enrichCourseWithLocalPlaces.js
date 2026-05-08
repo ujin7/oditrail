@@ -1,0 +1,93 @@
+import { searchNearbyCafe, searchNearbyFood } from '../api/kakaoLocalApi'
+import { isMealItem, isRestItem } from './course'
+import { getCourseItemCoordinates } from './courseMap'
+import { logger } from './logger'
+
+const LOCAL_SEARCH_RADIUS = 1200
+const LOCAL_SEARCH_SIZE = 5
+
+export async function enrichCourseWithLocalPlaces(course = [], selectedSpot) {
+  if (!course.length) return course
+
+  const nextCourse = [...course]
+  await replaceLocalSlot(nextCourse, 'meal', selectedSpot)
+  await replaceLocalSlot(nextCourse, 'rest', selectedSpot)
+
+  return nextCourse.map((item, index) => ({
+    ...item,
+    order: index + 1,
+  }))
+}
+
+async function replaceLocalSlot(course, slot, selectedSpot) {
+  const index = course.findIndex(item => {
+    if (!item?.isScheduleSlot) return false
+    return slot === 'meal' ? isMealItem(item) : isRestItem(item)
+  })
+
+  if (index < 0) return
+
+  const baseSpot = findSearchBaseSpot(course, index, selectedSpot)
+  if (!baseSpot) return
+
+  const places = slot === 'meal'
+    ? await searchNearbyFood(baseSpot, { radius: LOCAL_SEARCH_RADIUS, size: LOCAL_SEARCH_SIZE })
+    : await searchNearbyCafe(baseSpot, { radius: LOCAL_SEARCH_RADIUS, size: LOCAL_SEARCH_SIZE })
+
+  const place = pickLocalPlace(places, course)
+  if (!place) return
+
+  logger.debug(`Replace ${slot} schedule with Kakao Local place:`, place.name)
+  course[index] = makeLocalCourseItem(place, course[index], slot)
+}
+
+function findSearchBaseSpot(course, slotIndex, selectedSpot) {
+  const previousSpot = [...course.slice(0, slotIndex)].reverse().find(item =>
+    item && !item.isScheduleSlot && getCourseItemCoordinates(item)
+  )
+  const base = previousSpot || selectedSpot
+  const coordinates = getCourseItemCoordinates(base)
+
+  return coordinates ? { ...base, ...coordinates } : null
+}
+
+function pickLocalPlace(places, course) {
+  const selectedNames = new Set(course.map(item => normalizeName(item?.rlteTatsNm)).filter(Boolean))
+
+  return places.find(place => {
+    const name = normalizeName(place.name)
+    return name && !selectedNames.has(name)
+  }) || null
+}
+
+function makeLocalCourseItem(place, fallbackItem, slot) {
+  const category = slot === 'meal' ? '식사' : '휴식'
+  const categoryDetail = slot === 'meal' ? '주변 식당' : '주변 카페'
+
+  return {
+    ...fallbackItem,
+    rlteTatsCd: `kakao-${slot}-${place.id || place.name}`,
+    rlteTatsNm: place.name,
+    rlteCtgryLclsNm: category,
+    rlteCtgryMclsNm: categoryDetail,
+    audioSpot: null,
+    experienceContent: null,
+    isScheduleSlot: false,
+    isLocalPlace: true,
+    source: 'kakao-local',
+    address: place.address,
+    phone: place.phone,
+    placeUrl: place.placeUrl,
+    kakaoCategoryName: place.categoryName,
+    kakaoCategoryGroupCode: place.categoryGroupCode,
+    distance: place.distance,
+    lat: place.lat,
+    lng: place.lng,
+    mapY: place.lat,
+    mapX: place.lng,
+  }
+}
+
+function normalizeName(value = '') {
+  return String(value).replace(/\s+/g, '').trim()
+}

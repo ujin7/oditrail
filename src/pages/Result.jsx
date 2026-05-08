@@ -7,6 +7,7 @@ import CourseMap from '../components/CourseMap'
 import { formatDateYmd, getCongestionColor, getCongestionLabel } from '../utils/congestion'
 import { getCourseCategoryLabel, isMealItem, isRestItem } from '../utils/course'
 import { createCongestionInsight, getRecommendationReasons } from '../utils/courseInsights'
+import { enrichCourseWithLocalPlaces } from '../utils/enrichCourseWithLocalPlaces'
 import { generateCourse } from '../utils/generateCourse'
 import { useTripStore } from '../stores/tripStore'
 import { getErrorMessage } from '../utils/errors'
@@ -33,7 +34,8 @@ export default function Result() {
         getRelatedSpots({ areaCd: spot.areaCd, signguCd: spot.signguCd }),
         getSpotList({ areaCd: spot.areaCd, signguCd: spot.signguCd }),
       ])
-      const nextCourse = generateCourse(spot, relatedItems, spotItems)
+      const baseCourse = generateCourse(spot, relatedItems, spotItems)
+      const nextCourse = await enrichCourseWithLocalPlaces(baseCourse, spot)
 
       setCourse(nextCourse)
       setCongestionInsight(createCongestionInsight({ date, spot, spotItems }))

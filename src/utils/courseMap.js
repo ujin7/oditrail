@@ -1,4 +1,3 @@
-import { isMealItem, isRestItem } from './course'
 import { logger } from './logger'
 
 const FALLBACK_COORDINATES = [
@@ -28,7 +27,7 @@ const FALLBACK_COORDINATES = [
 
 export function getMappableCourseSpots(course = []) {
   return course
-    .filter(item => item && !item.isScheduleSlot && !isMealItem(item) && !isRestItem(item))
+    .filter(item => item && !item.isScheduleSlot)
     .map((item, index) => {
       const coordinates = getCourseItemCoordinates(item)
       if (!coordinates) {
