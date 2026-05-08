@@ -1,4 +1,5 @@
 import { withFallback } from '../utils/errors'
+import { debugKakaoLocal } from '../utils/kakaoLocalDebug'
 import { logger } from '../utils/logger'
 
 const KAKAO_LOCAL_BASE = 'https://dapi.kakao.com/v2/local/search'
@@ -80,11 +81,23 @@ async function requestKakaoLocal(path, params, errorLabel) {
   return withFallback(async () => {
     const restKey = import.meta.env.VITE_KAKAO_REST_API_KEY?.trim()
     if (!restKey) {
+      debugKakaoLocal('missing REST API key', { path })
       logger.debug('Kakao Local REST API key is missing.')
       return []
     }
 
     const url = `${KAKAO_LOCAL_BASE}${path}?${createSearchParams(params)}`
+    debugKakaoLocal('request', {
+      path,
+      hasKey: Boolean(restKey),
+      query: params.query,
+      categoryGroupCode: params.category_group_code,
+      hasCoordinates: Boolean(params.x && params.y),
+      radius: params.radius,
+      size: params.size,
+      sort: params.sort,
+    })
+
     const response = await fetch(url, {
       headers: {
         Authorization: `KakaoAK ${restKey}`,
@@ -98,6 +111,10 @@ async function requestKakaoLocal(path, params, errorLabel) {
     }
 
     const data = await response.json()
+    debugKakaoLocal('response', {
+      path,
+      count: data.documents?.length || 0,
+    })
     return (data.documents || []).map(normalizeKakaoPlace)
   }, [], errorLabel)
 }

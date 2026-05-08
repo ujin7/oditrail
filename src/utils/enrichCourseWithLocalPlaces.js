@@ -1,6 +1,7 @@
 import { searchNearbyCafe, searchNearbyFood, searchPlacesByKeyword } from '../api/kakaoLocalApi'
 import { isMealItem, isRestItem } from './course'
 import { getCourseItemCoordinates } from './courseMap'
+import { debugKakaoLocal } from './kakaoLocalDebug'
 import { logger } from './logger'
 
 const LOCAL_SEARCH_RADIUS = 1200
@@ -8,6 +9,11 @@ const LOCAL_SEARCH_SIZE = 5
 
 export async function enrichCourseWithLocalPlaces(course = [], selectedSpot) {
   if (!course.length) return course
+
+  debugKakaoLocal('enrich course start', {
+    courseCount: course.length,
+    selectedSpot: selectedSpot?.name || selectedSpot?.rlteTatsNm,
+  })
 
   const nextCourse = [...course]
   await enrichMissingCoordinates(nextCourse, selectedSpot)
@@ -29,6 +35,11 @@ async function enrichMissingCoordinates(course, selectedSpot) {
     const keyword = [region, item.rlteTatsNm].filter(Boolean).join(' ')
     const places = await searchPlacesByKeyword(keyword, { size: 1, label: `코스 장소 좌표 검색 실패: ${keyword}` })
     const place = places[0]
+    debugKakaoLocal('coordinate search result', {
+      keyword,
+      resultCount: places.length,
+      picked: place?.name,
+    })
     if (!place?.lat || !place?.lng) return
 
     course[index] = {
@@ -60,6 +71,12 @@ async function replaceLocalSlot(course, slot, selectedSpot) {
     : await searchNearbyCafe(baseSpot, { radius: LOCAL_SEARCH_RADIUS, size: LOCAL_SEARCH_SIZE })
 
   const place = pickLocalPlace(places, course)
+  debugKakaoLocal('slot search result', {
+    slot,
+    baseSpot: baseSpot?.rlteTatsNm || baseSpot?.name,
+    resultCount: places.length,
+    picked: place?.name,
+  })
   if (!place) return
 
   logger.debug(`Replace ${slot} slot with Kakao Local place:`, place.name)
