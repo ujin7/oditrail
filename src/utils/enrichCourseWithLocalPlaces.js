@@ -26,6 +26,10 @@ export async function enrichCourseWithLocalPlaces(course = [], selectedSpot) {
   }))
 }
 
+export function hasLocalPlaceItems(course = []) {
+  return course.some(item => item?.isLocalPlace)
+}
+
 async function enrichMissingCoordinates(course, selectedSpot) {
   const region = selectedSpot?.area || selectedSpot?.region || ''
 

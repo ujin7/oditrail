@@ -7,7 +7,7 @@ import CourseMap from '../components/CourseMap'
 import { formatDateYmd, getCongestionColor, getCongestionLabel } from '../utils/congestion'
 import { getCourseCategoryLabel, isMealItem, isRestItem } from '../utils/course'
 import { createCongestionInsight, getRecommendationReasons } from '../utils/courseInsights'
-import { enrichCourseWithLocalPlaces } from '../utils/enrichCourseWithLocalPlaces'
+import { enrichCourseWithLocalPlaces, hasLocalPlaceItems } from '../utils/enrichCourseWithLocalPlaces'
 import { generateCourse } from '../utils/generateCourse'
 import { useTripStore } from '../stores/tripStore'
 import { getErrorMessage } from '../utils/errors'
@@ -68,7 +68,7 @@ export default function Result() {
       spot,
       date,
       startedAt: new Date().toISOString(),
-      localPlacesEnriched: true,
+      localPlacesEnriched: hasLocalPlaceItems(course),
     }
 
     setSelectedCourse(course)

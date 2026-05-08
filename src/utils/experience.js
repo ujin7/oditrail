@@ -64,25 +64,11 @@ export async function findExperienceContentFromDB(name) {
   if (!supabase) return findExperienceContent(keyword)
 
   try {
-    const { data: exactMatch, error: exactError } = await supabase
-      .from('experience_contents')
-      .select('*')
-      .eq('is_active', true)
-      .or(`title.eq.${keyword},api_title.eq.${keyword}`)
-      .maybeSingle()
-
-    if (exactError) throw exactError
+    const exactMatch = await findExactExperienceMatch(keyword)
     if (exactMatch) return exactMatch
 
-    const { data: partialMatches, error: partialError } = await supabase
-      .from('experience_contents')
-      .select('*')
-      .eq('is_active', true)
-      .or(`title.ilike.%${keyword}%,api_title.ilike.%${keyword}%`)
-      .limit(1)
-
-    if (partialError) throw partialError
-    if (partialMatches?.[0]) return partialMatches[0]
+    const partialMatch = await findPartialExperienceMatch(keyword)
+    if (partialMatch) return partialMatch
 
     const { data: activeContents, error: activeError } = await supabase
       .from('experience_contents')
@@ -100,6 +86,46 @@ export async function findExperienceContentFromDB(name) {
     logHandledError('Supabase 체험 콘텐츠 조회 실패:', error)
     return findExperienceContent(keyword)
   }
+}
+
+async function findExactExperienceMatch(keyword) {
+  const titleMatch = await findSingleExperienceByFilter(query =>
+    query.eq('title', keyword)
+  )
+  if (titleMatch) return titleMatch
+
+  return findSingleExperienceByFilter(query =>
+    query.eq('api_title', keyword)
+  )
+}
+
+async function findPartialExperienceMatch(keyword) {
+  const escapedKeyword = escapeIlikePattern(keyword)
+  const titleMatch = await findSingleExperienceByFilter(query =>
+    query.ilike('title', `%${escapedKeyword}%`)
+  )
+  if (titleMatch) return titleMatch
+
+  return findSingleExperienceByFilter(query =>
+    query.ilike('api_title', `%${escapedKeyword}%`)
+  )
+}
+
+async function findSingleExperienceByFilter(applyFilter) {
+  const query = supabase
+    .from('experience_contents')
+    .select('*')
+    .eq('is_active', true)
+    .limit(1)
+
+  const { data, error } = await applyFilter(query)
+
+  if (error) throw error
+  return data?.[0] || null
+}
+
+function escapeIlikePattern(value = '') {
+  return value.replace(/[%_]/g, match => `\\${match}`)
 }
 
 function normalizeRegionName(regionName) {
