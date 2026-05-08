@@ -4,8 +4,8 @@ import { logger } from './logger'
 const KAKAO_SDK_URL = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.6/kakao.min.js'
 const KAKAO_SDK_ID = 'kakao-js-sdk'
 const DEFAULT_SHARE_IMAGE_URL = import.meta.env.DEV
-  ? `/kakao-share.png?v=${Date.now()}`  // 캐시 방지용 타임스탬프 추가
-  : `https://oditrail.vercel.app/kakao-share.png?v=${Date.now()}`  // 캐시 방지용 타임스탬프 추가
+  ? '/kakao-share.png'  // 로컬 개발 시 public 폴더의 이미지 사용
+  : 'https://oditrail.vercel.app/kakao-share.png'  // 프로덕션 시 Vercel URL 사용
 
 let sdkPromise = null
 
