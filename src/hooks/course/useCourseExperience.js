@@ -54,6 +54,15 @@ export function useCourseExperience(item) {
 }
 
 function createCourseItemDetails(item, experience) {
+  if (item?.isLocalSearchFallback) {
+    return {
+      intro: `${item.rlteTatsNm}은 주변 장소 자동 검색이 필요한 일정입니다.`,
+      story: '',
+      mission: '',
+      question: '',
+    }
+  }
+
   if (item?.isLocalPlace) {
     return {
       intro: `${item.rlteTatsNm}은 카카오 로컬에서 찾은 ${isMealItem(item) ? '주변 식사 장소' : '주변 카페'}입니다.`,

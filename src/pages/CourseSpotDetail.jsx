@@ -48,6 +48,7 @@ export default function CourseSpotDetail() {
   const displayTitle = content?.title || item?.rlteTatsNm
   const canShowOfficialAudio = Boolean(item && !item.isScheduleSlot && !isMealItem(item) && !isRestItem(item))
   const isLocalPlace = Boolean(item?.isLocalPlace)
+  const isLocalSearchFallback = Boolean(item?.isLocalSearchFallback)
   const spotKey = item?.experienceContent?.api_title ||
     item?.api_title ||
     item?.title ||
@@ -61,7 +62,9 @@ export default function CourseSpotDetail() {
     displayTitle,
   })
   const badges = [
-    isLocalPlace ? { label: '카카오 로컬', tone: 'green' } : { label: '공공데이터', tone: 'gray' },
+    isLocalSearchFallback
+      ? { label: '직접 확인 필요', tone: 'gray' }
+      : isLocalPlace ? { label: '카카오 로컬', tone: 'green' } : { label: '공공데이터', tone: 'gray' },
     isLocalPlace && { label: getLocalPlaceTypeLabel(item), tone: 'gray' },
     content && { label: '체험 콘텐츠 있음', tone: 'green' },
     canShowOfficialAudio && officialAudio.audioUrl && { label: '공식 오디오', tone: 'gray' },
@@ -203,7 +206,7 @@ export default function CourseSpotDetail() {
           </div>
         </section>
 
-        {isLocalPlace && <LocalPlaceInfo item={item} />}
+        {(isLocalPlace || isLocalSearchFallback) && <LocalPlaceInfo item={item} />}
 
         {canShowOfficialAudio && (
           <OfficialAudioSection
@@ -284,6 +287,7 @@ function hasCourseChanged(previousCourse = [], nextCourse = []) {
     const previous = previousCourse[index]
     return previous?.rlteTatsCd !== item?.rlteTatsCd ||
       previous?.rlteTatsNm !== item?.rlteTatsNm ||
-      previous?.isLocalPlace !== item?.isLocalPlace
+      previous?.isLocalPlace !== item?.isLocalPlace ||
+      previous?.isLocalSearchFallback !== item?.isLocalSearchFallback
   })
 }

@@ -3,7 +3,7 @@ import { findAudioSpot, findPlayableAudioSpot } from '../api/audioSpots'
 const CATEGORY_KEYWORDS = {
   historyCulture: ['역사', '문화', '사찰', '왕릉', '유적', '박물관', '한옥', '신라'],
   natureWalk: ['자연', '숲', '산', '바다', '호수', '공원', '전망대', '길'],
-  food: ['막걸리', '도다리', '음식', '미식', '맛집', '식당', '카페', '커피'],
+  food: ['막걸리', '도다리', '음식', '미식', '맛집', '식당'],
   nightMood: ['월지', '월정교', '야경', '보문정', '황리단길', '연못', '반영'],
   activity: ['체험', '파크', '포토존', '놀이'],
 }
@@ -24,15 +24,13 @@ export function createDayCourse(items = [], selectedSpot, options = {}) {
   const baseSpot = selected
   const candidates = uniqueByName(items).filter(item => item.rlteTatsNm)
 
-  const lunch = pickBestSpot(candidates, 'lunch', selectedItems, baseSpot) ||
-    makeScheduleItem('meal', '점심 식사', '식사', selectedSpot?.area)
+  const lunch = makeScheduleItem('meal', '점심 식사', '식사', selectedSpot?.area)
   selectedItems.push(withTimeLabel(lunch, '점심'))
 
   const afternoonFirst = pickBestSpot(candidates, 'tour', selectedItems, baseSpot)
   if (afternoonFirst) selectedItems.push(withTimeLabel(afternoonFirst, '오후'))
 
-  const rest = pickBestSpot(candidates, 'rest', selectedItems, baseSpot) ||
-    makeScheduleItem('rest', '휴식 / 카페', '휴식', selectedSpot?.area)
+  const rest = makeScheduleItem('rest', '휴식 / 카페', '휴식', selectedSpot?.area)
   selectedItems.push(withTimeLabel(rest, '휴식'))
 
   const afternoonSecond = pickBestSpot(candidates, 'tour', selectedItems, baseSpot)
