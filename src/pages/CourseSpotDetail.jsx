@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import CourseMap from '../components/CourseMap'
-import CharacterGuide from '../components/character/CharacterGuide'
+import CourseCharacterGuide from '../components/course/CourseCharacterGuide'
+import CourseIntroCard from '../components/course/CourseIntroCard'
+import CourseNextActionCard from '../components/course/CourseNextActionCard'
+import CourseProgressCard from '../components/course/CourseProgressCard'
 import ExperienceStorySection from '../components/course/ExperienceStorySection'
 import LocalPlaceInfo from '../components/course/LocalPlaceInfo'
 import MissionSection from '../components/course/MissionSection'
 import OfficialAudioSection from '../components/course/OfficialAudioSection'
 import QuestionSection from '../components/course/QuestionSection'
+import { PageContent, PageHeader, PageShell } from '../components/layout'
 import { useCourseAnswer } from '../hooks/course/useCourseAnswer'
 import { useCourseExperience } from '../hooks/course/useCourseExperience'
 import { useMissionProgress } from '../hooks/course/useMissionProgress'
@@ -52,14 +56,7 @@ export default function CourseSpotDetail() {
   const isLocalPlace = Boolean(item?.isLocalPlace)
   const isLocalSearchFallback = Boolean(item?.isLocalSearchFallback)
   const character = getRegionCharacter(selectedSpot || item)
-  const characterMessage = getCharacterSpotMessage({
-    character,
-    item,
-    itemIndex,
-    courseLength: course.length,
-    isLocalPlace,
-    isLocalSearchFallback,
-  })
+  const isLastItem = itemIndex >= course.length - 1
   const spotKey = item?.experienceContent?.api_title ||
     item?.api_title ||
     item?.title ||
@@ -161,69 +158,37 @@ export default function CourseSpotDetail() {
   }
 
   return (
-    <div className="pb-20">
-      <div className="bg-emerald-700 text-white px-5 pt-12 pb-6">
-        <button onClick={() => navigate(currentTrip ? '/journey' : '/result')} className="text-emerald-300 text-sm mb-2">
-          {currentTrip ? '여행으로 돌아가기' : '코스로 돌아가기'}
-        </button>
-        <h1 className="text-2xl font-bold">{displayTitle}</h1>
-        <p className="text-emerald-200 text-sm mt-1">
-          {displayRegion}
-          {categoryLabel ? ` · ${categoryLabel}` : ''}
-        </p>
+    <PageShell>
+      <PageHeader
+        title={displayTitle}
+        description={[displayRegion, categoryLabel].filter(Boolean).join(' · ')}
+        backLabel={currentTrip ? '여행으로 돌아가기' : '코스로 돌아가기'}
+        onBack={() => navigate(currentTrip ? '/journey' : '/result')}
+      >
         {currentTrip && (
           <p className="text-emerald-100 text-sm mt-3">현재 여행 {progressLabel}</p>
         )}
-      </div>
+      </PageHeader>
 
-      <div className="px-5 mt-5">
+      <PageContent>
         {currentTrip && (
-          <section className="bg-white border border-gray-100 rounded-2xl px-5 py-4 shadow-sm mb-4">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-xs text-gray-400">현재 장소</p>
-                <p className="text-lg font-bold text-gray-800 mt-1">{item.rlteTatsNm}</p>
-                <p className="text-sm text-gray-500 mt-1">
-                  {progressLabel}
-                  {item.timeLabel ? ` · ${item.timeLabel}` : ''}
-                </p>
-              </div>
-              <span className="bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-full text-xs font-bold shrink-0">
-                {itemIndex < course.length - 1 ? '진행중' : '마지막 장소'}
-              </span>
-            </div>
-          </section>
+          <CourseProgressCard item={item} progressLabel={progressLabel} isLast={isLastItem} />
         )}
 
-        <div className="mb-4">
-          <CharacterGuide
-            character={character}
-            message={characterMessage}
-            mood={getCharacterMood({ item, isLocalPlace, isLocalSearchFallback })}
-          />
-        </div>
+        <CourseCharacterGuide
+          character={character}
+          item={item}
+          itemIndex={itemIndex}
+          courseLength={course.length}
+          isLocalPlace={isLocalPlace}
+          isLocalSearchFallback={isLocalSearchFallback}
+        />
 
         {currentTrip && (
           <CourseMap course={course} currentIndex={itemIndex} title="현재 코스 지도" />
         )}
 
-        <section className="bg-white border border-gray-100 rounded-2xl px-5 py-4 shadow-sm mb-4">
-          {details.intro && <p className="text-sm text-gray-700 leading-relaxed mb-3">{details.intro}</p>}
-          <div className="flex flex-wrap gap-1">
-            {badges.map(badge => (
-              <span
-                key={badge.label}
-                className={`inline-flex px-2 py-1 rounded-full text-xs font-semibold ${
-                  badge.tone === 'gray'
-                    ? 'bg-gray-100 text-gray-500'
-                    : 'bg-emerald-50 text-emerald-600'
-                }`}
-              >
-                {badge.label}
-              </span>
-            ))}
-          </div>
-        </section>
+        <CourseIntroCard intro={details.intro} badges={badges} />
 
         {(isLocalPlace || isLocalSearchFallback) && <LocalPlaceInfo item={item} />}
 
@@ -268,20 +233,7 @@ export default function CourseSpotDetail() {
         />
 
         {currentTrip && (
-          <section className="bg-white border border-gray-100 rounded-2xl px-5 py-4 shadow-sm mb-4">
-            <p className="text-xs text-gray-400">다음 행동</p>
-            <p className="text-sm text-gray-700 mt-1 leading-relaxed">
-              {itemIndex < course.length - 1
-                ? '현재 장소를 충분히 둘러봤다면 다음 장소로 이동해보세요.'
-                : '마지막 장소까지 둘러봤다면 여행을 완료하고 오늘의 기록을 남겨보세요.'}
-            </p>
-            <button
-              onClick={handleComplete}
-              className="w-full bg-emerald-600 text-white py-4 rounded-2xl font-bold text-base mt-4"
-            >
-              {itemIndex < course.length - 1 ? '다음 장소로 이동' : '여행 완료하기'}
-            </button>
-          </section>
+          <CourseNextActionCard isLast={isLastItem} onComplete={handleComplete} />
         )}
 
         {!currentTrip && (
@@ -292,8 +244,8 @@ export default function CourseSpotDetail() {
             완료하기
           </button>
         )}
-      </div>
-    </div>
+      </PageContent>
+    </PageShell>
   )
 }
 
@@ -301,29 +253,6 @@ function getLocalPlaceTypeLabel(item) {
   if (isMealItem(item)) return '주변 식당'
   if (isRestItem(item)) return '주변 카페'
   return '주변 장소'
-}
-
-function getCharacterSpotMessage({
-  character,
-  item,
-  itemIndex,
-  courseLength,
-  isLocalPlace,
-  isLocalSearchFallback,
-}) {
-  if (!character?.phrases) return ''
-  if (isLocalSearchFallback) return character.phrases.fallback
-  if (isLocalPlace && isMealItem(item)) return character.phrases.localMeal
-  if (isLocalPlace && isRestItem(item)) return character.phrases.localRest
-  if (courseLength > 0 && itemIndex >= courseLength - 1) return character.phrases.complete
-  return character.phrases.spotIntro
-}
-
-function getCharacterMood({ item, isLocalPlace, isLocalSearchFallback }) {
-  if (isLocalSearchFallback) return 'curious'
-  if (isLocalPlace) return 'happy'
-  if (isMealItem(item) || isRestItem(item)) return 'happy'
-  return 'default'
 }
 
 function hasCourseChanged(previousCourse = [], nextCourse = []) {

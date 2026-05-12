@@ -1,12 +1,17 @@
-import { useState } from 'react'
 import { REGION_CHARACTERS } from '../../data/regionCharacters'
+import CharacterAvatar from './CharacterAvatar'
 
 export default function GuideTeamIntro() {
   return (
     <section className="rounded-3xl border border-emerald-100 bg-white px-5 py-5 shadow-sm">
       <div className="flex -space-x-2">
         {REGION_CHARACTERS.map(character => (
-          <GuideAvatar key={character.id} character={character} />
+          <CharacterAvatar
+            key={character.id}
+            character={character}
+            size="md"
+            borderClassName="border-2 border-white"
+          />
         ))}
       </div>
 
@@ -27,27 +32,5 @@ export default function GuideTeamIntro() {
         ))}
       </div>
     </section>
-  )
-}
-
-function GuideAvatar({ character }) {
-  const [imageFailed, setImageFailed] = useState(false)
-  const imageUrl = character.assets?.icon || character.assets?.hero
-
-  return (
-    <div
-      className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl border-2 border-white text-sm font-black shadow-sm"
-      style={{
-        backgroundColor: `${character.colors.primary}24`,
-        color: character.colors.accent || character.colors.text,
-      }}
-      title={`${character.name} ${character.title}`}
-    >
-      {imageUrl && !imageFailed ? (
-        <img src={imageUrl} alt="" className="h-full w-full object-cover" onError={() => setImageFailed(true)} />
-      ) : (
-        character.name.slice(0, 1)
-      )}
-    </div>
   )
 }

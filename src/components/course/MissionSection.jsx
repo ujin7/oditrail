@@ -54,7 +54,7 @@ export default function MissionSection({ character, mission, steps = [], progres
       )}
 
       <p className="text-xs text-gray-400 mt-4">
-        천천히 둘러보며 가장 기억에 남는 장면을 찾아보세요.
+        천천히 둘러보며 {guideName}에게 들려주고 싶은 장면을 찾아보세요.
       </p>
     </section>
   )

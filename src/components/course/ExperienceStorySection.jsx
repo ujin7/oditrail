@@ -13,7 +13,7 @@ export default function ExperienceStorySection({
 
   return (
     <section className="bg-emerald-50 border border-emerald-200 rounded-2xl px-5 py-4 mb-4">
-      <p className="text-xs text-emerald-600 font-bold mb-1">2. {guideName}의 이야기</p>
+      <p className="text-xs text-emerald-600 font-bold mb-1">2. {guideName}이 들려주는 이야기</p>
       <p className="text-sm text-emerald-900 font-bold mb-3">
         {character?.name ? `${guideName}이 들려주는 체험형 해설` : 'OdiTrail 체험형 해설'}
       </p>

@@ -18,7 +18,7 @@ export default function OfficialAudioSection({
   if (!audioUrl && error) {
     return (
       <section className="bg-white border border-gray-100 rounded-2xl px-5 py-4 shadow-sm mb-4">
-        <p className="text-sm font-bold text-gray-800">{guideName}이 찾은 공식 오디오</p>
+        <p className="text-sm font-bold text-gray-800">{guideName}이 찾아둔 공식 오디오</p>
         <p className="text-xs text-gray-500 mt-1">{error}</p>
       </section>
     )
@@ -33,13 +33,13 @@ export default function OfficialAudioSection({
           className="w-full h-44 object-cover rounded-xl mb-4 bg-gray-100"
         />
       )}
-      <p className="text-xs text-emerald-600 font-bold mb-1">1. {guideName}이 골라준 오디오</p>
+      <p className="text-xs text-emerald-600 font-bold mb-1">1. {guideName}이 골라준 공식 오디오</p>
       <p className="text-sm font-bold text-gray-800">공식 오디오 가이드</p>
       {title && title !== displayTitle && (
         <p className="text-xs text-gray-400 mt-1">{title}</p>
       )}
       <p className="text-xs text-gray-500 mt-1 mb-3">
-        {guideName}과 함께 들을 수 있는 공식 관광 해설입니다.
+        {guideName}과 함께 들으며 장소를 이해할 수 있는 공식 관광 해설입니다.
       </p>
       {playableStories.length > 0 ? (
         <div className="flex flex-col gap-3">

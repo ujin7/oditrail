@@ -26,7 +26,7 @@ export default function RegionSelect() {
     <PageShell>
       <PageHeader
         title="지역 선택"
-        description="여행하고 싶은 지역을 고르면 지역 가이드가 함께 안내해드려요."
+        description="여행할 지역을 먼저 고르면, 그 지역의 가이드가 다음 여정을 안내해드려요."
         onBack={() => navigate('/')}
       />
 
