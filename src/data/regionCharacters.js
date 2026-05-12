@@ -1,3 +1,10 @@
+import raonGuide from '../assets/characters/raon/guide.png'
+import raonHappy from '../assets/characters/raon/happy.png'
+import raonIcon from '../assets/characters/raon/icon.png'
+import raonMap from '../assets/characters/raon/map.png'
+import raonSurprised from '../assets/characters/raon/surprised.png'
+import raonWalk from '../assets/characters/raon/walk.png'
+
 export const REGION_CHARACTERS = [
   {
     id: 'gyeongju-raon',
@@ -22,8 +29,16 @@ export const REGION_CHARACTERS = [
       text: '#2C2C2C',
     },
     assets: {
-      hero: '/characters/gyeongju-raon.png',
-      icon: '/characters/gyeongju-raon-icon.png',
+      hero: raonGuide,
+      icon: raonIcon,
+      moods: {
+        default: raonIcon,
+        curious: raonMap,
+        happy: raonHappy,
+        surprised: raonSurprised,
+        thanks: raonGuide,
+        walk: raonWalk,
+      },
     },
     items: ['청성대 헤드셋', '신라 금관 가방', '경주 지도', '신라 등불', '스탬프 북', '안내 깃발'],
     likes: ['경주의 역사 이야기 듣기', '야경 산책', '전통 간식', '사진 찍기'],

@@ -8,8 +8,10 @@ export function getCharacterColors(character) {
   return getSafeCharacter(character).colors || DEFAULT_REGION_CHARACTER.colors
 }
 
-export function getCharacterImageUrl(character, preference = 'icon') {
+export function getCharacterImageUrl(character, preference = 'icon', mood = 'default') {
   const assets = getSafeCharacter(character).assets || {}
+  const moodImage = assets.moods?.[mood]
+  if (mood !== 'default' && moodImage) return moodImage
   if (preference === 'hero') return assets.hero || assets.icon || ''
   return assets.icon || assets.hero || ''
 }

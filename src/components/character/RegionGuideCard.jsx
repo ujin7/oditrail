@@ -18,12 +18,18 @@ export default function RegionGuideCard({
         className="w-full text-left"
       >
         <div
-          className="flex items-start gap-4 px-5 py-5"
+          className="flex items-center gap-4 px-5 py-5"
           style={{
             background: `linear-gradient(135deg, ${colors.background || '#ffffff'} 0%, #ffffff 72%)`,
           }}
         >
-          <CharacterAvatar character={character} size="xl" imagePreference="hero" />
+          <CharacterAvatar
+            character={character}
+            size="xl"
+            imagePreference="hero"
+            className="h-28 w-28 rounded-[2rem] bg-white/70 sm:h-32 sm:w-32"
+            borderClassName="border-2"
+          />
 
           <div className="min-w-0 flex-1">
             <p className="text-xs font-bold" style={{ color: colors.accent || colors.primary }}>

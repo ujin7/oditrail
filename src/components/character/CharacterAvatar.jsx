@@ -26,7 +26,7 @@ export default function CharacterAvatar({
   const [imageFailed, setImageFailed] = useState(false)
   const guide = getSafeCharacter(character)
   const colors = getCharacterColors(guide)
-  const imageUrl = getCharacterImageUrl(guide, imagePreference)
+  const imageUrl = getCharacterImageUrl(guide, imagePreference, mood)
 
   return (
     <div
@@ -43,7 +43,7 @@ export default function CharacterAvatar({
         <img
           src={imageUrl}
           alt=""
-          className="h-full w-full object-cover"
+          className="h-full w-full object-contain p-1"
           onError={() => setImageFailed(true)}
         />
       ) : (
