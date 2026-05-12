@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getSpotList } from '../api/tourApi'
+import CharacterGuide from '../components/character/CharacterGuide'
 import AudioCenterSpotCard from '../components/spot/AudioCenterSpotCard'
 import BestDateButton from '../components/spot/BestDateButton'
 import CreateCourseButton from '../components/spot/CreateCourseButton'
@@ -10,6 +11,7 @@ import SelectedSpotHeader from '../components/spot/SelectedSpotHeader'
 import SpotList from '../components/spot/SpotList'
 import SpotNoticeBanner from '../components/spot/SpotNoticeBanner'
 import { FEATURED_REGIONS } from '../data/regions'
+import { getRegionCharacter } from '../data/regionCharacters'
 import { useTripStore } from '../stores/tripStore'
 import { createAudioCenterSpotPayload, getAudioCenterSpots, getUniqueSpots } from '../utils/audioCourse'
 import { getErrorMessage, withFallback } from '../utils/errors'
@@ -37,6 +39,7 @@ export default function SpotSelect() {
   const [selectedSpot, setSelectedSpot] = useState(null)
   const [centerSpot, setCenterSpot] = useState(null)
   const [selectedDate, setSelectedDate] = useState(null)
+  const character = getRegionCharacter(region)
 
   // 현재 지역에 오디오 해설이 없는 경우, 다른 지역의 오디오 해설 중심 코스를 불러오는 함수
   const loadFallbackCenterSpots = useCallback(async () => {
@@ -185,6 +188,16 @@ export default function SpotSelect() {
       </div>
 
       <div className="px-5 mt-5">
+        <div className="mb-4">
+          <CharacterGuide
+            character={character}
+            message={selectedSpot
+              ? `${selectedSpot.tAtsNm}을 중심으로 여행길을 준비해볼게요. 함께 들을 수 있는 해설 장소와 덜 붐비는 날짜를 골라볼까요?`
+              : `${region?.name || '이 지역'}에서는 제가 안내해드릴게요. 먼저 함께 둘러보고 싶은 관광지를 골라주세요.`}
+            mood={selectedSpot ? 'happy' : 'curious'}
+          />
+        </div>
+
         {notice && <SpotNoticeBanner title={notice.title} body={notice.body} />}
 
         {region?.audioNote && !selectedSpot && (

@@ -1,6 +1,7 @@
 // 메인 화면
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import GuideTeamIntro from '../components/character/GuideTeamIntro'
 import Onboarding from '../components/Onboarding'
 import Splash from '../components/Splash'
 
@@ -31,7 +32,11 @@ export default function Home() {
         </p>
       </div>
 
-      <div className="px-5 mt-6 flex flex-col gap-4">
+      <div className="px-5 mt-6">
+        <GuideTeamIntro />
+      </div>
+
+      <div className="px-5 mt-4 flex flex-col gap-4">
         <button // 날짜 기반 관광지 추천
           onClick={() => navigate('/date-search')}
           className="w-full bg-white rounded-3xl p-6 shadow-sm border border-gray-100 text-left active:bg-emerald-50 transition-colors"

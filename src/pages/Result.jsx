@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getRelatedSpots, getSpotList } from '../api/tourApi'
 import CourseMap from '../components/CourseMap'
+import CharacterGuide from '../components/character/CharacterGuide'
 import AuxiliarySpotNotice from '../components/result/AuxiliarySpotNotice'
 import CongestionInsightCard from '../components/result/CongestionInsightCard'
 import CourseStartButton from '../components/result/CourseStartButton'
@@ -14,6 +15,7 @@ import { enrichCourseWithLocalPlaces, hasLocalPlaceItems } from '../utils/enrich
 import { generateCourse } from '../utils/generateCourse'
 import { useTripStore } from '../stores/tripStore'
 import { getErrorMessage } from '../utils/errors'
+import { getRegionCharacter } from '../data/regionCharacters'
 
 export default function Result() {
   const navigate = useNavigate()
@@ -25,6 +27,7 @@ export default function Result() {
   const [congestionInsight, setCongestionInsight] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const character = getRegionCharacter(spot)
 
   const recommendationReasons = useMemo(
     () => getRecommendationReasons({ course, date, spot }),
@@ -107,6 +110,20 @@ export default function Result() {
 
       <div className="px-5 mt-5">
         {spot?.auxiliarySpot && <AuxiliarySpotNotice />}
+
+        {course.length > 0 && (
+          <div className="mb-5">
+            <CharacterGuide
+              character={character}
+              message={character.phrases.courseReady}
+              mood="happy"
+            >
+              <p className="text-xs font-semibold text-gray-500">
+                {course.length}곳을 오늘 동선에 맞춰 준비했어요.
+              </p>
+            </CharacterGuide>
+          </div>
+        )}
 
         <VisitInfoCard date={date} spot={spot} />
 

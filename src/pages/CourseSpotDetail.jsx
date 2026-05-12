@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import CourseMap from '../components/CourseMap'
+import CharacterGuide from '../components/character/CharacterGuide'
 import ExperienceStorySection from '../components/course/ExperienceStorySection'
 import LocalPlaceInfo from '../components/course/LocalPlaceInfo'
 import MissionSection from '../components/course/MissionSection'
@@ -19,6 +20,7 @@ import {
   isRestItem,
 } from '../utils/course'
 import { useTripStore } from '../stores/tripStore'
+import { getRegionCharacter } from '../data/regionCharacters'
 
 export default function CourseSpotDetail() {
   const navigate = useNavigate()
@@ -49,6 +51,15 @@ export default function CourseSpotDetail() {
   const canShowOfficialAudio = Boolean(item && !item.isScheduleSlot && !isMealItem(item) && !isRestItem(item))
   const isLocalPlace = Boolean(item?.isLocalPlace)
   const isLocalSearchFallback = Boolean(item?.isLocalSearchFallback)
+  const character = getRegionCharacter(selectedSpot || item)
+  const characterMessage = getCharacterSpotMessage({
+    character,
+    item,
+    itemIndex,
+    courseLength: course.length,
+    isLocalPlace,
+    isLocalSearchFallback,
+  })
   const spotKey = item?.experienceContent?.api_title ||
     item?.api_title ||
     item?.title ||
@@ -184,6 +195,14 @@ export default function CourseSpotDetail() {
           </section>
         )}
 
+        <div className="mb-4">
+          <CharacterGuide
+            character={character}
+            message={characterMessage}
+            mood={getCharacterMood({ item, isLocalPlace, isLocalSearchFallback })}
+          />
+        </div>
+
         {currentTrip && (
           <CourseMap course={course} currentIndex={itemIndex} title="현재 코스 지도" />
         )}
@@ -210,6 +229,7 @@ export default function CourseSpotDetail() {
 
         {canShowOfficialAudio && (
           <OfficialAudioSection
+            character={character}
             error={officialAudio.error}
             imageUrl={officialAudio.imageUrl}
             title={officialAudio.title}
@@ -221,6 +241,7 @@ export default function CourseSpotDetail() {
         )}
 
         <ExperienceStorySection
+          character={character}
           story={details.story}
           speaking={speaking}
           isOpen={isStoryOpen}
@@ -230,6 +251,7 @@ export default function CourseSpotDetail() {
         />
 
         <MissionSection
+          character={character}
           mission={details.mission}
           steps={mission.steps}
           progress={mission.progress}
@@ -237,6 +259,7 @@ export default function CourseSpotDetail() {
         />
 
         <QuestionSection
+          character={character}
           question={details.question}
           answer={courseAnswer.answer}
           answerSaved={courseAnswer.answerSaved}
@@ -278,6 +301,29 @@ function getLocalPlaceTypeLabel(item) {
   if (isMealItem(item)) return '주변 식당'
   if (isRestItem(item)) return '주변 카페'
   return '주변 장소'
+}
+
+function getCharacterSpotMessage({
+  character,
+  item,
+  itemIndex,
+  courseLength,
+  isLocalPlace,
+  isLocalSearchFallback,
+}) {
+  if (!character?.phrases) return ''
+  if (isLocalSearchFallback) return character.phrases.fallback
+  if (isLocalPlace && isMealItem(item)) return character.phrases.localMeal
+  if (isLocalPlace && isRestItem(item)) return character.phrases.localRest
+  if (courseLength > 0 && itemIndex >= courseLength - 1) return character.phrases.complete
+  return character.phrases.spotIntro
+}
+
+function getCharacterMood({ item, isLocalPlace, isLocalSearchFallback }) {
+  if (isLocalSearchFallback) return 'curious'
+  if (isLocalPlace) return 'happy'
+  if (isMealItem(item) || isRestItem(item)) return 'happy'
+  return 'default'
 }
 
 function hasCourseChanged(previousCourse = [], nextCourse = []) {

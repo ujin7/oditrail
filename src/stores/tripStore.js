@@ -113,6 +113,14 @@ export function getTripState() {
 
 function normalizeSavedTrip(trip) {
   const createdAt = new Date().toISOString()
+  const isExistingSavedTrip = Boolean(trip?.id)
+  const courseLength = trip?.course?.length || 0
+  const currentIndex = normalizeCurrentIndex(
+    Number.isFinite(Number(trip?.currentIndex))
+      ? Number(trip.currentIndex)
+      : isExistingSavedTrip ? courseLength - 1 : getTripState().currentIndex,
+    courseLength
+  )
   const spots = (trip?.course || []).map(item => ({
     id: item.rlteTatsCd || item.rlteTatsNm,
     name: item.rlteTatsNm,
@@ -126,9 +134,16 @@ function normalizeSavedTrip(trip) {
     date: trip?.date?.baseYmd || trip?.date || '',
     spots,
     course: trip?.course || [],
+    currentIndex,
     spot: trip?.spot || null,
     originalDate: trip?.date || null,
     reflection: trip?.reflection || null,
     createdAt: trip?.createdAt || createdAt,
   }
+}
+
+function normalizeCurrentIndex(index, courseLength) {
+  if (!courseLength) return 0
+  if (!Number.isFinite(index)) return 0
+  return Math.min(Math.max(index, 0), courseLength - 1)
 }

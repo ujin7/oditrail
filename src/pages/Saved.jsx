@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { PageContent, PageHeader, PageShell } from '../components/layout'
 import { useTripStore } from '../stores/tripStore'
 import { getTripDisplaySummary } from '../utils/tripSummary'
 
@@ -18,19 +19,16 @@ export default function Saved() {
   function handleReopenTrip(id) {
     const savedTrip = getSavedTrip(id)
     if (!savedTrip?.course?.length) return
+    const nextIndex = getSavedTripIndex(savedTrip)
     setCurrentTrip(savedTrip)
-    setCurrentIndex(0)
-    navigate('/course-spot/0')
+    setCurrentIndex(nextIndex)
+    navigate(`/course-spot/${nextIndex}`)
   }
 
   return (
-    <div className="pb-20">
-      <div className="bg-emerald-700 text-white px-5 pt-12 pb-6">
-        <h1 className="text-2xl font-bold">저장된 여행</h1>
-        <p className="text-emerald-100 text-sm mt-2">완료한 여행 기록을 다시 열어볼 수 있어요.</p>
-      </div>
-
-      <div className="px-5 mt-6">
+    <PageShell>
+      <PageHeader title="저장된 여행" description="완료한 여행 기록을 다시 열어볼 수 있어요." />
+      <PageContent className="mt-6">
         {savedTrips.length === 0 ? (
           <div className="border border-gray-100 rounded-2xl px-5 py-8 text-center">
             <p className="font-semibold text-gray-700">아직 저장된 여행 기록이 없습니다</p>
@@ -49,8 +47,8 @@ export default function Saved() {
             ))}
           </div>
         )}
-      </div>
-    </div>
+      </PageContent>
+    </PageShell>
   )
 }
 
@@ -117,4 +115,12 @@ function MiniStat({ label, value }) {
       <p className="text-sm font-bold text-gray-800 mt-0.5">{value}</p>
     </div>
   )
+}
+
+function getSavedTripIndex(trip) {
+  const courseLength = trip?.course?.length || 0
+  if (!courseLength) return 0
+  const index = Number(trip?.currentIndex)
+  if (!Number.isFinite(index)) return courseLength - 1
+  return Math.min(Math.max(index, 0), courseLength - 1)
 }

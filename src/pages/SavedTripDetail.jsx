@@ -29,9 +29,10 @@ export default function SavedTripDetail() {
 
   function handleReopen() {
     if (!trip?.course?.length) return
+    const nextIndex = getSavedTripIndex(trip)
     setCurrentTrip(trip)
-    setCurrentIndex(0)
-    navigate('/course-spot/0')
+    setCurrentIndex(nextIndex)
+    navigate(`/course-spot/${nextIndex}`)
   }
 
   function handleRemove() {
@@ -311,6 +312,14 @@ function makeReflectionDraft(reflection) {
     favoriteSpotName: reflection?.favoriteSpotName || '',
     note: reflection?.note || '',
   }
+}
+
+function getSavedTripIndex(trip) {
+  const courseLength = trip?.course?.length || 0
+  if (!courseLength) return 0
+  const index = Number(trip?.currentIndex)
+  if (!Number.isFinite(index)) return courseLength - 1
+  return Math.min(Math.max(index, 0), courseLength - 1)
 }
 
 function makeSharedUrl(sharedId) {

@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import CharacterGuide from '../components/character/CharacterGuide'
 import { useTripStore } from '../stores/tripStore'
 import { shareTripToKakao } from '../utils/kakaoShare'
 import { createSharedTrip } from '../utils/sharedTrips'
 import { getErrorMessage, logHandledError } from '../utils/errors'
 import { logger } from '../utils/logger'
 import { getCourseItemTone, getSummaryItemLabel, getTripDisplaySummary } from '../utils/tripSummary'
+import { getRegionCharacter } from '../data/regionCharacters'
 
 const DEFAULT_PUBLIC_SITE_URL = 'https://oditrail.vercel.app'
 const MOOD_OPTIONS = ['여유로웠어요', '적당했어요', '조금 바빴어요']
@@ -22,6 +24,7 @@ export default function JourneySummary() {
   const saveTrip = useTripStore(state => state.saveTrip)
   const course = currentTrip?.course || []
   const summary = getTripDisplaySummary(currentTrip)
+  const character = getRegionCharacter(currentTrip?.spot || course[0])
 
   function handleSaveTrip() {
     if (!currentTrip) return
@@ -67,6 +70,18 @@ export default function JourneySummary() {
           {summary.title}
           {summary.dateLabel ? ` · ${summary.dateLabel}` : ''}
         </p>
+
+        <div className="mt-6 text-left">
+          <CharacterGuide
+            character={character}
+            message={character.phrases.complete}
+            mood="thanks"
+          >
+            <p className="text-xs font-semibold text-gray-500">
+              기억에 남는 순간을 남겨두면 저장된 여행에서 다시 볼 수 있어요.
+            </p>
+          </CharacterGuide>
+        </div>
 
         <section className="bg-white border border-gray-100 rounded-2xl px-5 py-4 shadow-sm mt-6 text-left">
           <p className="text-sm font-bold text-gray-800">여행 요약</p>

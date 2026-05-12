@@ -1,12 +1,16 @@
-export default function MissionSection({ mission, steps = [], progress = {}, onToggleStep }) {
+export default function MissionSection({ character, mission, steps = [], progress = {}, onToggleStep }) {
   if (!mission) return null
+
+  const guideName = character?.name || 'OdiTrail'
 
   return (
     <section className="bg-white border border-gray-100 rounded-2xl px-6 py-5 shadow-sm mb-4">
       <div className="flex items-start justify-between gap-3 mb-4">
         <div>
-          <p className="text-xs text-emerald-600 font-bold mb-1">3. 체험하기</p>
-          <p className="text-sm font-bold text-gray-800">미션</p>
+          <p className="text-xs text-emerald-600 font-bold mb-1">3. {guideName}의 작은 미션</p>
+          <p className="text-sm font-bold text-gray-800">
+            {character?.phrases?.mission || '주변을 둘러보며 작은 단서를 찾아볼까요?'}
+          </p>
         </div>
         <div className="flex gap-2">
           <span className="bg-emerald-50 text-emerald-700 px-2 py-1 rounded-full text-xs font-bold">

@@ -36,7 +36,7 @@ export default function LocalPlaceInfo({ item }) {
           href={item.placeUrl}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center justify-center w-full bg-emerald-600 text-white py-3 rounded-xl font-bold text-sm mt-4"
+          className="inline-flex items-center justify-center border border-emerald-100 bg-emerald-50 text-emerald-700 px-4 py-2.5 rounded-xl font-bold text-sm mt-4"
         >
           {isFallback ? `카카오맵에서 ${placeType} 찾기` : '카카오맵에서 보기'}
         </a>

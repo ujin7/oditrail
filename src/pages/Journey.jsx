@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { PageContent, PageHeader, PageShell } from '../components/layout'
 import { useTripStore } from '../stores/tripStore'
 import { formatDateYmd } from '../utils/congestion'
 import { getCourseCategoryLabel } from '../utils/course'
@@ -15,16 +16,14 @@ export default function Journey() {
   const progressPercent = course.length ? Math.round((progressCount / course.length) * 100) : 0
 
   return (
-    <div className="pb-20">
-      <div className="bg-emerald-700 text-white px-5 pt-12 pb-6">
-        <button onClick={() => navigate('/')} className="text-emerald-300 text-sm mb-2">
-          뒤로
-        </button>
-        <h1 className="text-2xl font-bold">여행</h1>
-        <p className="text-emerald-200 text-sm mt-1">진행 중인 코스를 이어갈 수 있어요.</p>
-      </div>
+    <PageShell>
+      <PageHeader
+        title="여행"
+        description="진행 중인 코스를 이어갈 수 있어요."
+        onBack={() => navigate('/')}
+      />
 
-      <div className="px-5 mt-6">
+      <PageContent className="mt-6">
         {currentTrip && course.length > 0 ? (
           <>
             <section className="bg-white border border-gray-100 rounded-2xl px-5 py-5 shadow-sm">
@@ -92,8 +91,8 @@ export default function Journey() {
         ) : (
           <EmptyJourney onDateSearch={() => navigate('/date-search')} onRegionSelect={() => navigate('/region-select')} />
         )}
-      </div>
-    </div>
+      </PageContent>
+    </PageShell>
   )
 }
 
