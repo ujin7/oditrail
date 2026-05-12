@@ -7,6 +7,7 @@ export default function CharacterGuide({
   message,
   label,
   mood = 'default',
+  imagePreference = 'icon',
   compact = false,
   children,
 }) {
@@ -31,7 +32,12 @@ export default function CharacterGuide({
           backgroundColor: colors.background || '#ffffff',
         }}
       />
-      <CharacterAvatar character={guide} mood={mood} size={compact ? 'sm' : 'lg'} />
+      <CharacterAvatar
+        character={guide}
+        mood={mood}
+        size={compact ? 'sm' : 'lg'}
+        imagePreference={imagePreference}
+      />
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">

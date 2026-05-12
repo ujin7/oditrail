@@ -16,9 +16,10 @@ export function getCharacterSpotMessage({
   return character.phrases.spotIntro
 }
 
-export function getCharacterMood({ item, isLocalPlace, isLocalSearchFallback }) {
-  if (isLocalSearchFallback) return 'curious'
+export function getCharacterMood({ item, itemIndex = 0, courseLength = 0, isLocalPlace, isLocalSearchFallback }) {
+  if (isLocalSearchFallback) return 'surprised'
+  if (courseLength > 0 && itemIndex >= courseLength - 1) return 'thanks'
   if (isLocalPlace) return 'happy'
   if (isMealItem(item) || isRestItem(item)) return 'happy'
-  return 'default'
+  return itemIndex === 0 ? 'guide' : 'walk'
 }

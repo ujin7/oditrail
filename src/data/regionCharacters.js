@@ -1,3 +1,9 @@
+import hahoeGuide from '../assets/characters/hahoe/guide.png'
+import hahoeHappy from '../assets/characters/hahoe/happy.png'
+import hahoeIcon from '../assets/characters/hahoe/icon.png'
+import hahoeMap from '../assets/characters/hahoe/map.png'
+import hahoeSurprised from '../assets/characters/hahoe/surprised.png'
+import hahoeWalk from '../assets/characters/hahoe/walk.png'
 import raonGuide from '../assets/characters/raon/guide.png'
 import raonHappy from '../assets/characters/raon/happy.png'
 import raonIcon from '../assets/characters/raon/icon.png'
@@ -34,6 +40,7 @@ export const REGION_CHARACTERS = [
       moods: {
         default: raonIcon,
         curious: raonMap,
+        guide: raonGuide,
         happy: raonHappy,
         surprised: raonSurprised,
         thanks: raonGuide,
@@ -78,8 +85,17 @@ export const REGION_CHARACTERS = [
       text: '#5C4033',
     },
     assets: {
-      hero: '/characters/andong-hahoe.png',
-      icon: '/characters/andong-hahoe-icon.png',
+      hero: hahoeGuide,
+      icon: hahoeIcon,
+      moods: {
+        default: hahoeIcon,
+        curious: hahoeMap,
+        guide: hahoeGuide,
+        happy: hahoeHappy,
+        surprised: hahoeSurprised,
+        thanks: hahoeGuide,
+        walk: hahoeWalk,
+      },
     },
     items: ['오디오 헤드셋', '탈 가방', '하회탈 부채', '여행 기록 노트', '안내 깃발'],
     likes: ['안동의 이야기 듣기', '전통 문화', '찜닭', '간고등어', '안동소주'],

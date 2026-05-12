@@ -23,10 +23,11 @@ export default function CharacterAvatar({
   className = '',
   borderClassName = 'border',
 }) {
-  const [imageFailed, setImageFailed] = useState(false)
+  const [failedImageUrl, setFailedImageUrl] = useState('')
   const guide = getSafeCharacter(character)
   const colors = getCharacterColors(guide)
   const imageUrl = getCharacterImageUrl(guide, imagePreference, mood)
+  const imageFailed = failedImageUrl === imageUrl
 
   return (
     <div
@@ -44,7 +45,7 @@ export default function CharacterAvatar({
           src={imageUrl}
           alt=""
           className="h-full w-full object-contain p-1"
-          onError={() => setImageFailed(true)}
+          onError={() => setFailedImageUrl(imageUrl)}
         />
       ) : (
         getCharacterInitial(guide)

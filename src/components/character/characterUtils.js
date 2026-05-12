@@ -22,10 +22,12 @@ export function getCharacterInitial(character) {
 }
 
 export function getMoodLabel(mood) {
+  if (mood === 'guide') return '안내'
   if (mood === 'happy') return '신남'
   if (mood === 'curious') return '궁금함'
   if (mood === 'surprised') return '놀람'
   if (mood === 'thanks') return '감사'
+  if (mood === 'walk') return '이동'
   return '기본'
 }
 

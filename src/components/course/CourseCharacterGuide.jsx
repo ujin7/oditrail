@@ -23,7 +23,13 @@ export default function CourseCharacterGuide({
       <CharacterGuide
         character={character}
         message={message}
-        mood={getCharacterMood({ item, isLocalPlace, isLocalSearchFallback })}
+        mood={getCharacterMood({
+          item,
+          itemIndex,
+          courseLength,
+          isLocalPlace,
+          isLocalSearchFallback,
+        })}
       />
     </div>
   )

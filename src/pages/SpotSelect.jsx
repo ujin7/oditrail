@@ -194,7 +194,7 @@ export default function SpotSelect() {
             message={selectedSpot
               ? `${selectedSpot.tAtsNm}을 중심으로 여행길을 준비해볼게요. 함께 들을 수 있는 해설 장소와 덜 붐비는 날짜를 골라볼까요?`
               : `${region?.name || '이 지역'}에서는 제가 안내해드릴게요. 먼저 함께 둘러보고 싶은 관광지를 골라주세요.`}
-            mood={selectedSpot ? 'happy' : 'curious'}
+            mood={selectedSpot ? 'guide' : 'curious'}
           />
         </div>
 

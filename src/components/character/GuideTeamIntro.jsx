@@ -1,14 +1,17 @@
 import { REGION_CHARACTERS } from '../../data/regionCharacters'
 import CharacterAvatar from './CharacterAvatar'
 
+const TEAM_MOODS = ['guide', 'happy', 'walk']
+
 export default function GuideTeamIntro() {
   return (
     <section className="rounded-3xl border border-emerald-100 bg-white px-5 py-5 shadow-sm">
       <div className="flex -space-x-2">
-        {REGION_CHARACTERS.map(character => (
+        {REGION_CHARACTERS.map((character, index) => (
           <CharacterAvatar
             key={character.id}
             character={character}
+            mood={TEAM_MOODS[index % TEAM_MOODS.length]}
             size="md"
             borderClassName="border-2 border-white"
           />
