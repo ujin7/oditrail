@@ -22,16 +22,13 @@ export default function SavedTripDetail() {
   const [editingReflection, setEditingReflection] = useState(false)
   const removeSavedTrip = useTripStore(state => state.removeSavedTrip)
   const saveTrip = useTripStore(state => state.saveTrip)
-  const setCurrentTrip = useTripStore(state => state.setCurrentTrip)
-  const setCurrentIndex = useTripStore(state => state.setCurrentIndex)
+  const reopenSavedTrip = useTripStore(state => state.reopenSavedTrip)
   const trip = useTripStore(state => (state.savedTrips || []).find(item => item.id === id) || null)
   const [reflectionDraft, setReflectionDraft] = useState(() => makeReflectionDraft(trip?.reflection))
 
   function handleReopen() {
-    if (!trip?.course?.length) return
-    const nextIndex = getSavedTripIndex(trip)
-    setCurrentTrip(trip)
-    setCurrentIndex(nextIndex)
+    const nextIndex = reopenSavedTrip(trip)
+    if (nextIndex === null) return
     navigate(`/course-spot/${nextIndex}`)
   }
 
@@ -312,14 +309,6 @@ function makeReflectionDraft(reflection) {
     favoriteSpotName: reflection?.favoriteSpotName || '',
     note: reflection?.note || '',
   }
-}
-
-function getSavedTripIndex(trip) {
-  const courseLength = trip?.course?.length || 0
-  if (!courseLength) return 0
-  const index = Number(trip?.currentIndex)
-  if (!Number.isFinite(index)) return courseLength - 1
-  return Math.min(Math.max(index, 0), courseLength - 1)
 }
 
 function makeSharedUrl(sharedId) {

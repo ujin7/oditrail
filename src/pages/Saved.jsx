@@ -8,8 +8,7 @@ export default function Saved() {
   const savedTrips = useTripStore(state => state.savedTrips || [])
   const getSavedTrip = useTripStore(state => state.getSavedTrip)
   const removeSavedTrip = useTripStore(state => state.removeSavedTrip)
-  const setCurrentTrip = useTripStore(state => state.setCurrentTrip)
-  const setCurrentIndex = useTripStore(state => state.setCurrentIndex)
+  const reopenSavedTrip = useTripStore(state => state.reopenSavedTrip)
 
   function handleOpenTrip(id) {
     if (!getSavedTrip(id)) return
@@ -18,10 +17,8 @@ export default function Saved() {
 
   function handleReopenTrip(id) {
     const savedTrip = getSavedTrip(id)
-    if (!savedTrip?.course?.length) return
-    const nextIndex = getSavedTripIndex(savedTrip)
-    setCurrentTrip(savedTrip)
-    setCurrentIndex(nextIndex)
+    const nextIndex = reopenSavedTrip(savedTrip)
+    if (nextIndex === null) return
     navigate(`/course-spot/${nextIndex}`)
   }
 
@@ -115,12 +112,4 @@ function MiniStat({ label, value }) {
       <p className="text-sm font-bold text-gray-800 mt-0.5">{value}</p>
     </div>
   )
-}
-
-function getSavedTripIndex(trip) {
-  const courseLength = trip?.course?.length || 0
-  if (!courseLength) return 0
-  const index = Number(trip?.currentIndex)
-  if (!Number.isFinite(index)) return courseLength - 1
-  return Math.min(Math.max(index, 0), courseLength - 1)
 }
