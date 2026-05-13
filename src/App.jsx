@@ -17,11 +17,11 @@ import BottomNav from './components/BottomNav'
 
 export default function App() {
   return (
-    <div className="min-h-screen bg-gray-50 lg:bg-slate-50">
-      <div className="mx-auto flex min-h-screen w-full max-w-6xl lg:gap-6 lg:px-6">
+    <div className="min-h-screen bg-gray-50 lg:bg-slate-100">
+      <div className="mx-auto flex min-h-screen w-full max-w-[1480px] lg:gap-8 lg:px-8">
         <BottomNav />
 
-        <main className="min-h-screen w-full bg-white lg:my-6 lg:min-h-[calc(100vh-3rem)] lg:overflow-hidden lg:rounded-[28px] lg:border lg:border-gray-100 lg:shadow-sm [&>*]:lg:pb-8">
+        <main className="min-h-screen w-full bg-white lg:min-w-0 lg:flex-1 lg:bg-transparent">
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/date-search" element={<DateSearch />} />

@@ -61,7 +61,7 @@ export default function JourneySummary() {
 
   return (
     <div className="min-h-screen bg-gray-50 pb-24">
-      <section className="relative overflow-hidden bg-emerald-700 px-5 pb-8 pt-12 text-white">
+      <section className="relative overflow-hidden bg-emerald-700 px-5 pb-16 pt-12 text-white lg:rounded-b-[2rem] lg:px-10 lg:pb-20 lg:pt-14">
         <button onClick={() => navigate('/journey')} className="text-sm font-semibold text-emerald-100">
           ← 여행으로 돌아가기
         </button>
@@ -91,10 +91,10 @@ export default function JourneySummary() {
         <div className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full bg-white/10" />
       </section>
 
-      <main className="px-5">
-        <section className="-mt-5 rounded-3xl border border-gray-100 bg-white px-5 py-5 shadow-sm">
-          <p className="text-sm font-black text-gray-900">여행 한눈에 보기</p>
-          <div className="mt-4 grid grid-cols-2 gap-3">
+      <main className="relative z-10 -mt-10 px-5 lg:px-10">
+        <section className="rounded-[2rem] border border-gray-100 bg-white px-5 py-6 shadow-lg shadow-slate-200/70 lg:px-7 lg:py-7">
+          <p className="text-base font-black text-gray-900">여행 한눈에 보기</p>
+          <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
             <SummaryStat label="방문한 장소" value={`${summary.totalCount}곳`} helper="모두 완료했어요" />
             <SummaryStat label="들은 이야기" value={`${summary.audioCount}개`} helper="오디오가 있는 장소" />
             <SummaryStat label="관광지" value={`${summary.tourSpotCount}곳`} helper="오늘의 주요 장소" />

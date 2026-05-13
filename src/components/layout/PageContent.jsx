@@ -1,6 +1,6 @@
 export default function PageContent({ children, className = '' }) {
   return (
-    <div className={`px-5 mt-5 ${className}`}>
+    <div className={`mt-5 px-5 lg:px-0 ${className}`}>
       {children}
     </div>
   )

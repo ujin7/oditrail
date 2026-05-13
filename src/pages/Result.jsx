@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getRelatedSpots, getSpotList } from '../api/tourApi'
-import CourseMap from '../components/CourseMap'
+import CourseMap, { RouteMapPanel } from '../components/CourseMap'
 import CharacterGuide from '../components/character/CharacterGuide'
 import AuxiliarySpotNotice from '../components/result/AuxiliarySpotNotice'
 import CongestionInsightCard from '../components/result/CongestionInsightCard'
@@ -27,6 +27,7 @@ export default function Result() {
   const [congestionInsight, setCongestionInsight] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [isRouteMapOpen, setIsRouteMapOpen] = useState(false)
   const character = getRegionCharacter(spot)
 
   const recommendationReasons = useMemo(
@@ -133,12 +134,26 @@ export default function Result() {
 
         <CourseStartButton show={course.length > 0} onClick={handleConfirmCourse} />
 
-        {course.length > 0 && (
-          <CourseMap course={course} title="추천 코스 지도" />
-        )}
-
         <ResultCourseList course={course} onOpenDetail={handleOpenDetail} />
+
+        {course.length > 0 && (
+          <CourseMap
+            course={course}
+            title="전체 경로는 가볍게만 확인해요"
+            variant="summary"
+            showLegend={false}
+            onExpand={() => setIsRouteMapOpen(true)}
+            className="mt-5"
+          />
+        )}
       </div>
+
+      <RouteMapPanel
+        open={isRouteMapOpen}
+        onClose={() => setIsRouteMapOpen(false)}
+        course={course}
+        title="추천 코스 자세히 보기"
+      />
     </div>
   )
 }

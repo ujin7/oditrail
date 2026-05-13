@@ -24,53 +24,56 @@ export default function Home() {
   if (entryStep === 'onboarding') return <Onboarding onComplete={handleOnboardingComplete} />
 
   return (
-    <div className="pb-20 min-h-screen bg-gray-50">
-      <div className="bg-emerald-700 text-white px-5 pt-14 pb-10">
-        <h1 className="text-4xl font-bold mb-2">OdiTrail</h1>
-        <p className="text-emerald-100 text-sm leading-relaxed">
-          지역 가이드와 함께 덜 붐비는 길을 따라가보세요.
+    <div className="min-h-screen bg-gray-50 pb-20 lg:bg-transparent lg:pb-12">
+      <section className="bg-emerald-700 px-5 pb-10 pt-14 text-white lg:mt-8 lg:rounded-[32px] lg:px-10 lg:pb-12 lg:pt-14 lg:shadow-sm">
+        <p className="text-sm font-bold text-emerald-100">지역 캐릭터와 함께 걷는 오디오 여행</p>
+        <h1 className="mt-3 text-4xl font-black leading-tight lg:text-6xl">OdiTrail</h1>
+        <p className="mt-4 max-w-2xl text-sm font-semibold leading-relaxed text-emerald-100 lg:text-lg">
+          지역 가이드가 덜 붐비는 길과 장소의 이야기를 골라드려요. 지도를 보기 전에, 먼저 오늘의 분위기를 골라보세요.
         </p>
-      </div>
+      </section>
 
-      <div className="px-5 mt-6">
+      <div className="mt-6 px-5 lg:px-0">
         <GuideTeamIntro />
       </div>
 
-      <div className="px-5 mt-4 flex flex-col gap-4">
+      <div className="mt-5 grid gap-4 px-5 lg:grid-cols-2 lg:px-0">
         <button // 날짜 기반 관광지 추천
           onClick={() => navigate('/date-search')}
-          className="w-full bg-white rounded-3xl p-6 shadow-sm border border-gray-100 text-left active:bg-emerald-50 transition-colors"
+          className="w-full rounded-3xl border border-gray-100 bg-white p-6 text-left shadow-sm transition-colors active:bg-emerald-50 lg:p-8 lg:hover:border-emerald-100 lg:hover:shadow-md"
         >
-          <h2 className="text-lg font-bold text-gray-800 mb-1">혼잡도 기반 추천</h2>
-          <p className="text-sm text-gray-500 leading-relaxed">
+          <p className="mb-3 text-xs font-black text-emerald-600">오늘 걷기 좋은 길</p>
+          <h2 className="mb-2 text-xl font-black text-gray-900 lg:text-2xl">날짜로 여유로운 여행 찾기</h2>
+          <p className="text-sm leading-relaxed text-gray-500 lg:text-base">
             날짜를 선택하면 지역 가이드가 덜 붐비는 여행지를 골라드려요.
           </p>
-          <div className="mt-4 inline-flex items-center text-emerald-600 text-sm font-medium">
+          <div className="mt-6 inline-flex items-center text-sm font-black text-emerald-600">
             날짜 선택하기 ›
           </div>
         </button>
 
         <button // 지역 기반 관광지 추천
           onClick={() => navigate('/region-select')}
-          className="w-full bg-white rounded-3xl p-6 shadow-sm border border-gray-100 text-left active:bg-emerald-50 transition-colors"
+          className="w-full rounded-3xl border border-gray-100 bg-white p-6 text-left shadow-sm transition-colors active:bg-emerald-50 lg:p-8 lg:hover:border-emerald-100 lg:hover:shadow-md"
         >
-          <h2 className="text-lg font-bold text-gray-800 mb-1">원하는 관광지 직접 선택</h2>
-          <p className="text-sm text-gray-500 leading-relaxed">
-            먼저 지역을 고르면, 해당 지역 가이드가 관광지와 코스를 안내해드려요.
+          <p className="mb-3 text-xs font-black text-emerald-600">가이드와 떠나는 지역 여행</p>
+          <h2 className="mb-2 text-xl font-black text-gray-900 lg:text-2xl">지역 캐릭터 먼저 고르기</h2>
+          <p className="text-sm leading-relaxed text-gray-500 lg:text-base">
+            먼저 지역을 고르면, 해당 지역 가이드가 관광지와 오디오 코스를 안내해드려요.
           </p>
-          <div className="mt-4 inline-flex items-center text-emerald-600 text-sm font-medium">
+          <div className="mt-6 inline-flex items-center text-sm font-black text-emerald-600">
             지역 선택하기 ›
           </div>
         </button>
       </div>
 
-      <div className="px-5 mt-6">
-        <div className="bg-emerald-50 rounded-2xl px-5 py-4">
-          <p className="text-xs text-emerald-700 font-semibold mb-2">OdiTrail에서 할 수 있는 것</p>
-          <div className="flex flex-col gap-2">
-            <p className="text-xs text-emerald-600">덜 붐비는 관광지 추천</p>
-            <p className="text-xs text-emerald-600">하루 코스 자동 생성</p>
-            <p className="text-xs text-emerald-600">지역 가이드 해설과 여행 기록</p>
+      <div className="mt-6 px-5 lg:px-0">
+        <div className="rounded-3xl bg-emerald-50 px-5 py-5 lg:px-8 lg:py-6">
+          <p className="mb-3 text-xs font-black text-emerald-700">OdiTrail에서 할 수 있는 것</p>
+          <div className="grid gap-2 lg:grid-cols-3">
+            <p className="text-sm font-semibold text-emerald-700">덜 붐비는 관광지 추천</p>
+            <p className="text-sm font-semibold text-emerald-700">하루 코스 자동 생성</p>
+            <p className="text-sm font-semibold text-emerald-700">지역 가이드 해설과 여행 기록</p>
           </div>
         </div>
       </div>

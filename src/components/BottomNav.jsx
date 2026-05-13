@@ -11,7 +11,7 @@ export default function BottomNav() {
   const location = useLocation()
 
   return (
-    <nav className="fixed bottom-0 left-0 z-50 flex h-16 w-full items-center justify-around border-t border-gray-200 bg-white lg:sticky lg:top-6 lg:h-[calc(100vh-3rem)] lg:w-24 lg:shrink-0 lg:translate-x-0 lg:flex-col lg:justify-start lg:gap-3 lg:rounded-[28px] lg:border lg:border-gray-100 lg:px-3 lg:py-6 lg:shadow-sm">
+    <nav className="fixed bottom-0 left-0 z-50 flex h-16 w-full items-center justify-around border-t border-gray-200 bg-white lg:sticky lg:top-8 lg:h-[calc(100vh-4rem)] lg:w-28 lg:shrink-0 lg:translate-x-0 lg:flex-col lg:justify-start lg:gap-3 lg:rounded-[32px] lg:border lg:border-gray-100 lg:px-3 lg:py-6 lg:shadow-sm">
       <Link
         to="/"
         className="hidden h-11 w-11 items-center justify-center rounded-2xl bg-emerald-600 text-lg font-black text-white lg:flex"

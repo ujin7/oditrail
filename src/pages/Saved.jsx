@@ -24,7 +24,7 @@ export default function Saved() {
 
   return (
     <PageShell>
-      <PageHeader title="저장된 여행" description="완료한 여행 기록을 다시 열어볼 수 있어요." />
+      <PageHeader title="저장된 여행" description="기록은 읽고, 코스는 다시 걸을 수 있게 나눠두었어요." />
       <PageContent className="mt-6">
         {savedTrips.length === 0 ? (
           <div className="border border-gray-100 rounded-2xl px-5 py-8 text-center">
@@ -73,6 +73,10 @@ function SavedTripCard({ trip, onOpen, onReopen, onRemove }) {
           </p>
         )}
 
+        <p className="mt-3 text-xs font-semibold text-gray-400">
+          감정 기록, 방문 장소, 저장한 메모를 확인해요.
+        </p>
+
         <div className="grid grid-cols-3 gap-2 mt-4">
           <MiniStat label="관광지" value={`${summary.tourSpotCount}곳`} />
           <MiniStat label="오디오" value={`${summary.audioCount}개`} />
@@ -83,16 +87,17 @@ function SavedTripCard({ trip, onOpen, onReopen, onRemove }) {
       <div className="flex gap-2 mt-4">
         <button
           onClick={onOpen}
-          className="flex-1 bg-emerald-600 text-white py-2.5 rounded-xl font-bold text-xs"
+          className="flex-1 bg-white border border-gray-200 text-gray-600 py-2.5 rounded-xl font-bold text-xs"
         >
-          상세보기
+          기록 보기
         </button>
         <button
           onClick={onReopen}
           disabled={!canReopen}
-          className="flex-1 bg-white border border-gray-200 text-gray-600 py-2.5 rounded-xl font-bold text-xs disabled:opacity-40"
+          className="flex-1 bg-emerald-600 text-white py-2.5 rounded-xl font-bold text-xs disabled:opacity-40"
+          title="마지막 진행 지점부터 다시 열어요"
         >
-          여행 다시 열기
+          코스 다시 걷기
         </button>
         <button
           onClick={onRemove}

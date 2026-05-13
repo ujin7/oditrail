@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import CourseMap from '../components/CourseMap'
+import CourseMap, { RouteMapPanel } from '../components/CourseMap'
 import CourseCharacterGuide from '../components/course/CourseCharacterGuide'
 import CourseIntroCard from '../components/course/CourseIntroCard'
 import CourseNextActionCard from '../components/course/CourseNextActionCard'
@@ -45,6 +45,7 @@ export default function CourseSpotDetail() {
   const progressLabel = `${Math.min(itemIndex + 1, course.length)} / ${course.length}`
   const [speaking, setSpeaking] = useState(false)
   const [isStoryOpen, setIsStoryOpen] = useState(false)
+  const [isMapOpen, setIsMapOpen] = useState(false)
 
   const { content, details, loading } = useCourseExperience(item)
   const mission = useMissionProgress(item, details.mission)
@@ -184,10 +185,6 @@ export default function CourseSpotDetail() {
           isLocalSearchFallback={isLocalSearchFallback}
         />
 
-        {currentTrip && (
-          <CourseMap course={course} currentIndex={itemIndex} title="현재 코스 지도" />
-        )}
-
         <CourseIntroCard intro={details.intro} badges={badges} />
 
         {(isLocalPlace || isLocalSearchFallback) && <LocalPlaceInfo item={item} />}
@@ -233,6 +230,17 @@ export default function CourseSpotDetail() {
         />
 
         {currentTrip && (
+          <CourseMap
+            course={course}
+            currentIndex={itemIndex}
+            title="가볍게 보는 현재 경로"
+            variant="mini"
+            showLegend={false}
+            onExpand={() => setIsMapOpen(true)}
+          />
+        )}
+
+        {currentTrip && (
           <CourseNextActionCard isLast={isLastItem} onComplete={handleComplete} />
         )}
 
@@ -245,6 +253,14 @@ export default function CourseSpotDetail() {
           </button>
         )}
       </PageContent>
+
+      <RouteMapPanel
+        open={isMapOpen}
+        onClose={() => setIsMapOpen(false)}
+        course={course}
+        currentIndex={itemIndex}
+        title="현재 코스 자세히 보기"
+      />
     </PageShell>
   )
 }
