@@ -1,6 +1,15 @@
 import CharacterAvatar from './CharacterAvatar'
 import { getCharacterColors } from './characterUtils'
 
+const CHARACTER_MOOD_PREVIEW = [
+  { mood: 'default', label: '기본' },
+  { mood: 'curious', label: '탐색' },
+  { mood: 'guide', label: '안내' },
+  { mood: 'happy', label: '신남' },
+  { mood: 'surprised', label: '발견' },
+  { mood: 'walk', label: '이동' },
+]
+
 export default function RegionGuideCard({
   region,
   character,
@@ -45,6 +54,20 @@ export default function RegionGuideCard({
             <p className="mt-3 rounded-2xl bg-white/75 px-3 py-2 text-xs font-semibold leading-relaxed text-gray-600">
               "{character.phrases.greeting}"
             </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {CHARACTER_MOOD_PREVIEW.map(item => (
+                <div key={item.mood} className="flex items-center gap-1.5 rounded-full bg-white/80 px-2 py-1">
+                  <CharacterAvatar
+                    character={character}
+                    mood={item.mood}
+                    size="sm"
+                    className="h-8 w-8 rounded-xl shadow-none"
+                    borderClassName="border"
+                  />
+                  <span className="text-[11px] font-semibold text-gray-500">{item.label}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 

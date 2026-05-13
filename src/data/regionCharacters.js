@@ -1,3 +1,9 @@
+import doriGuide from '../assets/characters/dori/guide.png'
+import doriHappy from '../assets/characters/dori/happy.png'
+import doriIcon from '../assets/characters/dori/icon.png'
+import doriMap from '../assets/characters/dori/map.png'
+import doriSurprised from '../assets/characters/dori/surprised.png'
+import doriWalk from '../assets/characters/dori/walk.png'
 import hahoeGuide from '../assets/characters/hahoe/guide.png'
 import hahoeHappy from '../assets/characters/hahoe/happy.png'
 import hahoeIcon from '../assets/characters/hahoe/icon.png'
@@ -37,6 +43,14 @@ export const REGION_CHARACTERS = [
     assets: {
       hero: raonGuide,
       icon: raonIcon,
+      imageScale: 1,
+      imageScales: {
+        default: 1,
+        hero: 1.05,
+      },
+      imageOffsets: {
+        default: { y: '3%' },
+      },
       moods: {
         default: raonIcon,
         curious: raonMap,
@@ -87,6 +101,15 @@ export const REGION_CHARACTERS = [
     assets: {
       hero: hahoeGuide,
       icon: hahoeIcon,
+      imageScale: 1.55,
+      imageScales: {
+        default: 1.6,
+        hero: 1.5,
+      },
+      imageOffsets: {
+        default: { y: '5%' },
+        hero: { y: '4%' },
+      },
       moods: {
         default: hahoeIcon,
         curious: hahoeMap,
@@ -135,8 +158,27 @@ export const REGION_CHARACTERS = [
       text: '#2C2C2C',
     },
     assets: {
-      hero: '/characters/gumi-dori.png',
-      icon: '/characters/gumi-dori-icon.png',
+      hero: doriGuide,
+      icon: doriIcon,
+      imageScale: 1.45,
+      imageScales: {
+        default: 1.55,
+        hero: 1.3,
+        walk: 1.45,
+      },
+      imageOffsets: {
+        default: { y: '4%' },
+        hero: { y: '3%' },
+      },
+      moods: {
+        default: doriIcon,
+        curious: doriMap,
+        guide: doriGuide,
+        happy: doriHappy,
+        surprised: doriSurprised,
+        thanks: doriGuide,
+        walk: doriWalk,
+      },
     },
     items: ['오디오 헤드셋', '여행 가방', '구미 지도', '발견 돋보기', '안내 깃발'],
     likes: ['구미의 역사 이야기 듣기', '맛있는 음식', '새로운 발견'],

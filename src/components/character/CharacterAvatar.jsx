@@ -27,6 +27,8 @@ export default function CharacterAvatar({
   const guide = getSafeCharacter(character)
   const colors = getCharacterColors(guide)
   const imageUrl = getCharacterImageUrl(guide, imagePreference, mood)
+  const imageScale = getImageScale(guide, imagePreference, mood)
+  const imageOffset = getImageOffset(guide, imagePreference, mood)
   const imageFailed = failedImageUrl === imageUrl
 
   return (
@@ -45,6 +47,7 @@ export default function CharacterAvatar({
           src={imageUrl}
           alt=""
           className="h-full w-full object-contain p-1"
+          style={{ transform: `translate(${imageOffset.x}, ${imageOffset.y}) scale(${imageScale})` }}
           onError={() => setFailedImageUrl(imageUrl)}
         />
       ) : (
@@ -52,4 +55,25 @@ export default function CharacterAvatar({
       )}
     </div>
   )
+}
+
+function getImageScale(character, imagePreference, mood) {
+  const assets = character.assets || {}
+  const scales = assets.imageScales || {}
+
+  if (imagePreference === 'hero' && scales.hero) return scales.hero
+  if (scales[mood]) return scales[mood]
+  return assets.imageScale || 1
+}
+
+function getImageOffset(character, imagePreference, mood) {
+  const offsets = character.assets?.imageOffsets || {}
+  const offset = imagePreference === 'hero' && offsets.hero
+    ? offsets.hero
+    : offsets[mood]
+
+  return {
+    x: offset?.x || '0',
+    y: offset?.y || '0',
+  }
 }

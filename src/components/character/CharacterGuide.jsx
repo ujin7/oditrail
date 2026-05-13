@@ -25,13 +25,6 @@ export default function CharacterGuide({
         background: `linear-gradient(135deg, ${colors.background || '#ffffff'} 0%, #ffffff 70%)`,
       }}
     >
-      <span
-        className="absolute left-[4.4rem] top-8 hidden h-3 w-3 rotate-45 border-b border-l bg-white sm:block"
-        style={{
-          borderColor: withAlpha(colors.primary, '55'),
-          backgroundColor: colors.background || '#ffffff',
-        }}
-      />
       <CharacterAvatar
         character={guide}
         mood={mood}
