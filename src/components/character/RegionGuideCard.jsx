@@ -1,15 +1,6 @@
 import CharacterAvatar from './CharacterAvatar'
 import { getCharacterColors } from './characterUtils'
 
-const CHARACTER_MOOD_PREVIEW = [
-  { mood: 'default', label: '기본' },
-  { mood: 'curious', label: '탐색' },
-  { mood: 'guide', label: '안내' },
-  { mood: 'happy', label: '신남' },
-  { mood: 'surprised', label: '발견' },
-  { mood: 'walk', label: '이동' },
-]
-
 export default function RegionGuideCard({
   region,
   character,
@@ -17,9 +8,10 @@ export default function RegionGuideCard({
   onPrefetch,
 }) {
   const colors = getCharacterColors(character)
+  const experience = getRegionExperienceCopy(character, region)
 
   return (
-    <article className="overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm transition active:bg-emerald-50">
+    <article className="overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm transition active:scale-[0.99]">
       <button
         onMouseEnter={onPrefetch}
         onTouchStart={onPrefetch}
@@ -27,55 +19,113 @@ export default function RegionGuideCard({
         className="w-full text-left"
       >
         <div
-          className="flex items-center gap-4 px-5 py-5"
+          className="relative flex min-h-56 flex-col gap-5 overflow-hidden px-5 py-5 sm:min-h-64 sm:flex-row sm:items-center sm:px-6"
           style={{
-            background: `linear-gradient(135deg, ${colors.background || '#ffffff'} 0%, #ffffff 72%)`,
+            background: `linear-gradient(135deg, ${colors.background || '#ffffff'} 0%, #ffffff 58%, ${withSoftColor(colors.primary)} 100%)`,
           }}
         >
+          <div
+            className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full opacity-30"
+            style={{ backgroundColor: colors.primary }}
+          />
+
           <CharacterAvatar
             character={character}
+            mood="guide"
             size="xl"
             imagePreference="hero"
-            className="h-28 w-28 rounded-[2rem] bg-white/70 sm:h-32 sm:w-32"
+            className="relative z-10 h-32 w-32 rounded-[2rem] bg-white/70 sm:order-2 sm:ml-auto sm:h-44 sm:w-44"
             borderClassName="border-2"
           />
 
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-bold" style={{ color: colors.accent || colors.primary }}>
-              {character.name}이 안내해드려요
+          <div className="relative z-10 min-w-0 flex-1">
+            <p
+              className="inline-flex rounded-full px-3 py-1 text-xs font-bold"
+              style={{
+                backgroundColor: '#ffffffb8',
+                color: colors.accent || colors.primary,
+              }}
+            >
+              {character.name}와 함께하는 {character.regionKeyword} 여행
             </p>
-            <h2 className="mt-1 text-2xl font-black text-gray-900">
-              {region.name}
+            <h2
+              className="mt-3 max-w-xl text-3xl font-black leading-tight sm:text-4xl"
+              style={{ color: colors.text || '#111827' }}
+            >
+              {experience.headline}
             </h2>
-            <p className="mt-1 text-sm font-semibold text-gray-600">
-              {character.title} · {character.regionKeyword} 여행
+            <p className="mt-3 max-w-md text-sm font-semibold leading-relaxed text-gray-600 sm:text-base">
+              {experience.description}
             </p>
-            <p className="mt-1 text-sm leading-relaxed text-gray-500">{character.concept}</p>
-            <p className="mt-3 rounded-2xl bg-white/75 px-3 py-2 text-xs font-semibold leading-relaxed text-gray-600">
-              "{character.phrases.greeting}"
-            </p>
+
             <div className="mt-4 flex flex-wrap gap-2">
-              {CHARACTER_MOOD_PREVIEW.map(item => (
-                <div key={item.mood} className="flex items-center gap-1.5 rounded-full bg-white/80 px-2 py-1">
-                  <CharacterAvatar
-                    character={character}
-                    mood={item.mood}
-                    size="sm"
-                    className="h-8 w-8 rounded-xl shadow-none"
-                    borderClassName="border"
-                  />
-                  <span className="text-[11px] font-semibold text-gray-500">{item.label}</span>
-                </div>
+              {experience.tags.map(tag => (
+                <span
+                  key={tag}
+                  className="rounded-full bg-white/80 px-3 py-1 text-xs font-bold text-gray-600 shadow-sm"
+                >
+                  {tag}
+                </span>
               ))}
             </div>
           </div>
         </div>
 
-        <div className="flex items-center justify-between border-t border-gray-100 px-5 py-3">
-          <span className="text-sm font-bold text-gray-700">{region.name}으로 떠나기</span>
-          <span className="text-xl text-gray-300">›</span>
+        <div className="flex items-center justify-between border-t border-gray-100 px-5 py-4">
+          <span className="text-sm font-black" style={{ color: colors.accent || colors.primary }}>
+            {experience.cta}
+          </span>
+          <span
+            className="flex h-9 w-9 items-center justify-center rounded-full text-xl font-black text-white"
+            style={{ backgroundColor: colors.primary }}
+          >
+            ›
+          </span>
         </div>
       </button>
     </article>
   )
+}
+
+function getRegionExperienceCopy(character, region) {
+  const regionName = region?.name || character.regionName || character.regionKeyword
+
+  if (character.id === 'gyeongju-raon') {
+    return {
+      headline: '천년의 시간을 걸어볼까요?',
+      description: '경주의 역사와 이야기를 라온이 차분히 들려드릴게요.',
+      tags: ['차분한 역사 여행', '야경 산책', '문화유산 산책'],
+      cta: `라온과 ${character.regionKeyword} 걷기`,
+    }
+  }
+
+  if (character.id === 'andong-hahoe') {
+    return {
+      headline: '이야기가 살아있는 안동으로 떠나요',
+      description: '전통과 사람의 이야기를 하회가 따뜻하게 들려드릴게요.',
+      tags: ['전통문화 여행', '골목 이야기', '맛있는 안동'],
+      cta: '하회와 이야기 여행',
+    }
+  }
+
+  if (character.id === 'gumi-dori') {
+    return {
+      headline: '자연과 숨은 매력을 발견해요',
+      description: '구미의 새로운 모습을 도리와 함께 천천히 찾아볼까요?',
+      tags: ['자연 힐링', '숨은 명소', '로컬 여행'],
+      cta: '도리와 숨은 구미 발견',
+    }
+  }
+
+  return {
+    headline: `${regionName}의 이야기를 들어볼까요?`,
+    description: `${character.name}이 오늘 걷기 좋은 길을 안내해드릴게요.`,
+    tags: ['오디오 여행', '지역 이야기', '천천히 걷기'],
+    cta: `${character.name}와 ${character.regionKeyword} 걷기`,
+  }
+}
+
+function withSoftColor(hex) {
+  if (!hex || !/^#[0-9a-fA-F]{6}$/.test(hex)) return '#f9fafb'
+  return `${hex}33`
 }
