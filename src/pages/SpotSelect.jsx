@@ -4,10 +4,6 @@ import { useNavigate } from 'react-router-dom'
 import { getSpotList } from '../api/tourApi'
 import CharacterGuide from '../components/character/CharacterGuide'
 import AudioCenterSpotCard from '../components/spot/AudioCenterSpotCard'
-import BestDateButton from '../components/spot/BestDateButton'
-import CreateCourseButton from '../components/spot/CreateCourseButton'
-import DateChoiceGrid from '../components/spot/DateChoiceGrid'
-import SelectedSpotHeader from '../components/spot/SelectedSpotHeader'
 import SpotList from '../components/spot/SpotList'
 import SpotNoticeBanner from '../components/spot/SpotNoticeBanner'
 import { FEATURED_REGIONS } from '../data/regions'
@@ -16,20 +12,11 @@ import { useTripStore } from '../stores/tripStore'
 import { createAudioCenterSpotPayload, getAudioCenterSpots, getUniqueSpots } from '../utils/audioCourse'
 import { getErrorMessage, withFallback } from '../utils/errors'
 
-// 특정 관광지의 날짜별 혼잡도 정보 목록을 반환하는 함수
-function getCalendar(items, spotName) { 
-  return items
-    .filter(item => item.tAtsNm === spotName)
-    .sort((a, b) => a.baseYmd.localeCompare(b.baseYmd))
-}
-
 // 관광지 선택 페이지 컴포넌트
 export default function SpotSelect() {
   const navigate = useNavigate()
   const region = useTripStore(state => state.selectedRegion)  // 지역 선택 페이지에서 선택한 지역 정보입니다.
   const setSelectedSpotState = useTripStore(state => state.setSelectedSpot)
-  const setSelectedDateState = useTripStore(state => state.setSelectedDate)
-  const [allItems, setAllItems] = useState([])
   const [spots, setSpots] = useState([])
   const [centerSpotCandidates, setCenterSpotCandidates] = useState([])
   const [centerSpotIndex, setCenterSpotIndex] = useState(0)
@@ -39,7 +26,6 @@ export default function SpotSelect() {
   const [selectedSpot, setSelectedSpot] = useState(null)
   const [selectedSpotIds, setSelectedSpotIds] = useState([])
   const [centerSpot, setCenterSpot] = useState(null)
-  const [selectedDate, setSelectedDate] = useState(null)
   const character = getRegionCharacter(region)
 
   // 현재 지역에 오디오 해설이 없는 경우, 다른 지역의 오디오 해설 중심 코스를 불러오는 함수
@@ -83,12 +69,10 @@ export default function SpotSelect() {
         signguCd: region.signguCd,
       }))
 
-      let nextItems = currentItems
       let nextCenterSpots = localCenterSpots
 
       if (localCenterSpots.length === 0) {
         const fallback = await loadFallbackCenterSpots()
-        nextItems = [...currentItems, ...fallback.items]
         nextCenterSpots = fallback.centerSpots
         setNotice({
           title: '현재 이 지역은 오디오 해설 중심 코스 제공이 어렵습니다.',
@@ -96,7 +80,6 @@ export default function SpotSelect() {
         })
       }
 
-      setAllItems(nextItems)
       setSpots(currentSpots)
       setCenterSpotCandidates(nextCenterSpots)
       setCenterSpotIndex(0)
@@ -124,7 +107,6 @@ export default function SpotSelect() {
     setSelectedSpot(spot)
     setCenterSpot(nextCenterSpot || null)
     setCenterSpotIndex(0)
-    setSelectedDate(null)
 
     if (!spot.hasAudio && nextCenterSpot) {
       setNotice({
@@ -167,28 +149,30 @@ export default function SpotSelect() {
     const nextIndex = (centerSpotIndex + 1) % centerSpotCandidates.length
     setCenterSpotIndex(nextIndex)
     setCenterSpot(centerSpotCandidates[nextIndex])
-    setSelectedDate(null)
   }
 
   function handleResetSelectedSpot() {
     setSelectedSpot(null)
     setSelectedSpotIds([])
     setCenterSpot(null)
-    setSelectedDate(null)
   }
 
-  // 사용자가 추천된 관광지 또는 목록에서 관광지를 선택했을 때 세션에 저장하고 결과 페이지로 이동
-  function handleConfirm() {
-    setSelectedSpotState(createAudioCenterSpotPayload(centerSpot, centerSpot.regionName || region.name, selectedSpot.hasAudio ? null : selectedSpot))
-    setSelectedDateState(selectedDate)
-    navigate('/result')
-  }
+  // 사용자가 관광지를 고른 뒤 날짜 선택 페이지로 이동
+  function handleContinueToDate() {
+    if (!selectedSpot || !centerSpot) return
 
-  // 중심 관광지를 기준으로 모든 관광지 데이터에서 날짜별 혼잡도 정보를 가져와서 calendar에 저장합니다.
-  const calendar = centerSpot ? getCalendar(allItems, centerSpot.tAtsNm) : []
-  const bestDate = calendar.length > 0
-    ? calendar.reduce((best, item) => (best.cnctrRate < item.cnctrRate ? best : item))
-    : null
+    const selectedSpots = selectedSpotIds
+      .map(id => spots.find(spot => getSpotId(spot) === id))
+      .filter(Boolean)
+
+    setSelectedSpotState(createAudioCenterSpotPayload(
+      centerSpot,
+      centerSpot.regionName || region.name,
+      selectedSpot.hasAudio ? null : selectedSpot,
+      selectedSpots
+    ))
+    navigate('/spot-date-select')
+  }
 
   if (loading) {
     return (
@@ -244,8 +228,6 @@ export default function SpotSelect() {
 
         {selectedSpot && (
           <div>
-            <SelectedSpotHeader selectedSpot={selectedSpot} onReset={handleResetSelectedSpot} />
-
             <AudioCenterSpotCard
               centerSpot={centerSpot}
               regionName={region.name}
@@ -253,19 +235,27 @@ export default function SpotSelect() {
               onNextCenterSpot={handleNextCenterSpot}
             />
 
-            <BestDateButton bestDate={bestDate} onSelect={setSelectedDate} />
-
-            <DateChoiceGrid
-              calendar={calendar}
-              selectedDate={selectedDate}
-              onSelect={setSelectedDate}
-            />
-
-            <CreateCourseButton
-              selectedDate={selectedDate}
-              centerSpot={centerSpot}
-              onConfirm={handleConfirm}
-            />
+            <div className="sticky bottom-20 z-20 rounded-3xl border border-emerald-100 bg-white/95 p-4 shadow-xl backdrop-blur lg:bottom-6">
+              <p className="text-sm font-black text-gray-900">관광지 선택 완료</p>
+              <p className="mt-1 text-xs font-semibold text-gray-400">
+                다음 단계에서 혼잡도가 낮은 날짜를 고르고 코스를 만들어요.
+              </p>
+              <div className="mt-3 flex gap-2">
+                <button
+                  onClick={handleResetSelectedSpot}
+                  className="shrink-0 rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm font-black text-gray-500"
+                >
+                  다시 고르기
+                </button>
+                <button
+                  onClick={handleContinueToDate}
+                  disabled={!centerSpot}
+                  className="flex-1 rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-black text-white disabled:opacity-40"
+                >
+                  날짜 선택하기
+                </button>
+              </div>
+            </div>
           </div>
         )}
       </div>

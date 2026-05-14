@@ -1,4 +1,4 @@
-import { formatDateYmd } from '../../utils/congestion'
+import { formatDateYmd, getCongestionLabel } from '../../utils/congestion'
 
 export default function BestDateButton({ bestDate, onSelect }) {
   if (!bestDate) return null
@@ -11,7 +11,7 @@ export default function BestDateButton({ bestDate, onSelect }) {
       <p className="text-xs text-emerald-600 font-semibold mb-1">최적 방문일 추천</p>
       <p className="text-lg font-bold text-emerald-800">{formatDateYmd(bestDate.baseYmd)}</p>
       <p className="text-sm text-emerald-600">
-        중심 관광지 기준 혼잡도 {bestDate.cnctrRate}%로 가장 여유로운 날이에요.
+        중심 관광지 기준 {getCongestionLabel(bestDate.cnctrRate)}한 날이에요. 누르면 바로 선택돼요.
       </p>
     </button>
   )

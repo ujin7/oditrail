@@ -23,9 +23,12 @@ export function createDayCourse(items = [], selectedSpot, options = {}) {
   const selectedItems = [withTimeLabel(selected, '오전')]
   const baseSpot = selected
   const candidates = uniqueByName(items).filter(item => item.rlteTatsNm)
+  const preferredSpots = getPreferredCourseItems(selectedSpot, selected)
 
   const lunch = makeScheduleItem('meal', '점심 식사', '식사', selectedSpot?.area)
   selectedItems.push(withTimeLabel(lunch, '점심'))
+
+  appendPreferredSpot(selectedItems, preferredSpots, '오후')
 
   const afternoonFirst = pickBestSpot(candidates, 'tour', selectedItems, baseSpot)
   if (afternoonFirst) selectedItems.push(withTimeLabel(afternoonFirst, '오후'))
@@ -33,8 +36,12 @@ export function createDayCourse(items = [], selectedSpot, options = {}) {
   const rest = makeScheduleItem('rest', '휴식 / 카페', '휴식', selectedSpot?.area)
   selectedItems.push(withTimeLabel(rest, '휴식'))
 
+  appendPreferredSpot(selectedItems, preferredSpots, '오후')
+
   const afternoonSecond = pickBestSpot(candidates, 'tour', selectedItems, baseSpot)
   if (afternoonSecond) selectedItems.push(withTimeLabel(afternoonSecond, '오후'))
+
+  appendPreferredSpot(selectedItems, preferredSpots, '저녁')
 
   const evening = pickBestSpot(candidates, 'evening', selectedItems, baseSpot)
   if (evening) selectedItems.push(withTimeLabel(evening, '저녁'))
@@ -164,6 +171,32 @@ export function makeSelectedItem(selectedSpot) {
     excludedNames: [selectedSpot.name, auxiliary?.name].filter(Boolean),
     ...getCoordinateFields(coordinateSource),
   }
+}
+
+function getPreferredCourseItems(selectedSpot, selected) {
+  const selectedNames = new Set([
+    selected?.rlteTatsNm,
+    selectedSpot?.name,
+    selectedSpot?.auxiliarySpot?.name,
+  ].filter(Boolean))
+
+  return uniqueByName(selectedSpot?.selectedSpots || [])
+    .filter(item => item.rlteTatsNm && !selectedNames.has(item.rlteTatsNm))
+    .map(item => ({
+      ...item,
+      rlteCtgryLclsNm: item.rlteCtgryLclsNm || 'auxiliary',
+      isUserSelected: true,
+    }))
+}
+
+function appendPreferredSpot(selectedItems, preferredSpots, timeLabel) {
+  if (selectedItems.length >= 6) return
+
+  const selectedNames = new Set(selectedItems.map(item => item?.rlteTatsNm).filter(Boolean))
+  const next = preferredSpots.find(item => !selectedNames.has(item.rlteTatsNm))
+  if (!next) return
+
+  selectedItems.push(withTimeLabel(next, timeLabel))
 }
 
 export function makeScheduleItem(id, name, category, area) {

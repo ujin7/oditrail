@@ -35,7 +35,7 @@ export function createSelectedSpotPayload(spot, regionName) {
   }
 }
 
-export function createAudioCenterSpotPayload(centerSpot, regionName, auxiliarySpot = null) {
+export function createAudioCenterSpotPayload(centerSpot, regionName, auxiliarySpot = null, selectedSpots = []) {
   return {
     name: centerSpot.tAtsNm,
     area: centerSpot.regionName || regionName,
@@ -47,6 +47,7 @@ export function createAudioCenterSpotPayload(centerSpot, regionName, auxiliarySp
     auxiliarySpot: auxiliarySpot
       ? createSelectedSpotPayload(auxiliarySpot, auxiliarySpot.regionName || regionName)
       : null,
+    selectedSpots: selectedSpots.map(spot => createSelectedSpotPayload(spot, spot.regionName || regionName)),
   }
 }
 

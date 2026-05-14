@@ -3,6 +3,7 @@ import Home from './pages/Home'
 import DateSearch from './pages/DateSearch'
 import RegionSelect from './pages/RegionSelect'
 import SpotSelect from './pages/SpotSelect'
+import SpotDateSelect from './pages/SpotDateSelect'
 import Result from './pages/Result'
 import CourseSpotDetail from './pages/CourseSpotDetail'
 import Explore from './pages/Explore'
@@ -27,6 +28,7 @@ export default function App() {
             <Route path="/date-search" element={<DateSearch />} />
             <Route path="/region-select" element={<RegionSelect />} />
             <Route path="/spot-select" element={<SpotSelect />} />
+            <Route path="/spot-date-select" element={<SpotDateSelect />} />
             <Route path="/result" element={<Result />} />
             <Route path="/course-spot/:index" element={<CourseSpotDetail />} />
             <Route path="/explore" element={<Explore />} />

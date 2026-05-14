@@ -102,10 +102,8 @@ export default function SpotSelectItem({
             <span className="text-xs font-semibold text-gray-400">
               {selected ? '코스 후보에 선택됨' : '눌러서 코스 후보에 담기'}
             </span>
-            <span className={`flex h-6 w-6 items-center justify-center rounded-full border text-xs font-black ${
-              selected ? 'border-[#1a6b4a] bg-[#1a6b4a] text-white' : 'border-gray-200 text-gray-300'
-            }`}>
-              {selected ? '✓' : '+'}
+            <span className={`text-xs font-black ${selected ? 'text-[#1a6b4a]' : 'text-gray-300'}`}>
+              {selected ? '선택됨' : '담기'}
             </span>
           </div>
         </div>
