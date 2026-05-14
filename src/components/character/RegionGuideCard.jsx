@@ -11,7 +11,7 @@ export default function RegionGuideCard({
   const experience = getRegionExperienceCopy(character, region)
 
   return (
-    <article className="overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm transition active:scale-[0.99]">
+    <article className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition active:scale-[0.99] sm:rounded-3xl">
       <button
         onMouseEnter={onPrefetch}
         onTouchStart={onPrefetch}
@@ -19,13 +19,13 @@ export default function RegionGuideCard({
         className="w-full text-left"
       >
         <div
-          className="relative flex min-h-56 flex-col gap-5 overflow-hidden px-5 py-5 sm:min-h-64 sm:flex-row sm:items-center sm:px-6 lg:px-8"
+          className="relative flex min-h-0 gap-4 overflow-hidden px-4 py-4 sm:min-h-64 sm:flex-row sm:items-center sm:gap-5 sm:px-6 sm:py-5 lg:px-8"
           style={{
             background: `linear-gradient(135deg, ${colors.background || '#ffffff'} 0%, #ffffff 58%, ${withSoftColor(colors.primary)} 100%)`,
           }}
         >
           <div
-            className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full opacity-30"
+            className="pointer-events-none absolute -right-12 -top-20 h-40 w-40 rounded-full opacity-20 sm:-right-10 sm:-top-16 sm:h-48 sm:w-48 sm:opacity-30"
             style={{ backgroundColor: colors.primary }}
           />
 
@@ -34,13 +34,13 @@ export default function RegionGuideCard({
             mood="guide"
             size="xl"
             imagePreference="hero"
-            className="relative z-10 h-32 w-32 rounded-[2rem] bg-white/70 sm:order-2 sm:ml-auto sm:h-44 sm:w-44 lg:h-48 lg:w-48"
+            className="relative z-10 h-20 w-20 shrink-0 rounded-2xl bg-white/70 sm:order-2 sm:ml-auto sm:h-44 sm:w-44 sm:rounded-[2rem] lg:h-48 lg:w-48"
             borderClassName="border-2"
           />
 
           <div className="relative z-10 min-w-0 flex-1 lg:max-w-3xl">
             <p
-              className="inline-flex rounded-full px-3 py-1 text-xs font-bold"
+              className="inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold sm:px-3 sm:text-xs"
               style={{
                 backgroundColor: '#ffffffb8',
                 color: colors.accent || colors.primary,
@@ -49,20 +49,20 @@ export default function RegionGuideCard({
               {character.name}와 함께하는 {character.regionKeyword} 여행
             </p>
             <h2
-              className="text-balance-ko mt-3 max-w-2xl text-3xl font-black leading-tight sm:text-4xl lg:text-[2.6rem]"
+              className="text-balance-ko mt-2 max-w-2xl text-xl font-black leading-snug sm:mt-3 sm:text-4xl sm:leading-tight lg:text-[2.6rem]"
               style={{ color: colors.text || '#111827' }}
             >
               {experience.headline}
             </h2>
-            <p className="text-pretty-ko mt-3 max-w-2xl text-sm font-semibold leading-relaxed text-gray-600 sm:text-base">
+            <p className="text-pretty-ko mt-2 max-w-2xl text-xs font-semibold leading-relaxed text-gray-600 sm:mt-3 sm:text-base">
               {experience.description}
             </p>
 
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="mt-3 flex flex-wrap gap-1.5 sm:mt-4 sm:gap-2">
               {experience.tags.map(tag => (
                 <span
                   key={tag}
-                  className="rounded-full bg-white/80 px-3 py-1 text-xs font-bold text-gray-600 shadow-sm"
+                  className="rounded-full bg-white/80 px-2.5 py-1 text-[11px] font-bold text-gray-600 shadow-sm sm:px-3 sm:text-xs"
                 >
                   {tag}
                 </span>
@@ -71,12 +71,12 @@ export default function RegionGuideCard({
           </div>
         </div>
 
-        <div className="flex items-center justify-between border-t border-gray-100 px-5 py-4">
+        <div className="flex items-center justify-between border-t border-gray-100 px-4 py-3 sm:px-5 sm:py-4">
           <span className="text-pretty-ko text-sm font-black" style={{ color: colors.accent || colors.primary }}>
             {experience.cta}
           </span>
           <span
-            className="flex h-9 w-9 items-center justify-center rounded-full text-xl font-black text-white"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-lg font-black text-white sm:h-9 sm:w-9 sm:text-xl"
             style={{ backgroundColor: colors.primary }}
           >
             ›

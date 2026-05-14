@@ -86,7 +86,7 @@ export default function SpotDateSelect() {
 
   return (
     <div className="min-h-dvh pb-[calc(5rem+env(safe-area-inset-bottom))] lg:mx-auto lg:max-w-[1440px] lg:px-8 lg:py-8 lg:pb-12">
-      <div className="bg-emerald-700 px-5 pb-6 pt-12 text-white lg:rounded-[32px] lg:px-10 lg:pb-10 lg:pt-12 lg:shadow-sm">
+      <div className="bg-emerald-700 px-5 pb-5 pt-9 text-white lg:rounded-[32px] lg:px-10 lg:pb-10 lg:pt-12 lg:shadow-sm">
         <button onClick={() => navigate('/spot-select')} className="mb-2 text-sm text-emerald-300">
           ← 관광지 다시 선택
         </button>

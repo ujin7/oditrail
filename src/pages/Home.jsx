@@ -25,7 +25,7 @@ export default function Home() {
 
   return (
     <div className="min-h-dvh bg-gray-50 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:mx-auto lg:max-w-7xl lg:bg-transparent lg:px-8 lg:py-8 lg:pb-12">
-      <section className="bg-emerald-700 px-5 pb-10 pt-14 text-white lg:rounded-[32px] lg:px-10 lg:pb-12 lg:pt-14 lg:shadow-sm">
+      <section className="bg-emerald-700 px-5 pb-8 pt-10 text-white lg:rounded-[32px] lg:px-10 lg:pb-12 lg:pt-14 lg:shadow-sm">
         <p className="text-sm font-bold text-emerald-100">지역 캐릭터와 함께 걷는 오디오 여행</p>
         <h1 className="text-balance-ko mt-3 text-4xl font-black leading-tight lg:text-6xl">OdiTrail</h1>
         <p className="text-pretty-ko mt-4 max-w-2xl text-sm font-semibold leading-relaxed text-emerald-100 lg:text-lg">

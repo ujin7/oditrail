@@ -101,7 +101,7 @@ export default function Result() {
 
   return (
     <div className="min-h-dvh pb-[calc(5rem+env(safe-area-inset-bottom))] lg:mx-auto lg:max-w-[1440px] lg:px-8 lg:py-8 lg:pb-12">
-      <div className="bg-emerald-700 text-white px-5 pt-12 pb-6 lg:rounded-[32px] lg:px-10 lg:pb-10 lg:pt-12 lg:shadow-sm">
+      <div className="bg-emerald-700 text-white px-5 pt-9 pb-5 lg:rounded-[32px] lg:px-10 lg:pb-10 lg:pt-12 lg:shadow-sm">
         <button onClick={() => navigate('/')} className="text-emerald-300 text-sm mb-2">
           뒤로
         </button>

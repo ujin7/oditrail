@@ -6,7 +6,7 @@ export default function PageHeader({
   children,
 }) {
   return (
-    <header className="bg-emerald-700 px-5 pb-6 pt-12 text-white lg:rounded-[32px] lg:px-10 lg:pb-10 lg:pt-12 lg:shadow-sm">
+    <header className="bg-emerald-700 px-5 pb-5 pt-9 text-white lg:rounded-[32px] lg:px-10 lg:pb-10 lg:pt-12 lg:shadow-sm">
       {onBack && (
         <button onClick={onBack} className="mb-2 text-sm font-semibold text-emerald-200">
           {backLabel || '뒤로'}
