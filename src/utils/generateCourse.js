@@ -8,7 +8,8 @@ const CATEGORY_KEYWORDS = {
   activity: ['체험', '파크', '포토존', '놀이'],
 }
 
-const TIME_LABELS = ['오전', '점심', '오후', '휴식', '저녁', '마무리']
+const MAX_COURSE_ITEMS = 7
+const TIME_LABELS = ['오전', '점심', '오후', '휴식', '오후', '저녁', '마무리']
 
 export function generateCourse(selectedSpot, relatedItems = [], spotItems = [], options = {}) {
   const fallbackItems = uniqueByName(spotItems).map(item => normalizeItem(item))
@@ -41,10 +42,11 @@ export function createDayCourse(items = [], selectedSpot, options = {}) {
   const afternoonSecond = pickBestSpot(candidates, 'tour', selectedItems, baseSpot)
   if (afternoonSecond) selectedItems.push(withTimeLabel(afternoonSecond, '오후'))
 
-  appendPreferredSpot(selectedItems, preferredSpots, '저녁')
+  const dinner = makeScheduleItem('dinner', '저녁 식사', '식사', selectedSpot?.area)
+  selectedItems.push(withTimeLabel(dinner, '저녁'))
 
   const evening = pickBestSpot(candidates, 'evening', selectedItems, baseSpot)
-  if (evening) selectedItems.push(withTimeLabel(evening, '저녁'))
+  if (evening) selectedItems.push(withTimeLabel(evening, '마무리'))
 
   while (selectedItems.length < 4) {
     const next = pickBestSpot(candidates, 'fill', selectedItems, baseSpot)
@@ -56,7 +58,7 @@ export function createDayCourse(items = [], selectedSpot, options = {}) {
     selectedItems.push(withTimeLabel(makeScheduleItem('walk', '주변 산책', '관광지', selectedSpot?.area), '마무리'))
   }
 
-  return attachTimeLabels(selectedItems.slice(0, 6))
+  return attachTimeLabels(selectedItems.slice(0, MAX_COURSE_ITEMS))
 }
 
 export function classifySpot(item) {
@@ -190,7 +192,7 @@ function getPreferredCourseItems(selectedSpot, selected) {
 }
 
 function appendPreferredSpot(selectedItems, preferredSpots, timeLabel) {
-  if (selectedItems.length >= 6) return
+  if (selectedItems.length >= MAX_COURSE_ITEMS) return
 
   const selectedNames = new Set(selectedItems.map(item => item?.rlteTatsNm).filter(Boolean))
   const next = preferredSpots.find(item => !selectedNames.has(item.rlteTatsNm))

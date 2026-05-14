@@ -22,8 +22,8 @@ export async function enrichCourseWithLocalPlaces(course = [], selectedSpot) {
 
   const nextCourse = [...course]
   await enrichMissingCoordinates(nextCourse, selectedSpot)
-  await replaceLocalSlot(nextCourse, 'meal', selectedSpot)
-  await replaceLocalSlot(nextCourse, 'rest', selectedSpot)
+  await replaceLocalSlots(nextCourse, 'meal', selectedSpot)
+  await replaceLocalSlots(nextCourse, 'rest', selectedSpot)
 
   return nextCourse.map((item, index) => ({
     ...item,
@@ -64,16 +64,22 @@ async function enrichMissingCoordinates(course, selectedSpot) {
   }))
 }
 
+async function replaceLocalSlots(course, slot, selectedSpot) {
+  while (await replaceLocalSlot(course, slot, selectedSpot)) {
+    // Keep replacing every matching schedule slot, such as lunch and dinner.
+  }
+}
+
 async function replaceLocalSlot(course, slot, selectedSpot) {
   const index = course.findIndex(item => {
     if (!item || item.isLocalPlace || item.isLocalSearchFallback) return false
-    return slot === 'meal' ? isLunchSlot(item) : isRestSlot(item)
+    return slot === 'meal' ? isMealSlot(item) : isRestSlot(item)
   })
 
-  if (index < 0) return
+  if (index < 0) return false
 
   const baseSpot = findSearchBaseSpot(course, index, selectedSpot)
-  if (!baseSpot) return
+  if (!baseSpot) return false
 
   const { places, place, radius } = await searchLocalPlaceForSlot(baseSpot, course, slot)
   debugKakaoLocal('slot search result', {
@@ -85,11 +91,12 @@ async function replaceLocalSlot(course, slot, selectedSpot) {
   })
   if (!place) {
     course[index] = makeLocalSearchFallbackItem(course[index], slot, baseSpot, radius)
-    return
+    return true
   }
 
   logger.debug(`Replace ${slot} slot with Kakao Local place:`, place.name)
   course[index] = makeLocalCourseItem(place, course[index], slot)
+  return true
 }
 
 async function searchLocalPlaceForSlot(baseSpot, course, slot) {
@@ -219,8 +226,8 @@ function normalizeName(value = '') {
   return String(value).replace(/\s+/g, '').trim()
 }
 
-function isLunchSlot(item) {
-  return item.timeLabel === '점심' || (item.isScheduleSlot && isMealItem(item)) || isMealItem(item)
+function isMealSlot(item) {
+  return ['점심', '저녁'].includes(item.timeLabel) || (item.isScheduleSlot && isMealItem(item)) || isMealItem(item)
 }
 
 function isRestSlot(item) {

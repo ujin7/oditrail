@@ -3,7 +3,6 @@ import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getSpotList } from '../api/tourApi'
 import CharacterGuide from '../components/character/CharacterGuide'
-import AudioCenterSpotCard from '../components/spot/AudioCenterSpotCard'
 import SpotList from '../components/spot/SpotList'
 import SpotNoticeBanner from '../components/spot/SpotNoticeBanner'
 import { FEATURED_REGIONS } from '../data/regions'
@@ -19,7 +18,6 @@ export default function SpotSelect() {
   const setSelectedSpotState = useTripStore(state => state.setSelectedSpot)
   const [spots, setSpots] = useState([])
   const [centerSpotCandidates, setCenterSpotCandidates] = useState([])
-  const [centerSpotIndex, setCenterSpotIndex] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [notice, setNotice] = useState(null)
@@ -82,7 +80,6 @@ export default function SpotSelect() {
 
       setSpots(currentSpots)
       setCenterSpotCandidates(nextCenterSpots)
-      setCenterSpotIndex(0)
     } catch (e) {
       setError(getErrorMessage(e, '관광지 목록을 불러오지 못했습니다.'))
     } finally {
@@ -106,7 +103,6 @@ export default function SpotSelect() {
     const nextCenterSpot = spot.hasAudio ? spot : centerSpotCandidates[0]
     setSelectedSpot(spot)
     setCenterSpot(nextCenterSpot || null)
-    setCenterSpotIndex(0)
 
     if (!spot.hasAudio && nextCenterSpot) {
       setNotice({
@@ -141,14 +137,6 @@ export default function SpotSelect() {
 
       handleResetSelectedSpot()
     }
-  }
-
-  // 추천 후보에서 다음 오디오 해설 관광지를 중심 관광지로 설정하는 함수
-  function handleNextCenterSpot() {
-    if (centerSpotCandidates.length < 2) return
-    const nextIndex = (centerSpotIndex + 1) % centerSpotCandidates.length
-    setCenterSpotIndex(nextIndex)
-    setCenterSpot(centerSpotCandidates[nextIndex])
   }
 
   function handleResetSelectedSpot() {
@@ -228,13 +216,6 @@ export default function SpotSelect() {
 
         {selectedSpot && (
           <div>
-            <AudioCenterSpotCard
-              centerSpot={centerSpot}
-              regionName={region.name}
-              canChange={centerSpotCandidates.length > 1}
-              onNextCenterSpot={handleNextCenterSpot}
-            />
-
             <div className="sticky bottom-20 z-20 rounded-3xl border border-emerald-100 bg-white/95 p-4 shadow-xl backdrop-blur lg:bottom-6">
               <p className="text-sm font-black text-gray-900">관광지 선택 완료</p>
               <p className="mt-1 text-xs font-semibold text-gray-400">
