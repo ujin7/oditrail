@@ -113,8 +113,8 @@ export default function SavedTripDetail() {
             <p className="text-sm font-bold text-emerald-100">
               {character.name}와 함께 걸었던 {character.regionKeyword}
             </p>
-            <h1 className="mt-2 text-3xl font-black leading-tight">{summary.title}</h1>
-            <p className="mt-3 max-w-xl text-sm font-semibold leading-relaxed text-emerald-50">
+            <h1 className="text-balance-ko mt-2 text-3xl font-black leading-tight">{summary.title}</h1>
+            <p className="text-pretty-ko mt-3 max-w-xl text-sm font-semibold leading-relaxed text-emerald-50">
               저장한 감정과 발자취를 다시 읽어보고, 원할 때 같은 코스를 다시 열 수 있어요.
             </p>
             {summary.dateLabel && (
@@ -206,7 +206,7 @@ export default function SavedTripDetail() {
                 <CharacterAvatar character={character} mood="thanks" size="md" />
                 <div>
                   <p className="text-sm font-black text-gray-900">{character.name}의 한마디</p>
-                  <p className="mt-2 text-sm font-semibold leading-relaxed text-gray-600">
+                  <p className="text-pretty-ko mt-2 text-sm font-semibold leading-relaxed text-gray-600">
                     이 길을 다시 걷고 싶을 때 언제든 불러주세요. 오늘의 기록이 다음 여행의 시작이 될 거예요.
                   </p>
                 </div>

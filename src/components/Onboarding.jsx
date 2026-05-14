@@ -36,8 +36,8 @@ export default function Onboarding({ onComplete }) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-white">
-      <div className="flex justify-end px-5 pt-10">
+    <div className="flex h-dvh min-h-dvh flex-col overflow-hidden bg-white pb-[calc(4.75rem+env(safe-area-inset-bottom))] lg:h-[calc(100dvh-5rem)] lg:min-h-0 lg:pb-8">
+      <div className="flex shrink-0 justify-end px-5 pt-6 lg:pt-8">
         <button onClick={onComplete} className="text-sm text-gray-400">
           건너뛰기
         </button>
@@ -50,7 +50,7 @@ export default function Onboarding({ onComplete }) {
         scene={SLIDES[index].scene}
       />
 
-      <div className="px-5 pb-10">
+      <div className="mx-auto w-full max-w-md shrink-0 px-5">
         <div className="flex justify-center gap-2 mb-6">
           {SLIDES.map((slide, slideIndex) => (
             <span

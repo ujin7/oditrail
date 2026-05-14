@@ -25,6 +25,9 @@ export default function SpotSelect() {
   const [selectedSpotIds, setSelectedSpotIds] = useState([])
   const [centerSpot, setCenterSpot] = useState(null)
   const character = getRegionCharacter(region)
+  const selectedSpots = selectedSpotIds
+    .map(id => spots.find(spot => getSpotId(spot) === id))
+    .filter(Boolean)
 
   // 현재 지역에 오디오 해설이 없는 경우, 다른 지역의 오디오 해설 중심 코스를 불러오는 함수
   const loadFallbackCenterSpots = useCallback(async () => {
@@ -179,8 +182,8 @@ export default function SpotSelect() {
   }
 
   return (
-    <div className="pb-20">
-      <div className="bg-emerald-700 text-white px-5 pt-12 pb-6">
+    <div className="min-h-dvh pb-[calc(5rem+env(safe-area-inset-bottom))] lg:mx-auto lg:max-w-[1440px] lg:px-8 lg:py-8 lg:pb-12">
+      <div className="bg-emerald-700 text-white px-5 pt-12 pb-6 lg:rounded-[32px] lg:px-10 lg:pb-10 lg:pt-12 lg:shadow-sm">
         <button onClick={() => navigate('/region-select')} className="text-emerald-300 text-sm mb-2">
           뒤로
         </button>
@@ -188,35 +191,82 @@ export default function SpotSelect() {
         <p className="text-emerald-200 text-sm mt-1">관광지를 고르면 오디오 중심 코스를 자동 추천합니다.</p>
       </div>
 
-      <div className="px-5 mt-5">
-        <div className="mb-4">
-          <CharacterGuide
-            character={character}
-            message={selectedSpot
-              ? `${selectedSpot.tAtsNm}을 중심으로 여행길을 준비해볼게요. 함께 들을 수 있는 해설 장소와 덜 붐비는 날짜를 골라볼까요?`
-              : `${region?.name || '이 지역'}에서는 제가 안내해드릴게요. 먼저 함께 둘러보고 싶은 관광지를 골라주세요.`}
-            mood={selectedSpot ? 'guide' : 'curious'}
-          />
-        </div>
+      <div className="mt-5 px-5 lg:px-0">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+          <div>
+            <div className="mb-4">
+              <CharacterGuide
+                character={character}
+                message={selectedSpot
+                  ? `${selectedSpot.tAtsNm}을 중심으로 여행길을 준비해볼게요. 함께 들을 수 있는 해설 장소와 덜 붐비는 날짜를 골라볼까요?`
+                  : `${region?.name || '이 지역'}에서는 제가 안내해드릴게요. 먼저 함께 둘러보고 싶은 관광지를 골라주세요.`}
+                mood={selectedSpot ? 'guide' : 'curious'}
+              />
+            </div>
 
-        {notice && <SpotNoticeBanner title={notice.title} body={notice.body} />}
+            {notice && <SpotNoticeBanner title={notice.title} body={notice.body} />}
 
-        {region?.audioNote && !selectedSpot && (
-          <SpotNoticeBanner title={region.audioNote} tone="emerald" />
-        )}
+            {region?.audioNote && !selectedSpot && (
+              <SpotNoticeBanner title={region.audioNote} tone="emerald" />
+            )}
 
-        <div className={selectedSpot ? 'mb-5' : ''}>
-          {selectedSpotIds.length > 0 && (
-            <p className="mb-3 text-sm font-bold text-[#1a6b4a]">
-              {selectedSpotIds.length}곳을 코스 후보로 담았어요.
-            </p>
-          )}
-          <SpotList spots={spots} selected={selectedSpotIds} onToggle={handleSpotToggle} />
+            <div className={selectedSpot ? 'mb-5' : ''}>
+              {selectedSpotIds.length > 0 && (
+                <p className="mb-3 text-sm font-bold text-[#1a6b4a]">
+                  {selectedSpotIds.length}곳을 코스 후보로 담았어요.
+                </p>
+              )}
+              <SpotList spots={spots} selected={selectedSpotIds} onToggle={handleSpotToggle} />
+            </div>
+          </div>
+
+          <aside className="hidden lg:sticky lg:top-28 lg:block">
+            <div className="rounded-[28px] border border-gray-100 bg-white p-6 shadow-sm">
+              <p className="text-xs font-black text-emerald-700">선택 요약</p>
+              <h2 className="mt-2 text-2xl font-black text-gray-950">
+                {selectedSpotIds.length > 0 ? `${selectedSpotIds.length}곳 선택됨` : '관광지를 골라주세요'}
+              </h2>
+              <p className="mt-2 text-sm font-semibold leading-relaxed text-gray-500">
+                선택한 장소를 중심으로 날짜와 코스를 이어서 만들어요.
+              </p>
+
+              {selectedSpots.length > 0 && (
+                <div className="mt-5 flex flex-col gap-2">
+                  {selectedSpots.map(spot => (
+                    <div key={getSpotId(spot)} className="rounded-2xl bg-gray-50 px-4 py-3">
+                      <p className="text-sm font-black text-gray-900">{spot.tAtsNm}</p>
+                      <p className="mt-1 text-xs font-semibold text-gray-400">
+                        {spot.hasAudio ? '오디오 해설 있음' : '코스 후보'}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="mt-5 flex flex-col gap-2">
+                <button
+                  onClick={handleContinueToDate}
+                  disabled={!selectedSpot || !centerSpot}
+                  className="rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-black text-white disabled:opacity-40"
+                >
+                  날짜 선택하기
+                </button>
+                {selectedSpot && (
+                  <button
+                    onClick={handleResetSelectedSpot}
+                    className="rounded-2xl border border-gray-200 bg-white px-5 py-3 text-sm font-black text-gray-500"
+                  >
+                    다시 고르기
+                  </button>
+                )}
+              </div>
+            </div>
+          </aside>
         </div>
 
         {selectedSpot && (
-          <div>
-            <div className="sticky bottom-20 z-20 rounded-3xl border border-emerald-100 bg-white/95 p-4 shadow-xl backdrop-blur lg:bottom-6">
+          <div className="lg:hidden">
+            <div className="sticky bottom-20 z-20 rounded-3xl border border-emerald-100 bg-white/95 p-4 shadow-xl backdrop-blur">
               <p className="text-sm font-black text-gray-900">관광지 선택 완료</p>
               <p className="mt-1 text-xs font-semibold text-gray-400">
                 다음 단계에서 혼잡도가 낮은 날짜를 고르고 코스를 만들어요.

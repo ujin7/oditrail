@@ -32,7 +32,7 @@ export default function Saved() {
             <p className="text-sm text-gray-400 mt-2">여행을 완료한 뒤 기록으로 저장해보세요.</p>
           </div>
         ) : (
-          <div className="flex flex-col gap-3">
+          <div className="grid gap-3 lg:grid-cols-2">
             {savedTrips.map(trip => (
               <SavedTripCard
                 key={trip.id}

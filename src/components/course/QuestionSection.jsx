@@ -16,7 +16,7 @@ export default function QuestionSection({
       <p className="text-sm font-bold text-gray-800">
         {character?.phrases?.question || '이 장소에서 가장 기억에 남는 순간은 무엇이었나요?'}
       </p>
-      <p className="text-sm text-gray-600 mt-2 leading-relaxed">{question}</p>
+      <p className="text-pretty-ko text-sm text-gray-600 mt-2 leading-relaxed">{question}</p>
       <textarea
         value={answer}
         onChange={event => onAnswerChange(event.target.value)}

@@ -101,8 +101,8 @@ export default function Audio() {
   const scriptOnlyCount = stories.filter(story => story.audioStatus === 'script-only').length
 
   return (
-    <div className="pb-20">
-      <div className="bg-emerald-700 text-white px-5 pt-12 pb-6">
+    <div className="min-h-dvh pb-[calc(5rem+env(safe-area-inset-bottom))] lg:mx-auto lg:max-w-7xl lg:px-8 lg:py-8 lg:pb-12">
+      <div className="bg-emerald-700 text-white px-5 pt-12 pb-6 lg:rounded-[32px] lg:px-10 lg:pb-10 lg:pt-12 lg:shadow-sm">
         <button onClick={() => navigate('/result')} className="text-emerald-300 text-sm mb-2">
           뒤로
         </button>
@@ -112,7 +112,7 @@ export default function Audio() {
         </p>
       </div>
 
-      <div className="px-5 mt-5">
+      <div className="mt-5 px-5 lg:px-0">
         <form onSubmit={handleSearch} className="flex gap-2 mb-4">
           <input
             value={keyword}

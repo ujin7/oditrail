@@ -172,86 +172,106 @@ export default function CourseSpotDetail() {
       </PageHeader>
 
       <PageContent>
-        {currentTrip && (
-          <CourseProgressCard item={item} progressLabel={progressLabel} isLast={isLastItem} />
-        )}
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+          <div>
+            {currentTrip && (
+              <div className="lg:hidden">
+                <CourseProgressCard item={item} progressLabel={progressLabel} isLast={isLastItem} />
+              </div>
+            )}
 
-        <CourseCharacterGuide
-          character={character}
-          item={item}
-          itemIndex={itemIndex}
-          courseLength={course.length}
-          isLocalPlace={isLocalPlace}
-          isLocalSearchFallback={isLocalSearchFallback}
-        />
+            <CourseCharacterGuide
+              character={character}
+              item={item}
+              itemIndex={itemIndex}
+              courseLength={course.length}
+              isLocalPlace={isLocalPlace}
+              isLocalSearchFallback={isLocalSearchFallback}
+            />
 
-        <CourseIntroCard intro={details.intro} badges={badges} />
+            <CourseIntroCard intro={details.intro} badges={badges} />
 
-        {(isLocalPlace || isLocalSearchFallback) && <LocalPlaceInfo item={item} />}
+            {(isLocalPlace || isLocalSearchFallback) && <LocalPlaceInfo item={item} />}
 
-        {canShowOfficialAudio && (
-          <OfficialAudioSection
-            character={character}
-            error={officialAudio.error}
-            imageUrl={officialAudio.imageUrl}
-            title={officialAudio.title}
-            displayTitle={displayTitle}
-            playableStories={officialAudio.playableStories}
-            audioUrl={officialAudio.audioUrl}
-            fallbackScript={officialAudio.officialStory?.script}
-          />
-        )}
+            {canShowOfficialAudio && (
+              <OfficialAudioSection
+                character={character}
+                error={officialAudio.error}
+                imageUrl={officialAudio.imageUrl}
+                title={officialAudio.title}
+                displayTitle={displayTitle}
+                playableStories={officialAudio.playableStories}
+                audioUrl={officialAudio.audioUrl}
+                fallbackScript={officialAudio.officialStory?.script}
+              />
+            )}
 
-        <ExperienceStorySection
-          character={character}
-          story={details.story}
-          speaking={speaking}
-          isOpen={isStoryOpen}
-          onSpeak={handleSpeakStory}
-          onStop={handleStop}
-          onToggleOpen={() => setIsStoryOpen(prev => !prev)}
-        />
+            <ExperienceStorySection
+              character={character}
+              story={details.story}
+              speaking={speaking}
+              isOpen={isStoryOpen}
+              onSpeak={handleSpeakStory}
+              onStop={handleStop}
+              onToggleOpen={() => setIsStoryOpen(prev => !prev)}
+            />
 
-        <MissionSection
-          character={character}
-          mission={details.mission}
-          steps={mission.steps}
-          progress={mission.progress}
-          onToggleStep={mission.toggleStep}
-        />
+            <MissionSection
+              character={character}
+              mission={details.mission}
+              steps={mission.steps}
+              progress={mission.progress}
+              onToggleStep={mission.toggleStep}
+            />
 
-        <QuestionSection
-          character={character}
-          question={details.question}
-          answer={courseAnswer.answer}
-          answerSaved={courseAnswer.answerSaved}
-          onAnswerChange={courseAnswer.updateAnswer}
-          onSaveAnswer={courseAnswer.saveAnswer}
-        />
+            <QuestionSection
+              character={character}
+              question={details.question}
+              answer={courseAnswer.answer}
+              answerSaved={courseAnswer.answerSaved}
+              onAnswerChange={courseAnswer.updateAnswer}
+              onSaveAnswer={courseAnswer.saveAnswer}
+            />
 
-        {currentTrip && (
-          <CourseMap
-            course={course}
-            currentIndex={itemIndex}
-            title="가볍게 보는 현재 경로"
-            variant="mini"
-            showLegend={false}
-            onExpand={() => setIsMapOpen(true)}
-          />
-        )}
+            {currentTrip && (
+              <div className="lg:hidden">
+                <CourseMap
+                  course={course}
+                  currentIndex={itemIndex}
+                  title="가볍게 보는 현재 경로"
+                  variant="mini"
+                  showLegend={false}
+                  onExpand={() => setIsMapOpen(true)}
+                />
+                <CourseNextActionCard isLast={isLastItem} onComplete={handleComplete} />
+              </div>
+            )}
 
-        {currentTrip && (
-          <CourseNextActionCard isLast={isLastItem} onComplete={handleComplete} />
-        )}
+            {!currentTrip && (
+              <button
+                onClick={handleComplete}
+                className="w-full bg-emerald-600 text-white py-4 rounded-2xl font-bold text-base"
+              >
+                완료하기
+              </button>
+            )}
+          </div>
 
-        {!currentTrip && (
-          <button
-            onClick={handleComplete}
-            className="w-full bg-emerald-600 text-white py-4 rounded-2xl font-bold text-base"
-          >
-            완료하기
-          </button>
-        )}
+          {currentTrip && (
+            <aside className="hidden lg:sticky lg:top-28 lg:flex lg:flex-col lg:gap-5">
+              <CourseProgressCard item={item} progressLabel={progressLabel} isLast={isLastItem} />
+              <CourseMap
+                course={course}
+                currentIndex={itemIndex}
+                title="가볍게 보는 현재 경로"
+                variant="mini"
+                showLegend={false}
+                onExpand={() => setIsMapOpen(true)}
+              />
+              <CourseNextActionCard isLast={isLastItem} onComplete={handleComplete} />
+            </aside>
+          )}
+        </div>
       </PageContent>
 
       <RouteMapPanel

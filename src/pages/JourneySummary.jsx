@@ -72,8 +72,8 @@ export default function JourneySummary() {
         <div className="relative z-10 mt-8 flex items-end justify-between gap-4">
           <div className="min-w-0">
             <p className="text-sm font-bold text-emerald-100">{character.name}와 함께한 여행</p>
-            <h1 className="mt-2 text-3xl font-black leading-tight">여행이 완료되었습니다</h1>
-            <p className="mt-3 text-base font-semibold leading-relaxed text-emerald-50">
+            <h1 className="text-balance-ko mt-2 text-3xl font-black leading-tight">여행이 완료되었습니다</h1>
+            <p className="text-pretty-ko mt-3 text-base font-semibold leading-relaxed text-emerald-50">
               {completionMessage}
             </p>
             <p className="mt-3 inline-flex rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-emerald-50">
@@ -110,7 +110,7 @@ export default function JourneySummary() {
             <CharacterAvatar character={character} mood="thanks" size="md" />
             <div>
               <p className="text-sm font-black text-gray-900">{character.name}의 한마디</p>
-              <p className="mt-2 text-sm font-semibold leading-relaxed text-gray-600">
+              <p className="text-pretty-ko mt-2 text-sm font-semibold leading-relaxed text-gray-600">
                 오늘 함께 걸은 길이 오래 기억에 남길 바라요. 마음에 남은 순간을 짧게 기록해둘까요?
               </p>
             </div>

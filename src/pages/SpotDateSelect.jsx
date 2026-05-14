@@ -85,8 +85,8 @@ export default function SpotDateSelect() {
   }
 
   return (
-    <div className="pb-20">
-      <div className="bg-emerald-700 px-5 pb-6 pt-12 text-white">
+    <div className="min-h-dvh pb-[calc(5rem+env(safe-area-inset-bottom))] lg:mx-auto lg:max-w-[1440px] lg:px-8 lg:py-8 lg:pb-12">
+      <div className="bg-emerald-700 px-5 pb-6 pt-12 text-white lg:rounded-[32px] lg:px-10 lg:pb-10 lg:pt-12 lg:shadow-sm">
         <button onClick={() => navigate('/spot-select')} className="mb-2 text-sm text-emerald-300">
           ← 관광지 다시 선택
         </button>
@@ -94,50 +94,88 @@ export default function SpotDateSelect() {
         <p className="mt-1 text-sm text-emerald-200">혼잡도가 낮은 날을 고르면 코스를 만들어드려요.</p>
       </div>
 
-      <div className="px-5 mt-5">
-        <div className="mb-4">
-          <CharacterGuide
-            character={character}
-            message={`${selectedSpot.name}을 중심으로 날짜를 골라볼게요. 선택한 장소들은 코스 후보로 함께 반영할게요.`}
-            mood="guide"
-          />
-        </div>
-
-        <section className="mb-4 rounded-2xl border border-gray-100 bg-white px-5 py-4 shadow-sm">
-          <p className="text-xs font-semibold text-gray-400">선택한 코스 후보</p>
-          <h2 className="mt-1 text-lg font-black text-gray-900">{selectedSpot.name}</h2>
-          {selectedSpots.length > 0 && (
-            <div className="mt-3 flex flex-wrap gap-2">
-              {selectedSpots.map(spot => (
-                <span key={spot.name} className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
-                  {spot.name}
-                </span>
-              ))}
+      <div className="mt-5 px-5 lg:px-0">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+          <div>
+            <div className="mb-4">
+              <CharacterGuide
+                character={character}
+                message={`${selectedSpot.name}을 중심으로 날짜를 골라볼게요. 선택한 장소들은 코스 후보로 함께 반영할게요.`}
+                mood="guide"
+              />
             </div>
-          )}
-        </section>
 
-        {calendar.length === 0 && (
-          <SpotNoticeBanner
-            title="선택 가능한 날짜가 없습니다."
-            body="관광지 목록으로 돌아가 다른 중심 관광지를 선택해보세요."
-          />
-        )}
+            <section className="mb-4 rounded-2xl border border-gray-100 bg-white px-5 py-4 shadow-sm lg:hidden">
+              <p className="text-xs font-semibold text-gray-400">선택한 코스 후보</p>
+              <h2 className="mt-1 text-lg font-black text-gray-900">{selectedSpot.name}</h2>
+              {selectedSpots.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {selectedSpots.map(spot => (
+                    <span key={spot.name} className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
+                      {spot.name}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </section>
 
-        <BestDateButton bestDate={bestDate} onSelect={setSelectedDate} />
+            {calendar.length === 0 && (
+              <SpotNoticeBanner
+                title="선택 가능한 날짜가 없습니다."
+                body="관광지 목록으로 돌아가 다른 중심 관광지를 선택해보세요."
+              />
+            )}
 
-        <DateChoiceGrid
-          calendar={calendar}
-          selectedDate={selectedDate}
-          recommendedDate={bestDate}
-          onSelect={setSelectedDate}
-        />
+            <div className="lg:hidden">
+              <BestDateButton bestDate={bestDate} onSelect={setSelectedDate} />
+            </div>
 
-        <CreateCourseButton
-          selectedDate={selectedDate}
-          centerSpot={centerSpot}
-          onConfirm={handleConfirm}
-        />
+            <DateChoiceGrid
+              calendar={calendar}
+              selectedDate={selectedDate}
+              recommendedDate={bestDate}
+              onSelect={setSelectedDate}
+            />
+
+            <div className="lg:hidden">
+              <CreateCourseButton
+                selectedDate={selectedDate}
+                centerSpot={centerSpot}
+                onConfirm={handleConfirm}
+              />
+            </div>
+          </div>
+
+          <aside className="hidden lg:sticky lg:top-28 lg:block">
+            <div className="rounded-[28px] border border-gray-100 bg-white p-6 shadow-sm">
+              <p className="text-xs font-black text-emerald-700">날짜 선택 요약</p>
+              <h2 className="mt-2 text-2xl font-black text-gray-950">{selectedSpot.name}</h2>
+              <p className="mt-2 text-sm font-semibold leading-relaxed text-gray-500">
+                혼잡도가 낮은 날짜를 고르면 선택한 장소들을 하루 코스로 묶어드려요.
+              </p>
+
+              {selectedSpots.length > 0 && (
+                <div className="mt-5 flex flex-wrap gap-2">
+                  {selectedSpots.map(spot => (
+                    <span key={spot.name} className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
+                      {spot.name}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              <div className="mt-5">
+                <BestDateButton bestDate={bestDate} onSelect={setSelectedDate} />
+              </div>
+
+              <CreateCourseButton
+                selectedDate={selectedDate}
+                centerSpot={centerSpot}
+                onConfirm={handleConfirm}
+              />
+            </div>
+          </aside>
+        </div>
       </div>
     </div>
   )

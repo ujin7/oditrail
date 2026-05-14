@@ -41,7 +41,7 @@ export default function MissionSection({ character, mission, steps = [], progres
               }`}>
                 ✓
               </span>
-              <span className={`text-sm leading-relaxed ${
+              <span className={`text-pretty-ko text-sm leading-relaxed ${
                 progress[index] ? 'text-gray-500 line-through decoration-gray-300' : 'text-gray-700'
               }`}>
                 {step}
@@ -50,7 +50,7 @@ export default function MissionSection({ character, mission, steps = [], progres
           ))}
         </div>
       ) : (
-        <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-line">{mission}</p>
+        <p className="text-pretty-ko text-sm text-gray-600 leading-relaxed whitespace-pre-line">{mission}</p>
       )}
 
       <p className="text-xs text-gray-400 mt-4">

@@ -24,11 +24,11 @@ export default function Home() {
   if (entryStep === 'onboarding') return <Onboarding onComplete={handleOnboardingComplete} />
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-20 lg:bg-transparent lg:pb-12">
-      <section className="bg-emerald-700 px-5 pb-10 pt-14 text-white lg:mt-8 lg:rounded-[32px] lg:px-10 lg:pb-12 lg:pt-14 lg:shadow-sm">
+    <div className="min-h-dvh bg-gray-50 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:mx-auto lg:max-w-7xl lg:bg-transparent lg:px-8 lg:py-8 lg:pb-12">
+      <section className="bg-emerald-700 px-5 pb-10 pt-14 text-white lg:rounded-[32px] lg:px-10 lg:pb-12 lg:pt-14 lg:shadow-sm">
         <p className="text-sm font-bold text-emerald-100">지역 캐릭터와 함께 걷는 오디오 여행</p>
-        <h1 className="mt-3 text-4xl font-black leading-tight lg:text-6xl">OdiTrail</h1>
-        <p className="mt-4 max-w-2xl text-sm font-semibold leading-relaxed text-emerald-100 lg:text-lg">
+        <h1 className="text-balance-ko mt-3 text-4xl font-black leading-tight lg:text-6xl">OdiTrail</h1>
+        <p className="text-pretty-ko mt-4 max-w-2xl text-sm font-semibold leading-relaxed text-emerald-100 lg:text-lg">
           지역 가이드가 덜 붐비는 길과 장소의 이야기를 골라드려요. 지도를 보기 전에, 먼저 오늘의 분위기를 골라보세요.
         </p>
       </section>
@@ -43,8 +43,8 @@ export default function Home() {
           className="w-full rounded-3xl border border-gray-100 bg-white p-6 text-left shadow-sm transition-colors active:bg-emerald-50 lg:p-8 lg:hover:border-emerald-100 lg:hover:shadow-md"
         >
           <p className="mb-3 text-xs font-black text-emerald-600">오늘 걷기 좋은 길</p>
-          <h2 className="mb-2 text-xl font-black text-gray-900 lg:text-2xl">날짜로 여유로운 여행 찾기</h2>
-          <p className="text-sm leading-relaxed text-gray-500 lg:text-base">
+          <h2 className="text-balance-ko mb-2 text-xl font-black text-gray-900 lg:text-2xl">날짜로 여유로운 여행 찾기</h2>
+          <p className="text-pretty-ko text-sm leading-relaxed text-gray-500 lg:text-base">
             날짜를 선택하면 지역 가이드가 덜 붐비는 여행지를 골라드려요.
           </p>
           <div className="mt-6 inline-flex items-center text-sm font-black text-emerald-600">
@@ -57,8 +57,8 @@ export default function Home() {
           className="w-full rounded-3xl border border-gray-100 bg-white p-6 text-left shadow-sm transition-colors active:bg-emerald-50 lg:p-8 lg:hover:border-emerald-100 lg:hover:shadow-md"
         >
           <p className="mb-3 text-xs font-black text-emerald-600">가이드와 떠나는 지역 여행</p>
-          <h2 className="mb-2 text-xl font-black text-gray-900 lg:text-2xl">지역 캐릭터 먼저 고르기</h2>
-          <p className="text-sm leading-relaxed text-gray-500 lg:text-base">
+          <h2 className="text-balance-ko mb-2 text-xl font-black text-gray-900 lg:text-2xl">지역 캐릭터 먼저 고르기</h2>
+          <p className="text-pretty-ko text-sm leading-relaxed text-gray-500 lg:text-base">
             먼저 지역을 고르면, 해당 지역 가이드가 관광지와 오디오 코스를 안내해드려요.
           </p>
           <div className="mt-6 inline-flex items-center text-sm font-black text-emerald-600">

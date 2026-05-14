@@ -49,7 +49,7 @@ export default function CharacterGuide({
         </div>
 
         {guideMessage && (
-          <p className={`${compact ? 'text-sm' : 'text-base'} mt-2 font-semibold leading-relaxed text-gray-800`}>
+          <p className={`text-pretty-ko ${compact ? 'text-sm' : 'text-base'} mt-2 font-semibold leading-relaxed text-gray-800`}>
             {guideMessage}
           </p>
         )}

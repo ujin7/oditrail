@@ -1,6 +1,6 @@
 export default function PageShell({ children, className = '' }) {
   return (
-    <div className={`pb-20 lg:mx-auto lg:w-full lg:max-w-7xl lg:px-0 lg:pb-12 ${className}`}>
+    <div className={`min-h-dvh w-full pb-[calc(5rem+env(safe-area-inset-bottom))] lg:mx-auto lg:min-h-[calc(100dvh-5rem)] lg:max-w-7xl lg:px-8 lg:py-8 lg:pb-12 ${className}`}>
       {children}
     </div>
   )

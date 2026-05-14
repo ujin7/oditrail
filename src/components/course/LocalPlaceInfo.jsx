@@ -13,7 +13,7 @@ export default function LocalPlaceInfo({ item }) {
         {isMeal ? '점심 장소' : '쉬어가기'}
       </p>
       <h2 className="text-lg font-bold text-gray-800">{item.rlteTatsNm}</h2>
-      <p className="text-sm text-gray-500 mt-2 leading-relaxed">
+      <p className="text-pretty-ko text-sm text-gray-500 mt-2 leading-relaxed">
         {isFallback
           ? `근처에서 조건에 맞는 ${placeType}을 자동으로 찾지 못했어요. 아래 버튼으로 카카오맵에서 직접 확인해보세요.`
           : `카카오 로컬에서 찾은 ${isMeal ? '주변 식사 장소' : '주변 카페'}예요. 다음 장소로 이동하기 전 잠시 머무르기 좋은 지점으로 코스에 넣었어요.`}
@@ -49,7 +49,7 @@ function LocalInfoRow({ label, value }) {
   return (
     <div className="bg-gray-50 rounded-xl px-4 py-3">
       <p className="text-xs text-gray-400">{label}</p>
-      <p className="text-sm font-semibold text-gray-700 mt-1 leading-relaxed">{value}</p>
+      <p className="text-pretty-ko text-sm font-semibold text-gray-700 mt-1 leading-relaxed">{value}</p>
     </div>
   )
 }

@@ -19,7 +19,7 @@ export default function RegionGuideCard({
         className="w-full text-left"
       >
         <div
-          className="relative flex min-h-56 flex-col gap-5 overflow-hidden px-5 py-5 sm:min-h-64 sm:flex-row sm:items-center sm:px-6"
+          className="relative flex min-h-56 flex-col gap-5 overflow-hidden px-5 py-5 sm:min-h-64 sm:flex-row sm:items-center sm:px-6 lg:px-8"
           style={{
             background: `linear-gradient(135deg, ${colors.background || '#ffffff'} 0%, #ffffff 58%, ${withSoftColor(colors.primary)} 100%)`,
           }}
@@ -34,11 +34,11 @@ export default function RegionGuideCard({
             mood="guide"
             size="xl"
             imagePreference="hero"
-            className="relative z-10 h-32 w-32 rounded-[2rem] bg-white/70 sm:order-2 sm:ml-auto sm:h-44 sm:w-44"
+            className="relative z-10 h-32 w-32 rounded-[2rem] bg-white/70 sm:order-2 sm:ml-auto sm:h-44 sm:w-44 lg:h-48 lg:w-48"
             borderClassName="border-2"
           />
 
-          <div className="relative z-10 min-w-0 flex-1">
+          <div className="relative z-10 min-w-0 flex-1 lg:max-w-3xl">
             <p
               className="inline-flex rounded-full px-3 py-1 text-xs font-bold"
               style={{
@@ -49,12 +49,12 @@ export default function RegionGuideCard({
               {character.name}와 함께하는 {character.regionKeyword} 여행
             </p>
             <h2
-              className="mt-3 max-w-xl text-3xl font-black leading-tight sm:text-4xl"
+              className="text-balance-ko mt-3 max-w-2xl text-3xl font-black leading-tight sm:text-4xl lg:text-[2.6rem]"
               style={{ color: colors.text || '#111827' }}
             >
               {experience.headline}
             </h2>
-            <p className="mt-3 max-w-md text-sm font-semibold leading-relaxed text-gray-600 sm:text-base">
+            <p className="text-pretty-ko mt-3 max-w-2xl text-sm font-semibold leading-relaxed text-gray-600 sm:text-base">
               {experience.description}
             </p>
 
@@ -72,7 +72,7 @@ export default function RegionGuideCard({
         </div>
 
         <div className="flex items-center justify-between border-t border-gray-100 px-5 py-4">
-          <span className="text-sm font-black" style={{ color: colors.accent || colors.primary }}>
+          <span className="text-pretty-ko text-sm font-black" style={{ color: colors.accent || colors.primary }}>
             {experience.cta}
           </span>
           <span

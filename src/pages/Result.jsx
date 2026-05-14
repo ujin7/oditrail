@@ -100,8 +100,8 @@ export default function Result() {
   }
 
   return (
-    <div className="pb-20">
-      <div className="bg-emerald-700 text-white px-5 pt-12 pb-6">
+    <div className="min-h-dvh pb-[calc(5rem+env(safe-area-inset-bottom))] lg:mx-auto lg:max-w-[1440px] lg:px-8 lg:py-8 lg:pb-12">
+      <div className="bg-emerald-700 text-white px-5 pt-12 pb-6 lg:rounded-[32px] lg:px-10 lg:pb-10 lg:pt-12 lg:shadow-sm">
         <button onClick={() => navigate('/')} className="text-emerald-300 text-sm mb-2">
           뒤로
         </button>
@@ -109,43 +109,66 @@ export default function Result() {
         <p className="text-emerald-200 text-sm mt-1">{spot?.area}</p>
       </div>
 
-      <div className="px-5 mt-5">
-        {spot?.auxiliarySpot && <AuxiliarySpotNotice />}
+      <div className="mt-5 px-5 lg:px-0">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
+          <div>
+            {spot?.auxiliarySpot && <AuxiliarySpotNotice />}
 
-        {course.length > 0 && (
-          <div className="mb-5">
-            <CharacterGuide
-              character={character}
-              message={character.phrases.courseReady}
-              mood="happy"
-            >
-              <p className="text-xs font-semibold text-gray-500">
-                {course.length}곳을 오늘 동선에 맞춰 준비했어요.
-              </p>
-            </CharacterGuide>
+            {course.length > 0 && (
+              <div className="mb-5">
+                <CharacterGuide
+                  character={character}
+                  message={character.phrases.courseReady}
+                  mood="happy"
+                >
+                  <p className="text-xs font-semibold text-gray-500">
+                    {course.length}곳을 오늘 동선에 맞춰 준비했어요.
+                  </p>
+                </CharacterGuide>
+              </div>
+            )}
+
+            <VisitInfoCard date={date} spot={spot} />
+
+            <CongestionInsightCard insight={congestionInsight} date={date} />
+
+            <div className="lg:hidden">
+              <RecommendationReasonCard reasons={recommendationReasons} />
+              <CourseStartButton show={course.length > 0} onClick={handleConfirmCourse} />
+            </div>
+
+            <ResultCourseList course={course} onOpenDetail={handleOpenDetail} />
+
+            {course.length > 0 && (
+              <div className="lg:hidden">
+                <CourseMap
+                  course={course}
+                  title="전체 경로는 가볍게만 확인해요"
+                  variant="summary"
+                  showLegend={false}
+                  onExpand={() => setIsRouteMapOpen(true)}
+                  className="mt-5"
+                />
+              </div>
+            )}
           </div>
-        )}
 
-        <VisitInfoCard date={date} spot={spot} />
-
-        <CongestionInsightCard insight={congestionInsight} date={date} />
-
-        <RecommendationReasonCard reasons={recommendationReasons} />
-
-        <CourseStartButton show={course.length > 0} onClick={handleConfirmCourse} />
-
-        <ResultCourseList course={course} onOpenDetail={handleOpenDetail} />
-
-        {course.length > 0 && (
-          <CourseMap
-            course={course}
-            title="전체 경로는 가볍게만 확인해요"
-            variant="summary"
-            showLegend={false}
-            onExpand={() => setIsRouteMapOpen(true)}
-            className="mt-5"
-          />
-        )}
+          <aside className="hidden lg:sticky lg:top-28 lg:block">
+            <div className="flex flex-col gap-5">
+              <CourseStartButton show={course.length > 0} onClick={handleConfirmCourse} />
+              <RecommendationReasonCard reasons={recommendationReasons} />
+              {course.length > 0 && (
+                <CourseMap
+                  course={course}
+                  title="전체 경로는 가볍게만 확인해요"
+                  variant="summary"
+                  showLegend={false}
+                  onExpand={() => setIsRouteMapOpen(true)}
+                />
+              )}
+            </div>
+          </aside>
+        </div>
       </div>
 
       <RouteMapPanel

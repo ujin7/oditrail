@@ -23,10 +23,10 @@ export default function GuideTeamIntro() {
       </div>
 
       <p className="mt-5 text-xs font-bold text-emerald-600">OdiTrail 지역 가이드</p>
-      <h2 className="mt-1 text-xl font-bold leading-snug text-gray-900">
+      <h2 className="text-balance-ko mt-1 text-xl font-bold leading-snug text-gray-900">
         오늘은 어떤 가이드와 떠나볼까요?
       </h2>
-      <p className="mt-2 text-sm leading-relaxed text-gray-500">
+      <p className="text-pretty-ko mt-2 text-sm leading-relaxed text-gray-500">
         지역마다 다른 가이드가 코스를 준비하고, 장소마다 숨은 이야기와 작은 미션을 함께 안내해줘요.
       </p>
     </section>

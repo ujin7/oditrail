@@ -3,7 +3,7 @@ export default function CourseIntroCard({ intro, badges = [] }) {
 
   return (
     <section className="bg-white border border-gray-100 rounded-2xl px-5 py-4 shadow-sm mb-4">
-      {intro && <p className="text-sm text-gray-700 leading-relaxed mb-3">{intro}</p>}
+      {intro && <p className="text-pretty-ko text-sm text-gray-700 leading-relaxed mb-3">{intro}</p>}
       {badges.length > 0 && (
         <div className="flex flex-wrap gap-1">
           {badges.map(badge => (

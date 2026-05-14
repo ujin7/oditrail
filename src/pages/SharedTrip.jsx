@@ -37,11 +37,11 @@ export default function SharedTrip() {
 
   if (loading) {
     return (
-      <div className="pb-20">
-        <div className="bg-emerald-700 text-white px-5 pt-12 pb-6">
+      <div className="min-h-dvh pb-[calc(5rem+env(safe-area-inset-bottom))] lg:mx-auto lg:max-w-7xl lg:px-8 lg:py-8 lg:pb-12">
+        <div className="bg-emerald-700 text-white px-5 pt-12 pb-6 lg:rounded-[32px] lg:px-10 lg:pb-10 lg:pt-12 lg:shadow-sm">
           <h1 className="text-2xl font-bold">공유 여행</h1>
         </div>
-        <div className="px-5 mt-10 text-center">
+        <div className="mt-10 px-5 text-center lg:px-0">
           <p className="text-sm text-gray-400">공유된 여행을 불러오고 있어요.</p>
         </div>
       </div>
@@ -50,11 +50,11 @@ export default function SharedTrip() {
 
   if (notFound) {
     return (
-      <div className="pb-20">
-        <div className="bg-emerald-700 text-white px-5 pt-12 pb-6">
+      <div className="min-h-dvh pb-[calc(5rem+env(safe-area-inset-bottom))] lg:mx-auto lg:max-w-7xl lg:px-8 lg:py-8 lg:pb-12">
+        <div className="bg-emerald-700 text-white px-5 pt-12 pb-6 lg:rounded-[32px] lg:px-10 lg:pb-10 lg:pt-12 lg:shadow-sm">
           <h1 className="text-2xl font-bold">공유 여행</h1>
         </div>
-        <div className="px-5 mt-10 text-center">
+        <div className="mt-10 px-5 text-center lg:px-0">
           <p className="text-gray-500">공유된 여행을 찾을 수 없습니다</p>
         </div>
       </div>
@@ -65,8 +65,8 @@ export default function SharedTrip() {
   const imageUrl = trip.thumbnail_url || getImageUrl(trip.course?.[0])
 
   return (
-    <div className="pb-20">
-      <div className="bg-emerald-700 text-white px-5 pt-12 pb-6">
+    <div className="min-h-dvh pb-[calc(5rem+env(safe-area-inset-bottom))] lg:mx-auto lg:max-w-7xl lg:px-8 lg:py-8 lg:pb-12">
+      <div className="bg-emerald-700 text-white px-5 pt-12 pb-6 lg:rounded-[32px] lg:px-10 lg:pb-10 lg:pt-12 lg:shadow-sm">
         <p className="text-emerald-200 text-sm">OdiTrail 공유 코스</p>
         <h1 className="text-2xl font-bold mt-1">{trip.title}</h1>
         <div className="flex flex-wrap gap-2 text-xs text-emerald-100 mt-3">
@@ -76,7 +76,7 @@ export default function SharedTrip() {
         </div>
       </div>
 
-      <div className="px-5 mt-5">
+      <div className="mt-5 px-5 lg:px-0">
         {imageUrl && (
           <img
             src={imageUrl}

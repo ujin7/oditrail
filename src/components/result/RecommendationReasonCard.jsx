@@ -9,7 +9,7 @@ export default function RecommendationReasonCard({ reasons = [] }) {
             <span className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${reason.dotClass}`} />
             <div>
               <p className="text-sm font-semibold text-gray-800">{reason.title}</p>
-              <p className="text-xs text-gray-500 mt-0.5 leading-relaxed">{reason.description}</p>
+              <p className="text-pretty-ko text-xs text-gray-500 mt-0.5 leading-relaxed">{reason.description}</p>
             </div>
           </div>
         ))}
