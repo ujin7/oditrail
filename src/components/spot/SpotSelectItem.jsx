@@ -43,13 +43,13 @@ export default function SpotSelectItem({
       }`}
     >
       {selected && (
-        <span className="absolute right-3 top-3 z-20 flex h-7 w-7 items-center justify-center rounded-full bg-[#1a6b4a] text-sm font-black text-white shadow-sm">
+        <span className="absolute right-3 top-3 z-20 flex h-6 w-6 items-center justify-center rounded-full bg-[#1a6b4a] text-xs font-black text-white shadow-sm">
           ✓
         </span>
       )}
 
-      <div className="flex flex-col sm:flex-row">
-        <div className="relative aspect-video w-full overflow-hidden bg-gray-100 sm:w-40 sm:shrink-0">
+      <div className="flex min-h-28">
+        <div className="relative w-24 shrink-0 overflow-hidden bg-gray-100 sm:w-28">
           {view.imageUrl ? (
             <img
               src={view.imageUrl}
@@ -60,51 +60,37 @@ export default function SpotSelectItem({
           ) : (
             <div className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${placeholder.className}`}>
               <div className="text-center">
-                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white/70 text-lg font-black shadow-sm">
+                <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-2xl bg-white/75 text-base font-black shadow-sm">
                   {placeholder.icon}
                 </span>
-                <p className="mt-2 text-xs font-black">{placeholder.label} 여행</p>
+                <p className="mt-1 text-[11px] font-black">{placeholder.label}</p>
               </div>
             </div>
           )}
 
-          {view.isUnesco && (
-            <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-1 text-[11px] font-black text-amber-950 shadow-sm">
-              ★ 유네스코
-            </span>
-          )}
         </div>
 
-        <div className="flex min-w-0 flex-1 flex-col justify-between gap-4 px-4 py-4">
+        <div className="flex min-w-0 flex-1 flex-col justify-center px-4 py-3 pr-10">
           <div>
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="line-clamp-2 text-base font-black leading-snug text-gray-900">{view.name}</p>
-                <p className="mt-1 text-xs font-semibold text-gray-400">{view.categoryLabel}</p>
-              </div>
-              <span className="hidden text-2xl leading-none text-gray-200 sm:block">›</span>
-            </div>
+            <p className="line-clamp-1 text-base font-black leading-snug text-gray-900">{view.name}</p>
+            <p className="mt-1 line-clamp-1 text-xs font-semibold text-gray-400">{view.categoryLabel}</p>
 
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-3 flex flex-wrap items-center gap-1.5">
               <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-black ${
                 view.hasAudio ? 'bg-[#1a6b4a] text-white' : 'bg-gray-100 text-gray-400'
               }`}>
                 <span className="h-1.5 w-1.5 rounded-full bg-current opacity-80" />
-                {view.hasAudio ? '오디오 해설 있음' : '오디오 준비 중'}
+                {view.hasAudio ? '오디오' : '준비 중'}
               </span>
-              <span className="inline-flex items-center rounded-full bg-gray-50 px-3 py-1 text-xs font-bold text-gray-500">
+              <span className="inline-flex items-center rounded-full bg-gray-50 px-2.5 py-1 text-xs font-bold text-gray-500">
                 {formatDuration(view.durationMin)}
               </span>
+              {view.isUnesco && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-black text-amber-800">
+                  ★ 세계유산
+                </span>
+              )}
             </div>
-          </div>
-
-          <div className="flex items-center justify-between border-t border-gray-100 pt-3">
-            <span className="text-xs font-semibold text-gray-400">
-              {selected ? '코스 후보에 선택됨' : '눌러서 코스 후보에 담기'}
-            </span>
-            <span className={`text-xs font-black ${selected ? 'text-[#1a6b4a]' : 'text-gray-300'}`}>
-              {selected ? '선택됨' : '담기'}
-            </span>
           </div>
         </div>
       </div>

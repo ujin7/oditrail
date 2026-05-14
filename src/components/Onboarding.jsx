@@ -3,21 +3,21 @@ import OnboardingSlide from './OnboardingSlide'
 
 const SLIDES = [
   {
-    eyebrow: '지역 가이드와 함께',
-    title: '캐릭터가 오늘의 여행길을 안내해요',
-    description: '경주 라온, 안동 하회, 구미 도리와 함께 지역의 이야기를 따라 걸어요.',
+    eyebrow: '지역 가이드',
+    title: '캐릭터와 함께 걸어요',
+    description: '라온, 하회, 도리가 여행길을 안내해요.',
     scene: 'characters',
   },
   {
-    eyebrow: '듣고 걷는 여행',
-    title: '장소마다 숨은 이야기를 들어보세요',
-    description: '오디오 해설과 캐릭터 코멘트로 관광지를 정보가 아닌 장면처럼 만나요.',
+    eyebrow: '오디오 여행',
+    title: '이야기를 들으며 걸어요',
+    description: '장소마다 숨은 이야기를 가볍게 들어보세요.',
     scene: 'audio',
   },
   {
-    eyebrow: '내 속도에 맞춘 하루',
-    title: '관광지와 날짜를 고르면 코스가 완성돼요',
-    description: '혼잡도는 조용히 참고하고, 선택한 장소를 중심으로 여유로운 하루 코스를 만들어요.',
+    eyebrow: '하루 코스',
+    title: '고르면 코스가 완성돼요',
+    description: '관광지와 날짜를 선택하면 여행 코스를 만들어드려요.',
     scene: 'course',
   },
 ]
