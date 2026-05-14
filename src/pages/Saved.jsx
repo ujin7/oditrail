@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { PageContent, PageHeader, PageShell } from '../components/layout'
 import { useTripStore } from '../stores/tripStore'
@@ -50,8 +51,14 @@ export default function Saved() {
 }
 
 function SavedTripCard({ trip, onOpen, onReopen, onRemove }) {
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
   const summary = getTripDisplaySummary(trip)
   const canReopen = Boolean(trip?.course?.length)
+
+  function handleRemove() {
+    onRemove()
+    setConfirmingDelete(false)
+  }
 
   return (
     <article className="border border-gray-100 rounded-2xl px-4 py-4 shadow-sm bg-white">
@@ -84,28 +91,49 @@ function SavedTripCard({ trip, onOpen, onReopen, onRemove }) {
         </div>
       </button>
 
-      <div className="flex gap-2 mt-4">
-        <button
-          onClick={onOpen}
-          className="flex-1 bg-white border border-gray-200 text-gray-600 py-2.5 rounded-xl font-bold text-xs"
-        >
-          기록 보기
-        </button>
-        <button
-          onClick={onReopen}
-          disabled={!canReopen}
-          className="flex-1 bg-emerald-600 text-white py-2.5 rounded-xl font-bold text-xs disabled:opacity-40"
-          title="마지막 진행 지점부터 다시 열어요"
-        >
-          코스 다시 걷기
-        </button>
-        <button
-          onClick={onRemove}
-          className="px-3 bg-white border border-gray-200 text-red-400 py-2.5 rounded-xl font-bold text-xs"
-        >
-          삭제
-        </button>
-      </div>
+      {confirmingDelete ? (
+        <div className="mt-4 rounded-2xl border border-red-100 bg-red-50 px-4 py-3">
+          <p className="text-sm font-black text-red-500">이 여행 기록을 삭제할까요?</p>
+          <p className="mt-1 text-xs font-semibold text-red-400">삭제한 기록은 다시 불러올 수 없어요.</p>
+          <div className="mt-3 flex gap-2">
+            <button
+              onClick={() => setConfirmingDelete(false)}
+              className="flex-1 rounded-xl border border-red-100 bg-white py-2.5 text-xs font-black text-gray-500"
+            >
+              취소
+            </button>
+            <button
+              onClick={handleRemove}
+              className="flex-1 rounded-xl bg-red-500 py-2.5 text-xs font-black text-white"
+            >
+              삭제하기
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex gap-2 mt-4">
+          <button
+            onClick={onOpen}
+            className="flex-1 bg-white border border-gray-200 text-gray-600 py-2.5 rounded-xl font-bold text-xs"
+          >
+            기록 보기
+          </button>
+          <button
+            onClick={onReopen}
+            disabled={!canReopen}
+            className="flex-1 bg-emerald-600 text-white py-2.5 rounded-xl font-bold text-xs disabled:opacity-40"
+            title="마지막 진행 지점부터 다시 열어요"
+          >
+            코스 다시 걷기
+          </button>
+          <button
+            onClick={() => setConfirmingDelete(true)}
+            className="px-3 bg-white border border-gray-200 text-red-400 py-2.5 rounded-xl font-bold text-xs"
+          >
+            삭제
+          </button>
+        </div>
+      )}
     </article>
   )
 }

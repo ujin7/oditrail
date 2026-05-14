@@ -20,6 +20,7 @@ export default function SavedTripDetail() {
   const [shareStatus, setShareStatus] = useState('')
   const [sharing, setSharing] = useState(false)
   const [editingReflection, setEditingReflection] = useState(false)
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
   const removeSavedTrip = useTripStore(state => state.removeSavedTrip)
   const saveTrip = useTripStore(state => state.saveTrip)
   const reopenSavedTrip = useTripStore(state => state.reopenSavedTrip)
@@ -238,12 +239,33 @@ export default function SavedTripDetail() {
                   {sharing ? '공유 준비 중' : '여행 공유하기'}
                 </button>
                 {shareStatus && <p className="text-center text-xs text-gray-400">{shareStatus}</p>}
-                <button
-                  onClick={handleRemove}
-                  className="w-full rounded-2xl border border-gray-200 bg-white px-5 py-4 text-sm font-black text-red-400"
-                >
-                  기록 삭제
-                </button>
+                {confirmingDelete ? (
+                  <div className="rounded-2xl border border-red-100 bg-red-50 px-4 py-4">
+                    <p className="text-sm font-black text-red-500">이 여행 기록을 삭제할까요?</p>
+                    <p className="mt-1 text-xs font-semibold text-red-400">삭제한 기록은 다시 불러올 수 없어요.</p>
+                    <div className="mt-3 flex gap-2">
+                      <button
+                        onClick={() => setConfirmingDelete(false)}
+                        className="flex-1 rounded-xl border border-red-100 bg-white py-3 text-xs font-black text-gray-500"
+                      >
+                        취소
+                      </button>
+                      <button
+                        onClick={handleRemove}
+                        className="flex-1 rounded-xl bg-red-500 py-3 text-xs font-black text-white"
+                      >
+                        삭제하기
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => setConfirmingDelete(true)}
+                    className="w-full rounded-2xl border border-gray-200 bg-white px-5 py-4 text-sm font-black text-red-400"
+                  >
+                    기록 삭제
+                  </button>
+                )}
               </div>
             </section>
           </aside>
