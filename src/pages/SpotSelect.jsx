@@ -37,6 +37,7 @@ export default function SpotSelect() {
   const [error, setError] = useState(null)
   const [notice, setNotice] = useState(null)
   const [selectedSpot, setSelectedSpot] = useState(null)
+  const [selectedSpotIds, setSelectedSpotIds] = useState([])
   const [centerSpot, setCenterSpot] = useState(null)
   const [selectedDate, setSelectedDate] = useState(null)
   const character = getRegionCharacter(region)
@@ -116,9 +117,9 @@ export default function SpotSelect() {
     return () => clearTimeout(timer)
   }, [loadRegion, navigate, region])
 
-  // 사용자가 관광지를 선택했을 때, 
+  // 사용자가 관광지를 선택했을 때,
   // 해당 관광지가 오디오 해설이 없는 경우 첫 번째 오디오 해설 관광지를 중심 관광지로 설정하고 안내 메시지를 보여줍니다.
-  function handleSpotSelect(spot) {
+  function activateSpot(spot) {
     const nextCenterSpot = spot.hasAudio ? spot : centerSpotCandidates[0]
     setSelectedSpot(spot)
     setCenterSpot(nextCenterSpot || null)
@@ -133,6 +134,33 @@ export default function SpotSelect() {
     }
   }
 
+  function handleSpotToggle(id) {
+    const spot = spots.find(item => getSpotId(item) === id)
+    if (!spot) return
+
+    const isSelected = selectedSpotIds.includes(id)
+    const nextIds = isSelected
+      ? selectedSpotIds.filter(item => item !== id)
+      : [...selectedSpotIds, id]
+
+    setSelectedSpotIds(nextIds)
+
+    if (!isSelected) {
+      activateSpot(spot)
+      return
+    }
+
+    if (selectedSpot && getSpotId(selectedSpot) === id) {
+      const nextActiveSpot = spots.find(item => getSpotId(item) === nextIds[nextIds.length - 1])
+      if (nextActiveSpot) {
+        activateSpot(nextActiveSpot)
+        return
+      }
+
+      handleResetSelectedSpot()
+    }
+  }
+
   // 추천 후보에서 다음 오디오 해설 관광지를 중심 관광지로 설정하는 함수
   function handleNextCenterSpot() {
     if (centerSpotCandidates.length < 2) return
@@ -144,6 +172,7 @@ export default function SpotSelect() {
 
   function handleResetSelectedSpot() {
     setSelectedSpot(null)
+    setSelectedSpotIds([])
     setCenterSpot(null)
     setSelectedDate(null)
   }
@@ -204,9 +233,14 @@ export default function SpotSelect() {
           <SpotNoticeBanner title={region.audioNote} tone="emerald" />
         )}
 
-        {!selectedSpot && (
-          <SpotList spots={spots} onSelect={handleSpotSelect} />
-        )}
+        <div className={selectedSpot ? 'mb-5' : ''}>
+          {selectedSpotIds.length > 0 && (
+            <p className="mb-3 text-sm font-bold text-[#1a6b4a]">
+              {selectedSpotIds.length}곳을 코스 후보로 담았어요.
+            </p>
+          )}
+          <SpotList spots={spots} selected={selectedSpotIds} onToggle={handleSpotToggle} />
+        </div>
 
         {selectedSpot && (
           <div>
@@ -237,4 +271,8 @@ export default function SpotSelect() {
       </div>
     </div>
   )
+}
+
+function getSpotId(spot = {}) {
+  return String(spot.id || spot.tAtsCd || spot.tAtsNm || spot.name)
 }

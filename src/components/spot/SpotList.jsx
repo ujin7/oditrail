@@ -1,6 +1,8 @@
 import SpotSelectItem from './SpotSelectItem'
 
-export default function SpotList({ spots = [], onSelect }) {
+export default function SpotList({ spots = [], selected = [], onToggle, onSelect, imageUrl }) {
+  const selectedIds = new Set(selected.map(String))
+
   return (
     <div className="flex flex-col gap-3">
       {spots.length === 0 && (
@@ -12,11 +14,18 @@ export default function SpotList({ spots = [], onSelect }) {
 
       {spots.map(spot => (
         <SpotSelectItem
-          key={spot.tAtsNm}
+          key={getSpotId(spot)}
           spot={spot}
+          selected={selectedIds.has(getSpotId(spot))}
+          onToggle={onToggle}
           onSelect={onSelect}
+          imageUrl={imageUrl}
         />
       ))}
     </div>
   )
+}
+
+function getSpotId(spot = {}) {
+  return String(spot.id || spot.tAtsCd || spot.tAtsNm || spot.name)
 }
