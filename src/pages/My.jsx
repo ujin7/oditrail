@@ -14,9 +14,17 @@ export default function My() {
   const profile = getTravelProfile(stats)
   const currentCourse = currentTrip?.course || []
   const progressCount = currentCourse.length ? Math.min(currentIndex + 1, currentCourse.length) : 0
+  const progressPercent = currentCourse.length ? Math.round((progressCount / currentCourse.length) * 100) : 0
+  const isCurrentTripComplete = currentCourse.length > 0 && progressCount >= currentCourse.length
 
-  function handleContinueTrip() {
+  function handleCurrentTripAction() {
     if (!currentCourse.length) return
+
+    if (isCurrentTripComplete) {
+      navigate('/journey-summary')
+      return
+    }
+
     navigate(`/course-spot/${Math.min(currentIndex, currentCourse.length - 1)}`)
   }
 
@@ -42,7 +50,9 @@ export default function My() {
           <div className="flex flex-col gap-4">
             {currentTrip && currentCourse.length > 0 && (
               <section className="rounded-3xl border border-gray-100 bg-white px-5 py-5 shadow-sm">
-                <p className="text-xs font-black text-emerald-700">진행 중인 여행</p>
+                <p className="text-xs font-black text-emerald-700">
+                  {isCurrentTripComplete ? '완료한 여행' : '진행 중인 여행'}
+                </p>
                 <h3 className="mt-2 text-xl font-black text-gray-950">
                   {currentTrip.spot?.name || currentCourse[currentIndex]?.rlteTatsNm || 'OdiTrail 여행'}
                 </h3>
@@ -51,22 +61,29 @@ export default function My() {
                 </p>
                 <div className="mt-4">
                   <div className="mb-2 flex items-center justify-between text-xs font-bold text-gray-400">
-                    <span>{progressCount} / {currentCourse.length} 진행 중</span>
-                    <span>{Math.round((progressCount / currentCourse.length) * 100)}%</span>
+                    <span>
+                      {progressCount} / {currentCourse.length} {isCurrentTripComplete ? '완료' : '진행 중'}
+                    </span>
+                    <span>{progressPercent}%</span>
                   </div>
                   <div className="h-2 overflow-hidden rounded-full bg-gray-100">
                     <div
                       className="h-full rounded-full bg-emerald-600"
-                      style={{ width: `${Math.round((progressCount / currentCourse.length) * 100)}%` }}
+                      style={{ width: `${progressPercent}%` }}
                     />
                   </div>
                 </div>
                 <button
-                  onClick={handleContinueTrip}
+                  onClick={handleCurrentTripAction}
                   className="mt-5 w-full rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-black text-white"
                 >
-                  이어서 여행하기
+                  {isCurrentTripComplete ? '여행 완료 기록하기' : '이어서 여행하기'}
                 </button>
+                {isCurrentTripComplete && (
+                  <p className="text-pretty-ko mt-2 text-xs font-semibold text-gray-400">
+                    완료 화면에서 오늘의 감정과 기억에 남은 장소를 저장할 수 있어요.
+                  </p>
+                )}
               </section>
             )}
 
