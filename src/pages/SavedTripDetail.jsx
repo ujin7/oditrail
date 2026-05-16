@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import CharacterAvatar from '../components/character/CharacterAvatar'
+import { GreenPageHeader } from '../components/layout'
 import { ReflectionForm, ReflectionRows } from '../components/trip/ReflectionForm'
 import TripFootprintList from '../components/trip/TripFootprintList'
 import TripSummaryStats from '../components/trip/TripSummaryStats'
@@ -85,12 +86,7 @@ export default function SavedTripDetail() {
   if (!trip) {
     return (
       <div className="min-h-screen bg-gray-50 pb-20">
-        <div className="bg-emerald-700 px-5 pb-8 pt-12 text-white">
-          <button onClick={() => navigate('/saved')} className="mb-2 text-sm font-semibold text-emerald-100">
-            ← 저장 목록으로
-          </button>
-          <h1 className="text-2xl font-black">저장된 여행</h1>
-        </div>
+        <GreenPageHeader title="저장된 여행" backLabel="저장 목록으로" onBack={() => navigate('/saved')} />
         <div className="px-5 pt-10 text-center">
           <p className="text-sm font-semibold text-gray-500">저장된 여행 기록을 찾지 못했습니다.</p>
         </div>
@@ -103,23 +99,21 @@ export default function SavedTripDetail() {
   const character = getRegionCharacter(trip?.spot || trip?.course?.[0] || spots[0])
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-24">
-      <section className="relative overflow-hidden bg-emerald-700 px-5 pb-16 pt-12 text-white lg:rounded-b-[2rem] lg:px-10 lg:pb-20 lg:pt-14">
-        <button onClick={() => navigate('/saved')} className="text-sm font-semibold text-emerald-100">
-          ← 저장 목록으로
+    <div className="min-h-screen bg-gray-50 pb-24 lg:mx-auto lg:max-w-[1440px] lg:px-8 lg:py-8">
+      <section className="relative overflow-hidden border-b border-emerald-100 bg-white px-5 pb-7 pt-10 lg:rounded-[32px] lg:border lg:px-10 lg:py-10 lg:shadow-sm">
+        <button onClick={() => navigate('/saved')} className="text-sm font-semibold text-emerald-700">
+          저장 목록으로
         </button>
 
-        <div className="relative z-10 mt-8 flex items-end justify-between gap-4">
+        <div className="relative z-10 mt-6 flex items-end justify-between gap-4">
           <div className="min-w-0">
-            <p className="text-sm font-bold text-emerald-100">
-              {character.name}와 함께 걸었던 {character.regionKeyword}
-            </p>
-            <h1 className="text-balance-ko mt-2 text-3xl font-black leading-tight">{summary.title}</h1>
-            <p className="text-pretty-ko mt-3 max-w-xl text-sm font-semibold leading-relaxed text-emerald-50">
+            <p className="text-sm font-black text-emerald-700">저장된 여행 기록</p>
+            <h1 className="text-balance-ko mt-2 text-3xl font-black leading-tight text-gray-950">{summary.title}</h1>
+            <p className="text-pretty-ko mt-3 max-w-xl text-sm font-semibold leading-relaxed text-gray-500">
               저장한 감정과 발자취를 다시 읽어보고, 원할 때 같은 코스를 다시 열 수 있어요.
             </p>
             {summary.dateLabel && (
-              <p className="mt-3 inline-flex rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-emerald-50">
+              <p className="mt-3 inline-flex rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
                 {summary.dateLabel}의 여행 기록
               </p>
             )}
@@ -129,17 +123,17 @@ export default function SavedTripDetail() {
             character={character}
             mood="thanks"
             size="xl"
-            className="h-28 w-28 rounded-[2rem] border-white/30 bg-white/15 shadow-none sm:h-36 sm:w-36"
-            borderClassName="border-2"
+            className="h-24 w-24 rounded-[2rem] border-emerald-100 bg-emerald-50 shadow-none sm:h-32 sm:w-32"
+            borderClassName="border"
           />
         </div>
 
-        <div className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full bg-white/10" />
+        <div className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full bg-emerald-50" />
       </section>
 
-      <main className="relative z-10 -mt-10 px-5 lg:px-10">
+      <main className="relative z-10 mt-5 px-5 lg:px-0">
         <TripSummaryStats
-          className="rounded-[2rem] border border-gray-100 bg-white px-5 py-6 shadow-lg shadow-slate-200/70 lg:px-7 lg:py-7"
+          className="rounded-[2rem] border border-gray-100 bg-white px-5 py-6 shadow-sm lg:px-7 lg:py-7"
           stats={[
             { label: '총 장소', value: `${summary.totalCount}곳`, helper: '함께 걸은 발자취' },
             { label: '관광지', value: `${summary.tourSpotCount}곳`, helper: '오늘의 주요 장소' },

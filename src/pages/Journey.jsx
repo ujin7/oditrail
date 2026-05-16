@@ -14,12 +14,23 @@ export default function Journey() {
   const nextItem = course[safeIndex + 1]
   const progressCount = course.length ? Math.min(safeIndex + 1, course.length) : 0
   const progressPercent = course.length ? Math.round((progressCount / course.length) * 100) : 0
+  const isTripComplete = course.length > 0 && progressCount >= course.length
+
+  function handleTripAction() {
+    if (isTripComplete) {
+      navigate('/journey-summary')
+      return
+    }
+
+    navigate(`/course-spot/${safeIndex}`)
+  }
 
   return (
     <PageShell>
       <PageHeader
         title="여행"
-        description="진행 중인 코스를 이어갈 수 있어요."
+        description={isTripComplete ? '완료한 여행의 기록을 남길 수 있어요.' : '진행 중인 코스를 이어갈 수 있어요.'}
+        backLabel="홈으로"
         onBack={() => navigate('/')}
       />
 
@@ -27,7 +38,7 @@ export default function Journey() {
         {currentTrip && course.length > 0 ? (
           <>
             <section className="bg-white border border-gray-100 rounded-2xl px-5 py-5 shadow-sm">
-              <p className="text-xs text-gray-400">진행 중인 여행</p>
+              <p className="text-xs text-gray-400">{isTripComplete ? '완료한 여행' : '진행 중인 여행'}</p>
               <h2 className="text-xl font-bold text-gray-800 mt-1">
                 {currentTrip.spot?.name || currentItem?.rlteTatsNm || 'OdiTrail 여행'}
               </h2>
@@ -37,7 +48,7 @@ export default function Journey() {
 
               <div className="mt-5">
                 <div className="flex items-center justify-between text-xs text-gray-400 mb-2">
-                  <span>{progressCount} / {course.length} 진행 중</span>
+                  <span>{progressCount} / {course.length} {isTripComplete ? '완료' : '진행 중'}</span>
                   <span>{progressPercent}%</span>
                 </div>
                 <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
@@ -49,15 +60,20 @@ export default function Journey() {
               </div>
 
               <button
-                onClick={() => navigate(`/course-spot/${safeIndex}`)}
+                onClick={handleTripAction}
                 className="w-full bg-emerald-600 text-white py-3 rounded-xl font-bold text-sm mt-5"
               >
-                이어서 여행하기
+                {isTripComplete ? '여행 완료 기록하기' : '이어서 여행하기'}
               </button>
+              {isTripComplete && (
+                <p className="text-pretty-ko mt-2 text-xs font-semibold text-gray-400">
+                  완료 화면에서 오늘의 감정과 기억에 남은 장소를 저장할 수 있어요.
+                </p>
+              )}
             </section>
 
             <div className="grid grid-cols-1 gap-3 mt-5">
-              <JourneyFocusCard label="현재 장소" item={currentItem} tone="current" />
+              <JourneyFocusCard label={isTripComplete ? '마지막 장소' : '현재 장소'} item={currentItem} tone={isTripComplete ? 'complete' : 'current'} />
               <JourneyFocusCard label="다음 장소" item={nextItem} tone="next" />
             </div>
 
@@ -79,8 +95,8 @@ export default function Journey() {
                           {item.timeLabel || getCourseCategoryLabel(item.rlteCtgryLclsNm)}
                         </p>
                       </div>
-                      <span className={`text-xs px-2 py-1 rounded-full font-semibold shrink-0 ${getStepTone(index, safeIndex)}`}>
-                        {getStepLabel(index, safeIndex)}
+                      <span className={`text-xs px-2 py-1 rounded-full font-semibold shrink-0 ${getStepTone(index, safeIndex, isTripComplete)}`}>
+                        {getStepLabel(index, safeIndex, isTripComplete)}
                       </span>
                     </div>
                   </button>
@@ -106,7 +122,9 @@ function JourneyFocusCard({ label, item, tone }) {
     )
   }
 
-  const toneClass = tone === 'current' ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-500'
+  const toneClass = tone === 'current'
+    ? 'bg-emerald-50 text-emerald-700'
+    : tone === 'complete' ? 'bg-emerald-600 text-white' : 'bg-gray-100 text-gray-500'
 
   return (
     <section className="bg-white border border-gray-100 rounded-2xl px-5 py-4 shadow-sm">
@@ -119,7 +137,7 @@ function JourneyFocusCard({ label, item, tone }) {
           </p>
         </div>
         <span className={`text-xs px-2 py-1 rounded-full font-semibold shrink-0 ${toneClass}`}>
-          {tone === 'current' ? '진행중' : '다음'}
+          {tone === 'current' ? '진행중' : tone === 'complete' ? '완료' : '다음'}
         </span>
       </div>
     </section>
@@ -138,13 +156,13 @@ function EmptyJourney({ onDateSearch, onRegionSelect }) {
           onClick={onDateSearch}
           className="w-full bg-emerald-600 text-white px-5 py-3 rounded-xl font-bold text-sm"
         >
-          혼잡도 기반 추천 시작하기
+          날짜로 여행 찾기
         </button>
         <button
           onClick={onRegionSelect}
           className="w-full bg-white border border-gray-200 text-gray-600 px-5 py-3 rounded-xl font-bold text-sm"
         >
-          원하는 관광지 직접 선택하기
+          지역으로 여행 시작하기
         </button>
       </div>
     </div>
@@ -167,14 +185,16 @@ function clampIndex(index, length) {
   return Math.min(Math.max(number, 0), length - 1)
 }
 
-function getStepLabel(index, currentIndex) {
+function getStepLabel(index, currentIndex, isTripComplete = false) {
+  if (isTripComplete) return '완료'
   if (index < currentIndex) return '완료'
   if (index === currentIndex) return '현재'
   if (index === currentIndex + 1) return '다음'
   return '예정'
 }
 
-function getStepTone(index, currentIndex) {
+function getStepTone(index, currentIndex, isTripComplete = false) {
+  if (isTripComplete) return 'bg-gray-100 text-gray-400'
   if (index < currentIndex) return 'bg-gray-100 text-gray-400'
   if (index === currentIndex) return 'bg-emerald-50 text-emerald-700'
   if (index === currentIndex + 1) return 'bg-sky-50 text-sky-600'

@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { getSpotList } from '../api/tourApi'
 import CandidateSpotSection from '../components/date/CandidateSpotSection'
 import DateSearchForm from '../components/date/DateSearchForm'
+import { GreenPageHeader } from '../components/layout'
 import RecommendedSpotSection from '../components/date/RecommendedSpotSection'
 import { FEATURED_REGIONS } from '../data/regions'
 import { createAnchorPayload } from '../utils/audioCourse'
@@ -100,15 +101,12 @@ export default function DateSearch() {
 
   return (
     <div className="min-h-dvh pb-[calc(5rem+env(safe-area-inset-bottom))] lg:mx-auto lg:max-w-7xl lg:px-8 lg:py-8 lg:pb-12">
-      <div className="bg-emerald-700 text-white px-5 pt-9 pb-5 lg:rounded-[32px] lg:px-10 lg:pb-10 lg:pt-12 lg:shadow-sm">
-        <button onClick={() => navigate('/')} className="text-emerald-300 text-sm mb-2">
-          뒤로
-        </button>
-        <h1 className="text-2xl font-bold">날짜로 찾기</h1>
-        <p className="text-emerald-200 text-sm mt-1">
-          혼잡도가 낮고 오디오 해설이 있는 관광지를 중심으로 추천합니다.
-        </p>
-      </div>
+      <GreenPageHeader
+        title="날짜로 찾기"
+        description="혼잡도가 낮고 오디오 해설이 있는 관광지를 중심으로 추천합니다."
+        backLabel="홈으로"
+        onBack={() => navigate('/')}
+      />
 
       <div className="mt-5 px-5 lg:px-0">
         <DateSearchForm

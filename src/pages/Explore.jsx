@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getSpotList } from '../api/tourApi'
+import { GreenPageHeader } from '../components/layout'
 import { FEATURED_REGIONS } from '../data/regions'
 import { useTripStore } from '../stores/tripStore'
 import { getCongestionColor, getCongestionLabel, todayYmd } from '../utils/congestion'
@@ -63,13 +64,12 @@ export default function Explore() {
 
   return (
     <div className="min-h-dvh pb-[calc(5rem+env(safe-area-inset-bottom))] lg:mx-auto lg:max-w-7xl lg:px-8 lg:py-8 lg:pb-12">
-      <div className="bg-emerald-700 text-white px-5 pt-12 pb-6 lg:rounded-[32px] lg:px-10 lg:pb-10 lg:pt-12 lg:shadow-sm">
-        <h1 className="text-2xl font-bold">지금 탐색</h1>
-        <p className="text-emerald-200 text-sm mt-1">
-          오늘 경북에서 비교적 여유로운 관광지를 보여드려요.
-        </p>
+      <GreenPageHeader
+        title="지금 탐색"
+        description="오늘 경북에서 비교적 여유로운 관광지를 보여드려요."
+      >
         {userLocation && <p className="text-emerald-300 text-xs mt-1">현재 위치 확인됨</p>}
-      </div>
+      </GreenPageHeader>
 
       <div className="mt-5 px-5 lg:px-0">
         {loading ? (

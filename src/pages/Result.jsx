@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { getRelatedSpots, getSpotList } from '../api/tourApi'
 import CourseMap, { RouteMapPanel } from '../components/CourseMap'
 import CharacterGuide from '../components/character/CharacterGuide'
+import { GreenPageHeader } from '../components/layout'
 import AuxiliarySpotNotice from '../components/result/AuxiliarySpotNotice'
 import CongestionInsightCard from '../components/result/CongestionInsightCard'
 import CourseStartButton from '../components/result/CourseStartButton'
@@ -101,13 +102,12 @@ export default function Result() {
 
   return (
     <div className="min-h-dvh pb-[calc(5rem+env(safe-area-inset-bottom))] lg:mx-auto lg:max-w-[1440px] lg:px-8 lg:py-8 lg:pb-12">
-      <div className="bg-emerald-700 text-white px-5 pt-9 pb-5 lg:rounded-[32px] lg:px-10 lg:pb-10 lg:pt-12 lg:shadow-sm">
-        <button onClick={() => navigate('/')} className="text-emerald-300 text-sm mb-2">
-          뒤로
-        </button>
-        <h1 className="text-2xl font-bold">{spot?.name}</h1>
-        <p className="text-emerald-200 text-sm mt-1">{spot?.area}</p>
-      </div>
+      <GreenPageHeader
+        title={spot?.name}
+        description={spot?.area}
+        backLabel="홈으로"
+        onBack={() => navigate('/')}
+      />
 
       <div className="mt-5 px-5 lg:px-0">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">

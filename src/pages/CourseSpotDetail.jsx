@@ -163,7 +163,7 @@ export default function CourseSpotDetail() {
       <PageHeader
         title={displayTitle}
         description={[displayRegion, categoryLabel].filter(Boolean).join(' · ')}
-        backLabel={currentTrip ? '여행으로 돌아가기' : '코스로 돌아가기'}
+        backLabel={currentTrip ? '여행으로 돌아가기' : '코스 목록으로'}
         onBack={() => navigate(currentTrip ? '/journey' : '/result')}
       >
         {currentTrip && (

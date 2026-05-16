@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AUDIO_SPOTS, findAudioSpot } from '../api/audioSpots'
 import { getAudioStories } from '../api/tourApi'
+import { GreenPageHeader } from '../components/layout'
 import OfficialScriptToggle from '../components/OfficialScriptToggle'
 import { SESSION_KEYS } from '../constants/sessionKeys'
 import { getTripState, useTripStore } from '../stores/tripStore'
@@ -102,15 +103,12 @@ export default function Audio() {
 
   return (
     <div className="min-h-dvh pb-[calc(5rem+env(safe-area-inset-bottom))] lg:mx-auto lg:max-w-7xl lg:px-8 lg:py-8 lg:pb-12">
-      <div className="bg-emerald-700 text-white px-5 pt-12 pb-6 lg:rounded-[32px] lg:px-10 lg:pb-10 lg:pt-12 lg:shadow-sm">
-        <button onClick={() => navigate('/result')} className="text-emerald-300 text-sm mb-2">
-          뒤로
-        </button>
-        <h1 className="text-2xl font-bold">오디오 해설</h1>
-        <p className="text-emerald-200 text-sm mt-1">
-          관광지의 역사와 문화를 오디오와 대본으로 확인하세요.
-        </p>
-      </div>
+      <GreenPageHeader
+        title="오디오 해설"
+        description="관광지의 역사와 문화를 오디오와 대본으로 확인하세요."
+        backLabel="코스 목록으로"
+        onBack={() => navigate('/result')}
+      />
 
       <div className="mt-5 px-5 lg:px-0">
         <form onSubmit={handleSearch} className="flex gap-2 mb-4">

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getSpotList } from '../api/tourApi'
 import CharacterGuide from '../components/character/CharacterGuide'
+import { GreenPageHeader } from '../components/layout'
 import SpotList from '../components/spot/SpotList'
 import SpotNoticeBanner from '../components/spot/SpotNoticeBanner'
 import { FEATURED_REGIONS } from '../data/regions'
@@ -183,13 +184,12 @@ export default function SpotSelect() {
 
   return (
     <div className="min-h-dvh pb-[calc(5rem+env(safe-area-inset-bottom))] lg:mx-auto lg:max-w-[1440px] lg:px-8 lg:py-8 lg:pb-12">
-      <div className="bg-emerald-700 text-white px-5 pt-9 pb-5 lg:rounded-[32px] lg:px-10 lg:pb-10 lg:pt-12 lg:shadow-sm">
-        <button onClick={() => navigate('/region-select')} className="text-emerald-300 text-sm mb-2">
-          뒤로
-        </button>
-        <h1 className="text-2xl font-bold">{region?.name}</h1>
-        <p className="text-emerald-200 text-sm mt-1">관광지를 고르면 오디오 중심 코스를 자동 추천합니다.</p>
-      </div>
+      <GreenPageHeader
+        title={region?.name}
+        description="관광지를 고르면 오디오 중심 코스를 자동 추천합니다."
+        backLabel="지역 다시 선택"
+        onBack={() => navigate('/region-select')}
+      />
 
       <div className="mt-5 px-5 lg:px-0">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
@@ -266,26 +266,30 @@ export default function SpotSelect() {
 
         {selectedSpot && (
           <div className="lg:hidden">
-            <div className="sticky bottom-20 z-20 rounded-3xl border border-emerald-100 bg-white/95 p-4 shadow-xl backdrop-blur">
-              <p className="text-sm font-black text-gray-900">관광지 선택 완료</p>
-              <p className="mt-1 text-xs font-semibold text-gray-400">
-                다음 단계에서 혼잡도가 낮은 날짜를 고르고 코스를 만들어요.
-              </p>
-              <div className="mt-3 flex gap-2">
-                <button
-                  onClick={handleResetSelectedSpot}
-                  className="shrink-0 rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm font-black text-gray-500"
-                >
-                  다시 고르기
-                </button>
+            <div className="sticky bottom-20 z-20 rounded-2xl border border-emerald-100 bg-white/95 px-4 py-3 shadow-lg backdrop-blur">
+              <div className="flex items-center gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-black text-gray-900">
+                    {selectedSpotIds.length}곳 선택됨
+                  </p>
+                  <p className="mt-0.5 truncate text-xs font-semibold text-gray-400">
+                    {selectedSpot.tAtsNm} 중심으로 날짜를 고를게요.
+                  </p>
+                </div>
                 <button
                   onClick={handleContinueToDate}
                   disabled={!centerSpot}
-                  className="flex-1 rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-black text-white disabled:opacity-40"
+                  className="shrink-0 rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-black text-white disabled:opacity-40"
                 >
                   날짜 선택하기
                 </button>
               </div>
+              <button
+                onClick={handleResetSelectedSpot}
+                className="mt-2 text-xs font-black text-gray-400"
+              >
+                선택 초기화
+              </button>
             </div>
           </div>
         )}

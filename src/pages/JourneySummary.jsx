@@ -66,7 +66,7 @@ export default function JourneySummary() {
     <div className="min-h-screen bg-gray-50 pb-24">
       <section className="relative overflow-hidden bg-emerald-700 px-5 pb-16 pt-12 text-white lg:rounded-b-[2rem] lg:px-10 lg:pb-20 lg:pt-14">
         <button onClick={() => navigate('/journey')} className="text-sm font-semibold text-emerald-100">
-          ← 여행으로 돌아가기
+          여행으로 돌아가기
         </button>
 
         <div className="relative z-10 mt-8 flex items-end justify-between gap-4">
@@ -95,8 +95,28 @@ export default function JourneySummary() {
       </section>
 
       <main className="relative z-10 -mt-10 px-5 lg:px-10">
+        <section className="rounded-[2rem] border border-emerald-100 bg-white px-5 py-6 shadow-lg shadow-slate-200/70 lg:px-7 lg:py-7">
+          <p className="text-sm font-black text-emerald-700">오늘의 기록을 남겨요</p>
+          <h2 className="text-balance-ko mt-2 text-2xl font-black text-gray-950">
+            어떤 순간이 가장 오래 남았나요?
+          </h2>
+          <p className="text-pretty-ko mt-2 text-sm font-semibold leading-relaxed text-gray-500">
+            감정과 한 줄 메모를 저장하면, 나중에 저장 탭에서 오늘의 여행을 다시 읽을 수 있어요.
+          </p>
+
+          <ReflectionForm
+            course={course}
+            value={{ mood, favoriteSpotName, note }}
+            onChange={next => {
+              setMood(next.mood)
+              setFavoriteSpotName(next.favoriteSpotName)
+              setNote(next.note)
+            }}
+          />
+        </section>
+
         <TripSummaryStats
-          className="rounded-[2rem] border border-gray-100 bg-white px-5 py-6 shadow-lg shadow-slate-200/70 lg:px-7 lg:py-7"
+          className="mt-5 rounded-[2rem] border border-gray-100 bg-white px-5 py-6 shadow-sm lg:px-7 lg:py-7"
           stats={[
             { label: '방문한 장소', value: `${summary.totalCount}곳`, helper: '모두 완료했어요' },
             { label: '들은 이야기', value: `${summary.audioCount}개`, helper: '오디오가 있는 장소' },
@@ -115,23 +135,6 @@ export default function JourneySummary() {
               </p>
             </div>
           </div>
-        </section>
-
-        <section className="mt-5 rounded-3xl border border-gray-100 bg-white px-5 py-5 shadow-sm">
-          <p className="text-sm font-black text-gray-900">오늘의 감정 기록</p>
-          <p className="mt-1 text-xs font-semibold text-gray-400">
-            저장하면 나의 여행 기록에서 다시 볼 수 있어요.
-          </p>
-
-          <ReflectionForm
-            course={course}
-            value={{ mood, favoriteSpotName, note }}
-            onChange={next => {
-              setMood(next.mood)
-              setFavoriteSpotName(next.favoriteSpotName)
-              setNote(next.note)
-            }}
-          />
         </section>
 
         <TripFootprintList
@@ -159,7 +162,7 @@ export default function JourneySummary() {
             onClick={handleHome}
             className="w-full rounded-2xl border border-gray-200 bg-white px-5 py-4 text-sm font-black text-gray-500"
           >
-            홈으로 돌아가기
+            홈으로
           </button>
         </div>
       </main>

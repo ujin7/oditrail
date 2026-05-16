@@ -62,19 +62,29 @@ function SavedTripCard({ trip, onOpen, onReopen, onRemove }) {
 
   return (
     <article className="border border-gray-100 rounded-2xl px-4 py-4 shadow-sm bg-white">
-      <button onClick={onOpen} className="w-full text-left">
-        <div className="flex items-start justify-between gap-3">
+      <div className="flex items-start justify-between gap-3">
+        <button onClick={onOpen} className="min-w-0 flex-1 text-left">
           <div>
             <p className="font-bold text-gray-800">{summary.title}</p>
             {summary.dateLabel && <p className="text-xs text-gray-400 mt-1">{summary.dateLabel}</p>}
           </div>
+        </button>
+        <div className="flex shrink-0 items-center gap-2">
           <span className="text-xs px-2 py-1 rounded-full bg-emerald-50 text-emerald-600 font-semibold shrink-0">
             {summary.totalCount}곳
           </span>
+          <button
+            onClick={() => setConfirmingDelete(true)}
+            className="rounded-full px-2 py-1 text-xs font-black text-red-300 transition-colors hover:bg-red-50 hover:text-red-500"
+          >
+            삭제
+          </button>
         </div>
+      </div>
 
+      <button onClick={onOpen} className="mt-3 w-full text-left">
         {summary.representativeNames.length > 0 && (
-          <p className="text-sm text-gray-500 mt-3 line-clamp-2">
+          <p className="text-sm text-gray-500 line-clamp-2">
             {summary.representativeNames.join(' · ')}
             {summary.totalCount > summary.representativeNames.length ? ' 외' : ''}
           </p>
@@ -111,27 +121,18 @@ function SavedTripCard({ trip, onOpen, onReopen, onRemove }) {
           </div>
         </div>
       ) : (
-        <div className="flex gap-2 mt-4">
-          <button
-            onClick={onOpen}
-            className="flex-1 bg-white border border-gray-200 text-gray-600 py-2.5 rounded-xl font-bold text-xs"
-          >
-            기록 보기
-          </button>
+        <div className="mt-4">
           <button
             onClick={onReopen}
             disabled={!canReopen}
-            className="flex-1 bg-emerald-600 text-white py-2.5 rounded-xl font-bold text-xs disabled:opacity-40"
+            className="w-full bg-emerald-600 text-white py-3 rounded-xl font-bold text-sm disabled:opacity-40"
             title="마지막 진행 지점부터 다시 열어요"
           >
             코스 다시 걷기
           </button>
-          <button
-            onClick={() => setConfirmingDelete(true)}
-            className="px-3 bg-white border border-gray-200 text-red-400 py-2.5 rounded-xl font-bold text-xs"
-          >
-            삭제
-          </button>
+          <p className="mt-2 text-center text-[11px] font-semibold text-gray-400">
+            카드를 누르면 여행 기록을 읽을 수 있어요.
+          </p>
         </div>
       )}
     </article>
