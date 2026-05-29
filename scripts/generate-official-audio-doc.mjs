@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { AUDIO_SPOTS } from '../src/api/audioSpots.js'
 
 const BASE = 'https://apis.data.go.kr/B551011'
-const OUTPUT_PATH = 'docs/official-audio-spots.md'
+const OUTPUT_PATH = 'docs/audio-spots-list.md'
 const DELAY_MS = Number(process.env.AUDIO_DOC_DELAY_MS || 250)
 const SERVICE_KEY = process.env.VITE_TOUR_API_KEY || await readEnvValue('VITE_TOUR_API_KEY')
 const PLAYABLE_HEADER = '| 장소명 | tid | tlid | audioUrl 수 | 전체 audioUrl |\n|---|---:|---:|---:|---|'

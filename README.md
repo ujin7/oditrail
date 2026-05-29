@@ -158,8 +158,8 @@ Vite dev server proxy는 Vercel에서 적용되지 않으므로 `vercel.json`의
 | 파일 | 내용 |
 |------|------|
 | `docs/road-map.md` | 개발 현황 및 잔여 항목 |
-| `docs/plane.md` | 전체 기획·DB·API 레퍼런스 |
+| `docs/project-overview.md` | 전체 기획·DB·API 레퍼런스 |
 | `docs/oditrail_db.sql` | DB 스키마 및 예시 쿼리 |
 | `docs/db-content-plan.md` | 콘텐츠 입력 계획 |
-| `docs/experience-direction.md` | 체험 콘텐츠 방향성 |
-| `docs/official-audio-captions.md` | 공식 오디오 캡션 정보 |
+| `docs/content-direction.md` | 체험 콘텐츠 방향성 |
+| `docs/audio-captions.md` | 공식 오디오 캡션 정보 |
