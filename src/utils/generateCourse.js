@@ -17,7 +17,7 @@ export function generateCourse(selectedSpot, relatedItems = [], spotItems = [], 
   return createDayCourse(items, selectedSpot, options)
 }
 
-export function createDayCourse(items = [], selectedSpot, options = {}) {
+function createDayCourse(items = [], selectedSpot, options = {}) {
   const selected = makeSelectedItem(selectedSpot)
   if (!selected) return []
 
@@ -61,7 +61,7 @@ export function createDayCourse(items = [], selectedSpot, options = {}) {
   return attachTimeLabels(selectedItems.slice(0, MAX_COURSE_ITEMS))
 }
 
-export function classifySpot(item) {
+function classifySpot(item) {
   const text = getSearchText(item)
   const categories = Object.entries(CATEGORY_KEYWORDS)
     .filter(([, keywords]) => keywords.some(keyword => text.includes(keyword)))
@@ -72,7 +72,7 @@ export function classifySpot(item) {
   return ['other']
 }
 
-export function calculateDistanceKm(a, b) {
+function calculateDistanceKm(a, b) {
   const from = getCoordinates(a)
   const to = getCoordinates(b)
   if (!from || !to) return null
@@ -89,7 +89,7 @@ export function calculateDistanceKm(a, b) {
   return earthRadiusKm * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h))
 }
 
-export function pickBestSpot(candidates, slot, selectedItems, baseSpot) {
+function pickBestSpot(candidates, slot, selectedItems, baseSpot) {
   const selectedNames = new Set(
     selectedItems.flatMap(item => [item?.rlteTatsNm, ...(item?.excludedNames || [])]).filter(Boolean)
   )
@@ -102,7 +102,7 @@ export function pickBestSpot(candidates, slot, selectedItems, baseSpot) {
     .map(({ item }) => item)[0] || null
 }
 
-export function attachTimeLabels(course) {
+function attachTimeLabels(course) {
   return course
     .filter(Boolean)
     .map((item, idx) => {
@@ -116,7 +116,7 @@ export function attachTimeLabels(course) {
     })
 }
 
-export function uniqueByName(items = []) {
+function uniqueByName(items = []) {
   const map = new Map()
 
   items.forEach(item => {
@@ -136,7 +136,7 @@ export function uniqueByName(items = []) {
   return [...map.values()]
 }
 
-export function normalizeItem(item = {}) {
+function normalizeItem(item = {}) {
   if (item.rlteTatsNm) {
     return {
       ...item,
@@ -156,7 +156,7 @@ export function normalizeItem(item = {}) {
   }
 }
 
-export function makeSelectedItem(selectedSpot) {
+function makeSelectedItem(selectedSpot) {
   const auxiliary = selectedSpot?.auxiliarySpot
   const name = auxiliary?.name || selectedSpot?.name
   const coordinateSource = auxiliary || selectedSpot
@@ -201,7 +201,7 @@ function appendPreferredSpot(selectedItems, preferredSpots, timeLabel) {
   selectedItems.push(withTimeLabel(next, timeLabel))
 }
 
-export function makeScheduleItem(id, name, category, area) {
+function makeScheduleItem(id, name, category, area) {
   return {
     rlteTatsCd: `schedule-${id}`,
     rlteTatsNm: name,

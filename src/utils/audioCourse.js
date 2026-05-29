@@ -1,4 +1,5 @@
 import { findAudioSpot, withAudioMeta } from '../api/audioSpots'
+import { pickCoordinateFields } from './courseMap'
 
 export function getUniqueSpots(items) {
   const spotMap = new Map()
@@ -31,19 +32,20 @@ export function createSelectedSpotPayload(spot, regionName) {
     areaCd: spot.areaCd,
     signguCd: spot.signguCd,
     hasAudio: !!spot.hasAudio,
-    ...getCoordinateFields(spot),
+    ...pickCoordinateFields(spot),
   }
 }
 
-export function createAudioCenterSpotPayload(centerSpot, regionName, auxiliarySpot = null, selectedSpots = []) {
+export function createAudioCenterSpotPayload(centerSpot, regionName, auxiliarySpot = null, selectedSpots = [], source = 'region') {
   return {
     name: centerSpot.tAtsNm,
     area: centerSpot.regionName || regionName,
     areaCd: centerSpot.areaCd,
     signguCd: centerSpot.signguCd,
+    source,
     hasAudio: true,
     audioSpot: centerSpot.audioSpot || findAudioSpot(centerSpot.tAtsNm),
-    ...getCoordinateFields(centerSpot),
+    ...pickCoordinateFields(centerSpot),
     auxiliarySpot: auxiliarySpot
       ? createSelectedSpotPayload(auxiliarySpot, auxiliarySpot.regionName || regionName)
       : null,
@@ -51,7 +53,6 @@ export function createAudioCenterSpotPayload(centerSpot, regionName, auxiliarySp
   }
 }
 
-export const getAudioAnchors = getAudioCenterSpots
 export const createAnchorPayload = createAudioCenterSpotPayload
 
 function shouldPreferUniqueSpot(nextItem, currentItem) {
@@ -66,15 +67,3 @@ function shouldPreferUniqueSpot(nextItem, currentItem) {
   return false
 }
 
-function getCoordinateFields(spot = {}) {
-  return {
-    mapX: spot.mapX,
-    mapY: spot.mapY,
-    lat: spot.lat,
-    lng: spot.lng,
-    latitude: spot.latitude,
-    longitude: spot.longitude,
-    wgs84Lat: spot.wgs84Lat,
-    wgs84Lon: spot.wgs84Lon,
-  }
-}

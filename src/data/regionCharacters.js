@@ -213,7 +213,7 @@ export function getRegionCharacter(input) {
   }) || DEFAULT_REGION_CHARACTER
 }
 
-export function normalizeRegionCharacterInput(input) {
+function normalizeRegionCharacterInput(input) {
   if (!input) return null
 
   if (typeof input === 'string') {

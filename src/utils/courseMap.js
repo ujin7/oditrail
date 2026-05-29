@@ -25,6 +25,19 @@ const FALLBACK_COORDINATES = [
   { keywords: ['금오산올레길', '금오산'], lat: 36.1073, lng: 128.3187 },
 ]
 
+export function pickCoordinateFields(spot = {}) {
+  return {
+    mapX: spot.mapX,
+    mapY: spot.mapY,
+    lat: spot.lat,
+    lng: spot.lng,
+    latitude: spot.latitude,
+    longitude: spot.longitude,
+    wgs84Lat: spot.wgs84Lat,
+    wgs84Lon: spot.wgs84Lon,
+  }
+}
+
 export function getMappableCourseSpots(course = []) {
   return course
     .filter(item => item && !item.isScheduleSlot)

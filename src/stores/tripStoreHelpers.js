@@ -61,6 +61,7 @@ export function normalizeSavedTrip(trip, fallbackCurrentIndex = 0) {
     currentIndex,
     spot: trip?.spot || null,
     originalDate: trip?.date || null,
+    completedAt: trip?.completedAt || createdAt,
     reflection: trip?.reflection || null,
     createdAt: trip?.createdAt || createdAt,
   }
@@ -75,7 +76,7 @@ export function getSavedTripResumeIndex(trip) {
   return normalizeCurrentIndex(index, courseLength)
 }
 
-export function normalizeCurrentIndex(index, courseLength) {
+function normalizeCurrentIndex(index, courseLength) {
   if (!courseLength) return 0
   if (!Number.isFinite(index)) return 0
   return Math.min(Math.max(index, 0), courseLength - 1)
