@@ -4,6 +4,7 @@ import { getSpotList } from '../api/tourApi'
 import { GreenPageHeader } from '../components/layout'
 import { FEATURED_REGIONS } from '../data/regions'
 import { useTripStore } from '../stores/tripStore'
+import { createSelectedSpotPayload } from '../utils/audioCourse'
 import { getCongestionColor, getCongestionLabel, todayYmd } from '../utils/congestion'
 import { withFallback } from '../utils/errors'
 
@@ -11,21 +12,10 @@ export default function Explore() {
   const navigate = useNavigate()
   const [results, setResults] = useState([])
   const [loading, setLoading] = useState(true)
-  const [userLocation, setUserLocation] = useState(null)
   const setSelectedSpot = useTripStore(state => state.setSelectedSpot)
   const setSelectedDate = useTripStore(state => state.setSelectedDate)
 
   useEffect(() => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        pos => setUserLocation({
-          lat: pos.coords.latitude,
-          lng: pos.coords.longitude,
-        }),
-        () => setUserLocation(null)
-      )
-    }
-
     Promise.all(
       FEATURED_REGIONS.map(async region => {
         return withFallback(async () => {
@@ -52,12 +42,7 @@ export default function Explore() {
   }, [])
 
   function handleSelect(spot) {
-    setSelectedSpot({
-      name: spot.tAtsNm,
-      area: spot.regionName,
-      areaCd: spot.areaCd,
-      signguCd: spot.signguCd,
-    })
+    setSelectedSpot({ ...createSelectedSpotPayload(spot, spot.regionName), source: 'explore' })
     setSelectedDate(spot)
     navigate('/result')
   }
@@ -67,9 +52,7 @@ export default function Explore() {
       <GreenPageHeader
         title="지금 탐색"
         description="오늘 경북에서 비교적 여유로운 관광지를 보여드려요."
-      >
-        {userLocation && <p className="text-emerald-300 text-xs mt-1">현재 위치 확인됨</p>}
-      </GreenPageHeader>
+      />
 
       <div className="mt-5 px-5 lg:px-0">
         {loading ? (
