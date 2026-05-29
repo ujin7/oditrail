@@ -116,3 +116,7 @@ git push origin feature/기능명
 - 작업 시작 전 반드시 `git pull origin develop`으로 최신화합니다.
 - PR은 항상 `develop`을 대상으로 만듭니다.
 - 한 브랜치에는 하나의 작업만 담는 게 좋습니다.
+
+---
+
+Git 명령어가 헷갈리면 **[Git 사용법 빠른 참고](GIT_GUIDE.md)** 를 확인하세요.
