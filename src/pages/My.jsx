@@ -15,7 +15,7 @@ export default function My() {
   const currentCourse = currentTrip?.course || []
   const progressCount = currentCourse.length ? Math.min(currentIndex + 1, currentCourse.length) : 0
   const progressPercent = currentCourse.length ? Math.round((progressCount / currentCourse.length) * 100) : 0
-  const isCurrentTripComplete = currentCourse.length > 0 && progressCount >= currentCourse.length
+  const isCurrentTripComplete = Boolean(currentTrip?.completedAt)
 
   function handleCurrentTripAction() {
     if (!currentCourse.length) return

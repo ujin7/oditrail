@@ -30,6 +30,7 @@ export default function Result() {
   const [error, setError] = useState(null)
   const [isRouteMapOpen, setIsRouteMapOpen] = useState(false)
   const character = getRegionCharacter(spot)
+  const backTarget = getResultBackTarget(spot)
 
   const recommendationReasons = useMemo(
     () => getRecommendationReasons({ course, date, spot }),
@@ -105,8 +106,8 @@ export default function Result() {
       <GreenPageHeader
         title={spot?.name}
         description={spot?.area}
-        backLabel="홈으로"
-        onBack={() => navigate('/')}
+        backLabel={backTarget.label}
+        onBack={() => navigate(backTarget.path)}
       />
 
       <div className="mt-5 px-5 lg:px-0">
@@ -179,4 +180,20 @@ export default function Result() {
       />
     </div>
   )
+}
+
+function getResultBackTarget(spot) {
+  if (spot?.source === 'date') {
+    return { label: '날짜 다시 찾기', path: '/date-search' }
+  }
+
+  if (spot?.source === 'explore') {
+    return { label: '지금 탐색으로', path: '/explore' }
+  }
+
+  if (spot) {
+    return { label: '날짜 다시 선택', path: '/spot-date-select' }
+  }
+
+  return { label: '홈으로', path: '/' }
 }

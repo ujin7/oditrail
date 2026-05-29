@@ -143,6 +143,10 @@ export default function CourseSpotDetail() {
     }
 
     if (currentTrip) {
+      setCurrentTrip({
+        ...currentTrip,
+        completedAt: currentTrip.completedAt || new Date().toISOString(),
+      })
       navigate('/journey-summary')
       return
     }

@@ -14,7 +14,7 @@ export default function Journey() {
   const nextItem = course[safeIndex + 1]
   const progressCount = course.length ? Math.min(safeIndex + 1, course.length) : 0
   const progressPercent = course.length ? Math.round((progressCount / course.length) * 100) : 0
-  const isTripComplete = course.length > 0 && progressCount >= course.length
+  const isTripComplete = Boolean(currentTrip?.completedAt)
 
   function handleTripAction() {
     if (isTripComplete) {
