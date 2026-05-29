@@ -19,6 +19,8 @@
 4. **PR은 develop으로** — 작업 완료 후 GitHub에서 `develop ← feature/...` PR을 올립니다. `main`에 직접 push하지 않습니다.
 5. **현황 파악** — `docs/road-map.md`에서 완료된 작업과 남은 항목을 확인하세요.
 
+브랜치 사용법과 작업 흐름이 처음이라면 **[협업 가이드](CONTRIBUTING.md)** 를 먼저 읽어보세요.
+
 ---
 
 ## 기술 스택
