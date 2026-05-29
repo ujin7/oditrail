@@ -1,65 +1,127 @@
 # OdiTrail
 
-OdiTrail은 경북 지역 관광지를 중심으로 체험형 오디오 코스를 제공하는 React + Vite 앱입니다.
+경북 지역 관광지 기반 체험형 오디오 코스 앱입니다. 사용자가 지역과 관광지를 선택하면 하루 코스를 자동 생성하고, 각 장소마다 공식 오디오·TTS 해설·미션을 제공합니다.
 
-사용자는 서비스 대상 지역에서 체험 콘텐츠가 준비된 관광지를 선택하고, 공공데이터 API 기반 연관 관광지를 포함한 하루 코스를 생성할 수 있습니다. 코스 진행률은 브라우저에 저장되어 새로고침하거나 다시 접속해도 여정 탭에서 이어볼 수 있습니다.
+## 기술 스택
 
-## 주요 기능
+| 영역 | 사용 기술 |
+|------|-----------|
+| 프레임워크 | React 19 + Vite |
+| 스타일 | Tailwind CSS v4 (모바일 우선) |
+| 상태 관리 | Zustand (tripStore) |
+| 백엔드 | Supabase (PostgreSQL) |
+| 지도 | Kakao Maps JS SDK |
+| 인근 장소 | Kakao Local REST API |
+| 오디오 콘텐츠 | 문화재청 공식 오디오 API + TTS |
+| 관광지 데이터 | 공공데이터포털 관광 API |
+| 배포 | Vercel |
+| PWA | vite-plugin-pwa |
 
-- 구미, 안동, 경주 중심 지역 선택
-- Splash 화면과 온보딩 흐름을 통한 첫 진입 소개
-- Supabase `experience_contents` 기반 체험 관광지 목록 제공
-- 공공데이터 API 기반 연관 관광지/인근 관광지 코스 생성
-- 공식 오디오와 몰입형 TTS 해설 동시 제공
-- 코스별 장소 상세 페이지, 미션, 질문, 완료 체크
-- 저장된 여행 목록 및 상세 보기 기능
-- 공유 여행 생성 및 공유 URL로 여행 정보 확인
-- 카카오 공유 기능을 통한 여행 공유 지원
-- localStorage 기반 여정 및 진행률 저장
-- DB 콘텐츠가 없을 때 로컬 데이터와 기본 해설 fallback 제공
-
-## 문서 및 참고 자료
-
-- `docs/oditrail_db.sql`: 프로젝트에서 사용하는 데이터베이스 스키마 및 예시 쿼리
-- `docs/official-audio-captions.md`: 공식 오디오 캡션 관련 문서
-
-## 개발 실행
+## 로컬 실행
 
 ```bash
+# 1. 의존성 설치
 npm install
+
+# 2. 환경변수 설정 (.env.example → .env 복사 후 값 입력)
+cp .env.example .env
+
+# 3. 개발 서버 시작
 npm run dev
-```
-
-## 빌드 및 검증
-
-```bash
-npm run lint
-npm run build
 ```
 
 ## 환경변수
 
-프로젝트 루트의 `.env` 또는 Vercel 환경변수에 아래 값을 설정합니다.
+`.env` 파일 또는 Vercel 환경변수에 아래 값을 설정합니다.
 
 ```env
-VITE_TOUR_API_KEY=your_public_data_api_key
-VITE_SUPABASE_URL=your_supabase_project_url
-VITE_SUPABASE_ANON_KEY=your_supabase_publishable_or_anon_key
+VITE_TOUR_API_KEY=       # 공공데이터포털 관광 API 키
+VITE_SUPABASE_URL=       # Supabase 프로젝트 URL
+VITE_SUPABASE_ANON_KEY=  # Supabase anon/publishable key (secret key 절대 사용 금지)
+VITE_KAKAO_MAP_KEY=      # 카카오 JS SDK 앱 키
+VITE_KAKAO_REST_KEY=     # 카카오 Local REST API 키
 ```
 
-`VITE_SUPABASE_ANON_KEY`에는 프론트엔드에서 사용 가능한 publishable/anon key만 넣어야 합니다. Supabase secret key는 절대 프론트엔드 환경변수에 넣지 마세요.
+> Supabase `service_role` key는 프론트엔드 환경변수에 절대 넣지 마세요.
 
-## Vercel 배포
+## 브랜치 전략
 
-Vercel에서는 Vite dev server proxy가 적용되지 않으므로 `vercel.json`의 rewrite 설정으로 `/api/*` 요청을 공공데이터 API로 전달합니다.
+```
+main          → Vercel 프로덕션 배포 (직접 push 금지)
+dev           → 통합 브랜치 (PR 검토 후 merge)
+feat/기능명    → 기능 개발
+fix/버그명     → 버그 수정
+```
 
-Vercel 프로젝트의 `Settings > Environment Variables`에도 로컬 `.env`와 같은 이름으로 아래 값을 등록해야 합니다.
+**작업 흐름**
 
-- `VITE_TOUR_API_KEY`
-- `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_ANON_KEY`
+```bash
+git checkout dev
+git pull origin dev
+git checkout -b feat/내-기능명
 
-환경변수를 추가하거나 수정한 뒤에는 반드시 Vercel에서 다시 배포해야 빌드 결과에 반영됩니다. Supabase 키는 프론트엔드에서 사용 가능한 publishable/anon key만 등록하고, `service_role` 또는 secret key는 등록하지 마세요.
+# 작업 후
+git push origin feat/내-기능명
+# GitHub에서 dev ← feat/내-기능명 PR 생성
+```
+
+- `dev → main` PR은 배포 준비가 됐을 때만 올립니다.
+- `main`에 직접 push하지 않습니다.
+
+## 주요 화면 (라우트)
+
+| 경로 | 화면 |
+|------|------|
+| `/` | 홈 |
+| `/date-search` | 날짜 선택 |
+| `/region-select` | 지역 선택 |
+| `/spot-select` | 관광지 선택 |
+| `/result` | 코스 생성 결과 |
+| `/course-spot/:index` | 코스 장소 상세 (오디오·미션·지도) |
+| `/explore` | 지역별 탐색 |
+| `/journey` | 진행 중인 여행 |
+| `/journey-summary` | 여행 완료·회고·저장·공유 |
+| `/saved` | 저장된 여행 목록 |
+| `/saved/:id` | 저장된 여행 상세 |
+| `/shared/:id` | 공유 링크 수신 |
+| `/my` | 내 여행 프로필 |
+
+## 프로젝트 구조
+
+```
+src/
+├── api/          # Supabase·공공데이터·카카오 API 호출
+├── components/   # 공통 UI 컴포넌트
+├── data/         # 로컬 fallback 데이터 (지역 캐릭터 등)
+├── pages/        # 라우트별 페이지 컴포넌트
+├── stores/       # Zustand 스토어 (tripStore)
+└── utils/        # 코스 생성·오디오·지도·로거 등 유틸
+docs/             # 기획·DB 스키마·개발 현황 문서
+```
+
+## 빌드 및 배포
+
+```bash
+npm run lint    # ESLint 검사
+npm run build   # 프로덕션 빌드
+```
+
+`main` 브랜치에 merge되면 Vercel이 자동으로 프로덕션 배포를 수행합니다. 다른 브랜치 push 시 Vercel 미리보기 URL이 생성됩니다.
+
+Vercel 환경변수(`Settings > Environment Variables`)에도 로컬 `.env`와 동일한 키를 등록해야 합니다.
+
+## DB 구조 (Supabase)
+
+| 테이블 | 용도 |
+|--------|------|
+| `experience_contents` | 관광지별 체험 콘텐츠 (해설·미션·질문·TTS 대본) |
+| `shared_trips` | 공유 여행 저장 (공유 URL 생성용) |
+
+스키마 상세는 `docs/oditrail_db.sql` 참고. DB 조회 실패 시 `src/data/experienceContents.js`의 로컬 데이터가 fallback으로 사용됩니다.
+
+## Vercel API 프록시
+
+Vite dev server proxy는 Vercel에서 적용되지 않으므로 `vercel.json`의 rewrite로 `/api/*` 요청을 공공데이터 API로 전달합니다.
 
 ```json
 {
@@ -68,19 +130,13 @@ Vercel 프로젝트의 `Settings > Environment Variables`에도 로컬 `.env`와
 }
 ```
 
-## 데이터 구조
+## 문서
 
-체험 콘텐츠는 Supabase의 `experience_contents` 테이블을 우선 조회합니다.
-
-주요 컬럼 예시:
-
-- `title`
-- `region`
-- `intro`
-- `story`
-- `mission`
-- `question`
-- `tags`
-- `is_active`
-
-DB 조회 실패 또는 매칭되는 콘텐츠가 없을 경우 `src/data/experienceContents.js`의 로컬 예시 데이터와 기본 해설이 fallback으로 사용됩니다.
+| 파일 | 내용 |
+|------|------|
+| `docs/road-map.md` | 개발 현황 및 잔여 항목 |
+| `docs/plane.md` | 전체 기획·DB·API 레퍼런스 |
+| `docs/oditrail_db.sql` | DB 스키마 및 예시 쿼리 |
+| `docs/db-content-plan.md` | 콘텐츠 입력 계획 |
+| `docs/experience-direction.md` | 체험 콘텐츠 방향성 |
+| `docs/official-audio-captions.md` | 공식 오디오 캡션 정보 |
