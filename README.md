@@ -2,6 +2,25 @@
 
 경북 지역 관광지 기반 체험형 오디오 코스 앱입니다. 사용자가 지역과 관광지를 선택하면 하루 코스를 자동 생성하고, 각 장소마다 공식 오디오·TTS 해설·미션을 제공합니다.
 
+## 처음 합류하는 분께
+
+1. **환경변수 파일 받기** — `.env` 파일은 git에 포함되지 않습니다. 팀원에게 직접 받아서 프로젝트 루트에 놓으세요.
+2. **의존성 설치 및 실행**
+   ```bash
+   npm install
+   npm run dev
+   ```
+3. **개발 시작 전 항상 develop 최신화**
+   ```bash
+   git checkout develop
+   git pull origin develop
+   git checkout -b feature/작업할-기능명
+   ```
+4. **PR은 develop으로** — 작업 완료 후 GitHub에서 `develop ← feature/...` PR을 올립니다. `main`에 직접 push하지 않습니다.
+5. **현황 파악** — `docs/road-map.md`에서 완료된 작업과 남은 항목을 확인하세요.
+
+---
+
 ## 기술 스택
 
 | 영역 | 사용 기술 |
