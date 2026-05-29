@@ -370,37 +370,19 @@ CourseSpotDetail
 
 ---
 
-## 8. 권장 DB 확장
+## 8. DB 확장 현황
 
-카카오공유 API까지 연결하려면 로컬 저장만으로는 부족하다.
+`shared_trips`는 구현 완료. `docs/oditrail_db.sql` 참고.
 
-추가를 고려할 테이블:
+추가를 고려할 테이블 (미구현):
 
 ```txt
-shared_trips
-saved_trips
-trip_answers
-trip_reviews
+saved_trips   — 현재는 localStorage 기반. 서버 저장 필요 시 추가
+trip_answers  — 질문 답변 서버 저장 필요 시 추가
+trip_reviews  — 여행 후기 기능 추가 시 고려
 ```
 
-우선 필요한 것은 `shared_trips`다.
-
-예상 구조:
-
-```sql
-create table shared_trips (
-  id uuid primary key default gen_random_uuid(),
-  title text not null,
-  date text,
-  region text,
-  spots jsonb not null,
-  course jsonb not null,
-  thumbnail_url text,
-  created_at timestamptz default now()
-);
-```
-
-MVP에서는 로그인 없이 공유 URL만 열 수 있는 구조가 가장 단순하다.
+현재 MVP는 로그인 없이 공유 URL만 열 수 있는 구조로 동작 중.
 
 ---
 

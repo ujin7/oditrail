@@ -1,87 +1,47 @@
-## 1. 현재 MVP 안정화
-새 기능을 추가하기전에 기반이 흔들리지 않게 정리하기!
+# OdiTrail 개발 현황
 
-(1) 코드 위생 정리
-* CourseSpotDetail.jsx와 tourApi.js의 console.log 전부 isDev 조건으로 감싸기
-* UI 텍스트에 남아있는 anchor 같은 내부 용어 제거
-* DataSearch.jsx 화면 문구 정리 ("추천 anchor 관광지" -> "추천 관광지")
-* 컴포넌트 및 로직 중복: getStoryAudioUrl과 getOfficialAudioUrl 유사한 기능 수행 이를 공통 유칭 함수로 통합, normlizeAudioUrl 함수 중복 배치
-* 여러 페이지에서 세션 데이터를 읽고 씀 -> 상태 관리 라이브러리 도입하여 데이터 흐름 파악
-* 에러 핸들링의 일관성
-* 성능 최적화: Explore에서 모든 지역에 대해 매번 getSpotList 호출, 서버 측에서 미리 집계된 데이터를 가져오거나 필요한 지역만 호출하는 방식 권
+## 완료
 
-(2) Result 화면 완성도 높이기
-* 코스 장소 수, 예상 소요 시간, 공식 오디오 가능 장소 수를 상단 요약에 표시
-* "코스 장소 살펴보기" CTA 위치 조정 (현재 스크롤 유도 방식이 어색함)
+### 코드 위생
+- `console.log` → `logger.js` isDev 조건으로 일원화
+- `normalizeAudioUrl` 중복 해소 (`audioUrl.js` 단일 관리)
+- `getStoryAudioUrl` / `getOfficialAudioUrl` → `getAudioUrl`로 통합
+- anchor 내부 용어 사용자 화면에서 제거
+- 상태 관리 Zustand tripStore 도입 (localStorage 직접 접근 제거)
+- 에러 핸들링 `withFallback` 유틸 일관 적용
+- export 정리, 불필요한 주석 제거, dead state 제거, 중복 함수 통합 (refactoring 1~4단계)
 
-(3) Journey 탭 처리
-* 저장된 코스가 없을 때 빈 화면 -> 이전 코스 요약 카드 + "새 여정 만들기" 버튼 구조로 전환
-* 바로 /result로 튕기는 리다이렉트 제거, 명시적 "이어보기" CTA로 변경
+### 화면
+- Result: 코스 생성 + 카카오 로컬 보강 + 캐릭터 가이드 + 지도 + CTA
+- Journey: 진행 중 여행 + 빈 상태 + 코스 전체 목록 + 완료 상태 구분
+- CourseSpotDetail: 진행률 + 공식 오디오 + 해설 + 미션 + 질문 + 지도
+- JourneySummary: 여행 완료 + 회고 + 저장 + 공유
+- Saved / SavedTripDetail: 저장된 여행 목록 + 상세 + 다시 걷기
+- My: 여행 프로필 + 통계 + 진행 중 여행 상태
+- SharedTrip: 공유 링크 수신 페이지
 
-(4) 개선
-* 정보 과부화 및 레이아웃 -> 카드 UI 최적화, 불필요한 설명 문구는 "더보기", 혼잡도 가시성 강화(혼잡도 추이 그래프)   
-* 일관되지 않은 버튼 스타일
-* 맥락 전환의 모호함
-* 하단 탭 바 활성 상태
-
-(5) 사용자 경험(UX) 흐름 보완
-* 개인화 요소 추가
-* 인터랙티브 코스 수정
-* 오디오 플레이어 고정
+### 기능
+- 카카오맵 코스 지도 (마커 색상 구분, 순서 표시, 범위 자동 조정)
+- 카카오 로컬 점심/휴식 슬롯 보강 + fallback 안내
+- shared_trips 기반 공유 저장 + 카카오톡 공유 + 클립보드 fallback
+- 캐릭터 시스템 (지역별 캐릭터, mood 상태 연동)
 
 ---
 
-## 2. 코스 준비 완료 화면 + 데이터 품질
-화면을 신규 구현하고, 데이터 매칭 정확도를 높이기!
+## 남은 항목
 
-출발 예정 시간   
-총 장소 수 / 예상 소요 시간   
-공식 오디오 제공 장소 수   
-오늘의 TIP (혼잡도 기반 자연어 문장)   
-CTA: 여행 시작하기
+### 데이터/검증 (단기)
+1. DB `experience_contents` 콘텐츠 보강 (경주 1차 12개 우선 → `db-content-plan.md` 참고)
+2. 공식 오디오 tid/tlid 매칭 DB화 (`has_official_audio`, `odii_tid`, `odii_tlid`)
+3. 관광지 lat/lng 좌표 보강
+4. TTS 대본(`tts_script`) 문장 품질 개선
+5. shared_trips insert → 카카오 공유 팝업 → `/shared/:id` E2E 확인
 
--> "코스 미리보기"와 "여행 중" 사이가 자연스럽게 연결
+### 성능/안정성
+6. Explore: 매번 전 지역 `getSpotList` 호출 → 서버 집계 또는 캐싱으로 개선
+7. 오디오 API 429 제한 → 캐싱 및 중복 호출 감소
 
-(1) 오디오 매칭 정확도 개선   
-현재 audioSpot.js의 normalize 함수가 지역명을 단순 제거하는 방식으로 인해 이름이 조금만 달라도 매칭 불가.
-* official-audio-spot.md에서 검증된 45개를 기준으로 tid/tlid 직접 매칭 테이블 보강
-* audioUrl이 없는 27개는 has_official_audio:false 플래그 추가
-
-(2) DB 콘텐츠 보강
-* experience_contents 데이터 보강
-
----
-
-## 3. 여행 완료 요약 + 나의 여행 기록
-(1) Journey Summary 화면: 코스 상에서 "완료하기"를 누르면 진입
-* 방문 완료 장소 수, 들은 공식 오디오 수, 완료한 미션 수, 혼잡도 절약률, CTA: 여행 기록 보기 / 다시 계획하기   
-* 현재 completeCourseItem 유틸이 이미 있으니 이걸 집계하는 로직 추가
-
-(2) MyTrips 화면
-* 지정한 코스 탭, 완료한 여행 탭, 날짜/지역/대표 이미지 카드, 상세보기(result 화면 복원)
-* localStorage에 이미 selectedCourse를 저장하고 있으니, savedTrips 배열 추가
-
-(3) 피드백 루프
-* 여정의 마지막 단계에서 사용자가 남긴 답변이나 사진을 "나만의 기록"으로 저장 또는 공유
-
----
-
-## 4. 지도 + 실시간 탐색 확장
-(1) 코스에 간단한 지도 연결
-* 코스 상단에 지도를 활용해 동선 시각화
-* 이동 수단 고려하여 장소 간 예상 이동 시간 포함
-  
-(2) 좌표 확보
-
-(3) Explore 탭 강화
-* 현재 위치에서 가까운 순으로 혼잡도 낮은 목록 정렬
-
----
-
-## 5. 공유 기능 + 데이터 보장
-(1) 공유 카드 생성
-* html2canvas 또는 canvas API로 여행 요약 이미지를 만들어 저장/공유
-
-(2) 시연 경로 확정 및 데이터 보장
-* 경주 핵심 5곳의 오디오 URL과 코스 데이터를 하드코딩 fallback으로 준비
-* 실제 API가 잘되면 그걸 쓰고, 안되면 fallback이 나오는 구조
+### 장기
+8. 카카오 로컬 REST API → Supabase Edge Function으로 이동 (키 보호)
+9. 캐릭터 이미지/데이터 Supabase Storage + DB화
+10. 외국어 오디오 콘텐츠 확장
