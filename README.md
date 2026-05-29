@@ -47,26 +47,28 @@ VITE_KAKAO_REST_KEY=     # 카카오 Local REST API 키
 ## 브랜치 전략
 
 ```
-main          → Vercel 프로덕션 배포 (직접 push 금지)
-dev           → 통합 브랜치 (PR 검토 후 merge)
-feat/기능명    → 기능 개발
-fix/버그명     → 버그 수정
+main            → Vercel 프로덕션 배포 (직접 push 금지)
+develop         → 통합 브랜치 (PR 검토 후 merge)
+feature/기능명   → 기능·화면 개발
+content/작업명   → DB 콘텐츠·TTS 대본·오디오 데이터 입력
+fix/버그명       → 버그 수정
 ```
 
 **작업 흐름**
 
 ```bash
-git checkout dev
-git pull origin dev
-git checkout -b feat/내-기능명
+git checkout develop
+git pull origin develop
+git checkout -b feature/내-기능명   # 또는 content/경주-콘텐츠-1차
 
 # 작업 후
-git push origin feat/내-기능명
-# GitHub에서 dev ← feat/내-기능명 PR 생성
+git push origin feature/내-기능명
+# GitHub에서 develop ← feature/내-기능명 PR 생성
 ```
 
-- `dev → main` PR은 배포 준비가 됐을 때만 올립니다.
+- `develop → main` PR은 배포 준비가 됐을 때만 올립니다.
 - `main`에 직접 push하지 않습니다.
+- 코드 변경 없이 콘텐츠·데이터만 수정할 때는 `content/*` 브랜치를 사용합니다.
 
 ## 주요 화면 (라우트)
 
