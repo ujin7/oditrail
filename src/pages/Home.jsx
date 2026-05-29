@@ -7,7 +7,9 @@ import Splash from '../components/Splash'
 
 export default function Home() {
   const navigate = useNavigate()  // 페이지 이동 함수
-  const [entryStep, setEntryStep] = useState('splash')
+  const [entryStep, setEntryStep] = useState(() =>
+    localStorage.getItem('oditrail_onboarding_done') ? 'home' : 'splash'
+  )
 
   useEffect(() => {
     if (entryStep !== 'splash') return
@@ -17,6 +19,7 @@ export default function Home() {
   }, [entryStep])
 
   function handleOnboardingComplete() {
+    localStorage.setItem('oditrail_onboarding_done', '1')
     setEntryStep('home')
   }
 
