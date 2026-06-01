@@ -119,4 +119,4 @@ git push origin feature/기능명
 
 ---
 
-Git 명령어가 헷갈리면 **[Git 사용법 빠른 참고](GIT_GUIDE.md)** 를 확인하세요.
+Git 명령어가 헷갈리면 **[Git 사용법 빠른 참고](.github/GIT_GUIDE.md)** 를 확인하세요.
