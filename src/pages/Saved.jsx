@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { PageContent, PageHeader, PageShell } from '../components/layout'
 import { useTripStore } from '../stores/tripStore'
-import { getTripDisplaySummary } from '../utils/tripSummary'
+import { getCourseItemTone, getSummaryItemLabel, getTripDisplaySummary, getTripSpots } from '../utils/tripSummary'
 
 export default function Saved() {
   const navigate = useNavigate()
@@ -53,6 +53,7 @@ export default function Saved() {
 function SavedTripCard({ trip, onOpen, onReopen, onRemove }) {
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const summary = getTripDisplaySummary(trip)
+  const courseItems = trip?.course?.length ? trip.course : getTripSpots(trip)
   const canReopen = Boolean(trip?.course?.length)
 
   function handleRemove() {
@@ -83,12 +84,7 @@ function SavedTripCard({ trip, onOpen, onReopen, onRemove }) {
       </div>
 
       <button onClick={onOpen} className="mt-3 w-full text-left">
-        {summary.representativeNames.length > 0 && (
-          <p className="text-sm text-gray-500 line-clamp-2">
-            {summary.representativeNames.join(' · ')}
-            {summary.totalCount > summary.representativeNames.length ? ' 외' : ''}
-          </p>
-        )}
+        <SavedCoursePreview items={courseItems} />
 
         <p className="mt-3 text-xs font-semibold text-gray-400">
           감정 기록, 방문 장소, 저장한 메모를 확인해요.
@@ -139,6 +135,35 @@ function SavedTripCard({ trip, onOpen, onReopen, onRemove }) {
   )
 }
 
+function SavedCoursePreview({ items }) {
+  if (!items.length) {
+    return <p className="text-sm text-gray-400">저장된 코스가 없습니다.</p>
+  }
+
+  return (
+    <ol className="flex flex-col gap-2">
+      {items.map((item, index) => (
+        <li key={getSavedCourseItemKey(item, index)} className="flex items-center gap-2 text-sm text-gray-600">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-[11px] font-black text-emerald-600">
+            {index + 1}
+          </span>
+          <span className="min-w-0 flex-1 truncate font-semibold">{getSavedCourseItemName(item)}</span>
+          <span className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-bold ${getCourseItemTone(item)}`}>
+            {getSummaryItemLabel(item)}
+          </span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+function getSavedCourseItemKey(item, index) {
+  return item?.id || item?.rlteTatsCd || item?.name || item?.rlteTatsNm || index
+}
+
+function getSavedCourseItemName(item) {
+  return item?.name || item?.rlteTatsNm || '이름 없는 장소'
+}
 function MiniStat({ label, value }) {
   return (
     <div className="bg-gray-50 rounded-xl px-3 py-2">

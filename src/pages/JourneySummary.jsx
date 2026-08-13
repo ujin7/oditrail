@@ -22,6 +22,7 @@ export default function JourneySummary() {
   const [mood, setMood] = useState(MOOD_OPTIONS[0])
   const [favoriteSpotName, setFavoriteSpotName] = useState('')
   const [note, setNote] = useState('')
+  const [tripTitle, setTripTitle] = useState('')
   const currentTrip = useTripStore(state => state.currentTrip)
   const clearCurrentTrip = useTripStore(state => state.clearCurrentTrip)
   const saveTrip = useTripStore(state => state.saveTrip)
@@ -32,7 +33,7 @@ export default function JourneySummary() {
 
   function handleSaveTrip() {
     if (!currentTrip) return
-    saveTrip(withReflection(currentTrip, { mood, favoriteSpotName, note }))
+    saveTrip(withReflection(currentTrip, { mood, favoriteSpotName, note }, tripTitle || summary.title))
     clearCurrentTrip()
     navigate('/saved')
   }
@@ -104,6 +105,16 @@ export default function JourneySummary() {
             감정과 한 줄 메모를 저장하면, 나중에 저장 탭에서 오늘의 여행을 다시 읽을 수 있어요.
           </p>
 
+          <label className="mt-5 block">
+            <span className="text-xs font-black text-gray-500">저장할 여행 이름</span>
+            <input
+              value={tripTitle}
+              onChange={event => setTripTitle(event.target.value)}
+              placeholder={summary.title}
+              className="mt-2 w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm font-bold text-gray-800 outline-none transition-colors placeholder:text-gray-300 focus:border-emerald-400"
+            />
+          </label>
+
           <ReflectionForm
             course={course}
             value={{ mood, favoriteSpotName, note }}
@@ -170,9 +181,10 @@ export default function JourneySummary() {
   )
 }
 
-function withReflection(trip, reflection) {
+function withReflection(trip, reflection, title) {
   return {
     ...trip,
+    title: title?.trim() || trip.title,
     reflection: {
       mood: reflection.mood,
       favoriteSpotName: reflection.favoriteSpotName || '',

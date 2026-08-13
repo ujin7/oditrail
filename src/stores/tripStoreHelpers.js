@@ -71,9 +71,7 @@ export function getSavedTripResumeIndex(trip) {
   const courseLength = trip?.course?.length || 0
   if (!courseLength) return 0
 
-  const index = Number(trip?.currentIndex)
-  if (!Number.isFinite(index)) return courseLength - 1
-  return normalizeCurrentIndex(index, courseLength)
+  return 0
 }
 
 function normalizeCurrentIndex(index, courseLength) {
