@@ -176,7 +176,7 @@ export default function CourseMap({
             onClick={onExpand}
             className="shrink-0 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 transition-colors hover:bg-emerald-100"
           >
-            경로 보기
+            큰 지도로 보기
           </button>
         )}
       </div>
@@ -198,6 +198,9 @@ export default function CourseMap({
             </a>
           )}
         </div>
+      )}
+      {variant !== 'mini' && (
+        <RouteSpotSummary spots={spots} variant={variant} />
       )}
     </section>
   )
@@ -238,6 +241,28 @@ export function RouteMapPanel({ open, onClose, course = [], currentIndex = null,
   )
 }
 
+function RouteSpotSummary({ spots, variant }) {
+  if (spots.length === 0) return null
+
+  return (
+    <div className="mt-3 rounded-2xl bg-gray-50 px-4 py-3">
+      <p className="text-xs font-black text-gray-500">
+        {variant === 'expanded' ? '지도에 표시된 장소' : '전체 코스 순서'}
+      </p>
+      <ol className="mt-2 grid gap-2 sm:grid-cols-2">
+        {spots.map(spot => (
+          <li key={`${spot.index}-${spot.name}`} className="flex items-center gap-2 text-sm">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-[11px] font-black text-white">
+              {spot.order}
+            </span>
+            <span className="min-w-0 flex-1 truncate font-semibold text-gray-700">{spot.name}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
 function getCurrentMapSpot(spots, currentIndex) {
   if (currentIndex === null || currentIndex === undefined) return null
   return spots.find(spot => spot.index === currentIndex) || null
@@ -250,7 +275,7 @@ function getNextMapSpot(spots, currentIndex) {
 }
 
 function getRouteSubtitle({ variant, currentSpot, nextSpot, spots }) {
-  if (variant === 'summary') return '전체 경로는 접어두고, 필요할 때만 자세히 볼 수 있어요.'
+  if (variant === 'summary') return '편집한 코스의 전체 흐름을 한눈에 확인해요.'
   if (variant === 'expanded') return '번호는 방문 순서이고 선은 오늘 걸을 흐름입니다.'
   if (nextSpot) return `${currentSpot.name}에서 ${nextSpot.name} 방향으로 이동해요.`
   return spots.length > 1 ? '오늘의 마지막 장소를 확인하고 있어요.' : '현재 장소 주변만 가볍게 확인해요.'

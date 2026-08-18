@@ -1,10 +1,22 @@
 import { findPlayableAudioSpot } from '../../api/audioSpots'
 import { getCourseCategoryLabel, isMealItem, isRestItem } from '../../utils/course'
 
-export default function ResultCourseList({ course = [], onOpenDetail }) {
+export default function ResultCourseList({ course = [], onMoveItem, onOpenDetail, onRemoveItem }) {
   return (
     <>
-      <h2 className="text-sm font-semibold text-gray-500 mb-4">추천 하루 코스</h2>
+      <div className="mb-4 flex items-end justify-between gap-3">
+        <div>
+          <h2 className="text-sm font-black text-gray-900">추천 하루 코스</h2>
+          <p className="mt-1 text-xs font-semibold text-gray-400">
+            순서를 바꾸거나 필요 없는 장소를 뺄 수 있어요.
+          </p>
+        </div>
+        {course.length > 0 && (
+          <span className="shrink-0 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-black text-emerald-700">
+            {course.length}곳
+          </span>
+        )}
+      </div>
       {course.length === 0 ? (
         <p className="text-center text-gray-400 mt-10">
           코스 데이터를 찾지 못했습니다.
@@ -24,12 +36,13 @@ export default function ResultCourseList({ course = [], onOpenDetail }) {
                   {idx < course.length - 1 && <div className="w-0.5 h-6 bg-emerald-200 mt-1" />}
                 </div>
 
-                <button
-                  onClick={() => onOpenDetail(idx)}
-                  className="flex-1 bg-white border border-gray-100 rounded-2xl px-4 py-3 shadow-sm mb-2 text-left active:bg-emerald-50 transition-colors"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
+                <div className="mb-2 flex-1 rounded-2xl border border-gray-100 bg-white px-4 py-3 text-left shadow-sm transition-colors active:bg-emerald-50">
+                  <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+                    <button
+                      type="button"
+                      onClick={() => onOpenDetail(idx)}
+                      className="min-w-0 text-left"
+                    >
                       <span className="text-xs text-gray-400">
                         {item.timeLabel ? `${item.timeLabel} · ` : ''}
                         {getCourseCategoryLabel(item.rlteCtgryLclsNm)}
@@ -51,16 +64,50 @@ export default function ResultCourseList({ course = [], onOpenDetail }) {
                       <p className="text-xs text-gray-400 mt-1">
                         눌러서 공식 오디오와 DB 체험 해설을 확인하세요.
                       </p>
-                    </div>
-                    <div className="flex flex-col items-end gap-1 shrink-0">
+                    </button>
+                    <div className="flex flex-wrap items-center justify-end gap-1.5 sm:flex-col sm:items-end">
                       {hasAudio && (
                         <span className="text-xs bg-emerald-50 text-emerald-600 px-3 py-1.5 rounded-lg font-medium">
                           공식 오디오
                         </span>
                       )}
+                      {onMoveItem && course.length > 1 && (
+                        <div className="grid grid-cols-2 gap-1 rounded-xl bg-gray-50 p-1">
+                          <button
+                            type="button"
+                            onClick={() => onMoveItem(idx, -1)}
+                            disabled={idx === 0}
+                            className="flex h-8 min-w-8 items-center justify-center rounded-lg bg-white px-2 text-sm font-black text-gray-500 shadow-sm transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:bg-transparent disabled:text-gray-300 disabled:shadow-none"
+                            aria-label={`${item.rlteTatsNm} 위로 이동`}
+                          >
+                            ↑
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onMoveItem(idx, 1)}
+                            disabled={idx === course.length - 1}
+                            className="flex h-8 min-w-8 items-center justify-center rounded-lg bg-white px-2 text-sm font-black text-gray-500 shadow-sm transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:bg-transparent disabled:text-gray-300 disabled:shadow-none"
+                            aria-label={`${item.rlteTatsNm} 아래로 이동`}
+                          >
+                            ↓
+                          </button>
+                        </div>
+                      )}
+                      {onRemoveItem && course.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={event => {
+                            event.stopPropagation()
+                            onRemoveItem(idx)
+                          }}
+                          className="h-8 rounded-lg bg-red-50 px-3 text-xs font-black text-red-400 transition-colors hover:bg-red-100 hover:text-red-500"
+                        >
+                          빼기
+                        </button>
+                      )}
                     </div>
                   </div>
-                </button>
+                </div>
               </div>
             )
           })}
