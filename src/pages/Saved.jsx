@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { PageContent, PageHeader, PageShell } from '../components/layout'
+import { getUserDisplayName, useKakaoAuth } from '../hooks/useKakaoAuth'
 import { useTripStore } from '../stores/tripStore'
 import { getCourseItemTone, getSummaryItemLabel, getTripDisplaySummary, getTripSpots } from '../utils/tripSummary'
 
@@ -10,6 +11,7 @@ export default function Saved() {
   const getSavedTrip = useTripStore(state => state.getSavedTrip)
   const removeSavedTrip = useTripStore(state => state.removeSavedTrip)
   const reopenSavedTrip = useTripStore(state => state.reopenSavedTrip)
+  const { authError, isAuthLoading, loginWithKakao, session, user } = useKakaoAuth('/saved')
 
   function handleOpenTrip(id) {
     if (!getSavedTrip(id)) return
@@ -27,13 +29,21 @@ export default function Saved() {
     <PageShell>
       <PageHeader title="저장된 여행" description="기록은 읽고, 코스는 다시 걸을 수 있게 나눠두었어요." />
       <PageContent className="mt-6">
+        <SavedAuthBanner
+          authError={authError}
+          isAuthLoading={isAuthLoading}
+          onLogin={loginWithKakao}
+          session={session}
+          user={user}
+        />
+
         {savedTrips.length === 0 ? (
-          <div className="border border-gray-100 rounded-2xl px-5 py-8 text-center">
+          <div className="mt-4 border border-gray-100 rounded-2xl px-5 py-8 text-center">
             <p className="font-semibold text-gray-700">아직 저장된 여행 기록이 없습니다</p>
             <p className="text-sm text-gray-400 mt-2">여행을 완료한 뒤 기록으로 저장해보세요.</p>
           </div>
         ) : (
-          <div className="grid gap-3 lg:grid-cols-2">
+          <div className="mt-4 grid gap-3 lg:grid-cols-2">
             {savedTrips.map(trip => (
               <SavedTripCard
                 key={trip.id}
@@ -47,6 +57,42 @@ export default function Saved() {
         )}
       </PageContent>
     </PageShell>
+  )
+}
+
+function SavedAuthBanner({ authError, isAuthLoading, onLogin, session, user }) {
+  if (session) {
+    return (
+      <section className="rounded-2xl border border-emerald-100 bg-emerald-50 px-5 py-4">
+        <p className="text-sm font-black text-emerald-800">
+          {getUserDisplayName(user)}님의 여행 기록
+        </p>
+        <p className="text-pretty-ko mt-1 text-xs font-semibold leading-relaxed text-emerald-700">
+          저장한 여행을 이곳에서 다시 열어볼 수 있어요.
+        </p>
+      </section>
+    )
+  }
+
+  return (
+    <section className="rounded-2xl border border-yellow-100 bg-[#fff8d7] px-5 py-4">
+      <p className="text-sm font-black text-gray-950">여행 기록을 계정과 함께 보관해요</p>
+      <p className="text-pretty-ko mt-1 text-xs font-semibold leading-relaxed text-gray-600">
+        카카오로 로그인하면 저장한 여행을 더 안전하게 이어갈 수 있어요.
+      </p>
+      <button
+        onClick={onLogin}
+        disabled={isAuthLoading}
+        className="mt-3 w-full rounded-2xl bg-[#fee500] px-5 py-3 text-sm font-black text-[#191919] disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        {isAuthLoading ? '확인 중...' : '카카오로 로그인'}
+      </button>
+      {authError && (
+        <p className="text-pretty-ko mt-3 text-xs font-bold leading-relaxed text-red-500">
+          {authError}
+        </p>
+      )}
+    </section>
   )
 }
 

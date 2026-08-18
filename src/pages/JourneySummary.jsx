@@ -5,6 +5,7 @@ import { ReflectionForm } from '../components/trip/ReflectionForm'
 import TripFootprintList from '../components/trip/TripFootprintList'
 import TripSummaryStats from '../components/trip/TripSummaryStats'
 import { getRegionCharacter } from '../data/regionCharacters'
+import { getUserDisplayName, useKakaoAuth } from '../hooks/useKakaoAuth'
 import { useTripStore } from '../stores/tripStore'
 import { logHandledError } from '../utils/errors'
 import { shareTripToKakao } from '../utils/kakaoShare'
@@ -23,6 +24,7 @@ export default function JourneySummary() {
   const [favoriteSpotName, setFavoriteSpotName] = useState('')
   const [note, setNote] = useState('')
   const [tripTitle, setTripTitle] = useState('')
+  const [savePromptVisible, setSavePromptVisible] = useState(false)
   const currentTrip = useTripStore(state => state.currentTrip)
   const clearCurrentTrip = useTripStore(state => state.clearCurrentTrip)
   const saveTrip = useTripStore(state => state.saveTrip)
@@ -30,9 +32,24 @@ export default function JourneySummary() {
   const summary = getTripDisplaySummary(currentTrip)
   const character = getRegionCharacter(currentTrip?.spot || course[0])
   const completionMessage = makeCompletionMessage(character, summary)
+  const { authError, isAuthLoading, loginWithKakao, session, user } = useKakaoAuth('/journey-summary')
 
   function handleSaveTrip() {
     if (!currentTrip) return
+
+    if (!session) {
+      setSavePromptVisible(true)
+      return
+    }
+
+    saveTrip(withReflection(currentTrip, { mood, favoriteSpotName, note }, tripTitle || summary.title))
+    clearCurrentTrip()
+    navigate('/saved')
+  }
+
+  function handleSaveWithoutLogin() {
+    if (!currentTrip) return
+
     saveTrip(withReflection(currentTrip, { mood, favoriteSpotName, note }, tripTitle || summary.title))
     clearCurrentTrip()
     navigate('/saved')
@@ -154,6 +171,45 @@ export default function JourneySummary() {
         />
 
         <div className="mt-6 flex flex-col gap-2">
+          {session ? (
+            <div className="rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3">
+              <p className="text-sm font-black text-emerald-800">
+                {getUserDisplayName(user)}님 기록으로 저장돼요.
+              </p>
+              <p className="text-pretty-ko mt-1 text-xs font-semibold leading-relaxed text-emerald-700">
+                오늘 남긴 감정과 메모를 저장 탭에서 다시 볼 수 있어요.
+              </p>
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-yellow-100 bg-[#fff8d7] px-4 py-4">
+              <p className="text-sm font-black text-gray-950">기록을 안전하게 남겨둘까요?</p>
+              <p className="text-pretty-ko mt-1 text-xs font-semibold leading-relaxed text-gray-600">
+                카카오로 로그인하면 여행 기록을 내 계정과 함께 이어갈 수 있어요.
+              </p>
+              {savePromptVisible && (
+                <div className="mt-3 flex flex-col gap-2">
+                  <button
+                    onClick={loginWithKakao}
+                    disabled={isAuthLoading}
+                    className="w-full rounded-2xl bg-[#fee500] px-5 py-3 text-sm font-black text-[#191919] disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {isAuthLoading ? '확인 중...' : '카카오로 로그인하고 저장'}
+                  </button>
+                  <button
+                    onClick={handleSaveWithoutLogin}
+                    className="w-full rounded-2xl border border-yellow-200 bg-white px-5 py-3 text-sm font-black text-gray-600"
+                  >
+                    이 기기에만 저장
+                  </button>
+                </div>
+              )}
+              {authError && (
+                <p className="text-pretty-ko mt-3 text-xs font-bold leading-relaxed text-red-500">
+                  {authError}
+                </p>
+              )}
+            </div>
+          )}
           <button
             onClick={handleSaveTrip}
             disabled={!currentTrip}
