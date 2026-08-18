@@ -10,7 +10,6 @@ export function useKakaoAuth(redirectPath = '/my') {
 
   useEffect(() => {
     if (!supabase) {
-      setIsAuthLoading(false)
       return undefined
     }
 
