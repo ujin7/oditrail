@@ -21,6 +21,8 @@ export default function SavedTripDetail() {
   const [shareStatus, setShareStatus] = useState('')
   const [sharing, setSharing] = useState(false)
   const [editingReflection, setEditingReflection] = useState(false)
+  const [editingTitle, setEditingTitle] = useState(false)
+  const [titleDraft, setTitleDraft] = useState('')
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const removeSavedTrip = useTripStore(state => state.removeSavedTrip)
   const saveTrip = useTripStore(state => state.saveTrip)
@@ -48,6 +50,27 @@ export default function SavedTripDetail() {
   function handleCancelEditReflection() {
     setReflectionDraft(makeReflectionDraft(trip?.reflection))
     setEditingReflection(false)
+  }
+
+  function handleStartEditTitle() {
+    setTitleDraft(trip?.title || summary.title)
+    setEditingTitle(true)
+  }
+
+  function handleCancelEditTitle() {
+    setTitleDraft('')
+    setEditingTitle(false)
+  }
+
+  function handleSaveTitle() {
+    const nextTitle = titleDraft.trim()
+    if (!trip || !nextTitle) return
+
+    saveTrip({
+      ...trip,
+      title: nextTitle,
+    })
+    setEditingTitle(false)
   }
 
   function handleSaveReflection() {
@@ -108,7 +131,47 @@ export default function SavedTripDetail() {
         <div className="relative z-10 mt-6 flex items-end justify-between gap-4">
           <div className="min-w-0">
             <p className="text-sm font-black text-emerald-700">저장된 여행 기록</p>
-            <h1 className="text-balance-ko mt-2 text-3xl font-black leading-tight text-gray-950">{summary.title}</h1>
+            {editingTitle ? (
+              <div className="mt-2">
+                <label className="block">
+                  <span className="sr-only">여행명</span>
+                  <input
+                    value={titleDraft}
+                    onChange={event => setTitleDraft(event.target.value)}
+                    maxLength={40}
+                    className="w-full rounded-2xl border border-emerald-200 bg-white px-4 py-3 text-xl font-black text-gray-950 outline-none focus:border-emerald-500 sm:text-2xl"
+                    autoFocus
+                  />
+                </label>
+                <div className="mt-2 flex gap-2">
+                  <button
+                    onClick={handleSaveTitle}
+                    disabled={!titleDraft.trim()}
+                    className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-black text-white disabled:opacity-40"
+                  >
+                    저장
+                  </button>
+                  <button
+                    onClick={handleCancelEditTitle}
+                    className="rounded-xl border border-gray-200 bg-white px-4 py-2 text-xs font-black text-gray-500"
+                  >
+                    취소
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="mt-2 flex items-start gap-2">
+                <h1 className="text-balance-ko min-w-0 text-3xl font-black leading-tight text-gray-950">
+                  {summary.title}
+                </h1>
+                <button
+                  onClick={handleStartEditTitle}
+                  className="mt-1 shrink-0 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-black text-emerald-700"
+                >
+                  이름 변경
+                </button>
+              </div>
+            )}
             <p className="text-pretty-ko mt-3 max-w-xl text-sm font-semibold leading-relaxed text-gray-500">
               저장한 감정과 발자취를 다시 읽어보고, 원할 때 같은 코스를 다시 열 수 있어요.
             </p>

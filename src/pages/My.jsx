@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { PageContent, PageHeader, PageShell } from '../components/layout'
+import { getUserDisplayName, useKakaoAuth } from '../hooks/useKakaoAuth'
 import { useTripStore } from '../stores/tripStore'
 import { formatDateYmd } from '../utils/congestion'
 import { getTripDisplaySummary } from '../utils/tripSummary'
@@ -16,6 +17,7 @@ export default function My() {
   const progressCount = currentCourse.length ? Math.min(currentIndex + 1, currentCourse.length) : 0
   const progressPercent = currentCourse.length ? Math.round((progressCount / currentCourse.length) * 100) : 0
   const isCurrentTripComplete = Boolean(currentTrip?.completedAt)
+  const { authError, isAuthLoading, loginWithKakao, logout, session } = useKakaoAuth('/my')
 
   function handleCurrentTripAction() {
     if (!currentCourse.length) return
@@ -108,6 +110,42 @@ export default function My() {
           </div>
 
           <aside className="flex flex-col gap-4 lg:sticky lg:top-28">
+            <section className="rounded-3xl border border-yellow-100 bg-[#fff8d7] px-5 py-5 shadow-sm">
+              <p className="text-sm font-black text-gray-950">카카오 계정</p>
+              {session ? (
+                <>
+                  <p className="text-pretty-ko mt-2 text-sm font-semibold leading-relaxed text-gray-600">
+                    {getUserDisplayName(session.user)}님으로 로그인했어요.
+                  </p>
+                  <button
+                    onClick={logout}
+                    disabled={isAuthLoading}
+                    className="mt-4 w-full rounded-2xl border border-yellow-300 bg-white px-5 py-3 text-sm font-black text-gray-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    로그아웃
+                  </button>
+                </>
+              ) : (
+                <>
+                  <p className="text-pretty-ko mt-2 text-sm font-semibold leading-relaxed text-gray-600">
+                    카카오로 로그인하면 내 여행 기록을 더 안전하게 이어갈 수 있어요.
+                  </p>
+                  <button
+                    onClick={loginWithKakao}
+                    disabled={isAuthLoading}
+                    className="mt-4 w-full rounded-2xl bg-[#fee500] px-5 py-3 text-sm font-black text-[#191919] disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {isAuthLoading ? '확인 중...' : '카카오로 로그인'}
+                  </button>
+                </>
+              )}
+              {authError && (
+                <p className="text-pretty-ko mt-3 text-xs font-bold leading-relaxed text-red-500">
+                  {authError}
+                </p>
+              )}
+            </section>
+
             <section className="rounded-3xl border border-gray-100 bg-white px-5 py-5 shadow-sm">
               <p className="text-sm font-black text-gray-900">기록은 저장 탭에서 관리해요</p>
               <p className="text-pretty-ko mt-2 text-sm font-semibold leading-relaxed text-gray-500">

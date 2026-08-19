@@ -1,6 +1,7 @@
 // 코스 결과
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { searchPlacesByKeyword } from '../api/kakaoLocalApi'
 import { getRelatedSpots, getSpotList } from '../api/tourApi'
 import CourseMap, { RouteMapPanel } from '../components/CourseMap'
 import CharacterGuide from '../components/character/CharacterGuide'
@@ -12,6 +13,7 @@ import RecommendationReasonCard from '../components/result/RecommendationReasonC
 import ResultCourseList from '../components/result/ResultCourseList'
 import VisitInfoCard from '../components/result/VisitInfoCard'
 import { createCongestionInsight, getRecommendationReasons } from '../utils/courseInsights'
+import { isMealItem, isRestItem } from '../utils/course'
 import { enrichCourseWithLocalPlaces, hasLocalPlaceItems } from '../utils/enrichCourseWithLocalPlaces'
 import { generateCourse } from '../utils/generateCourse'
 import { useTripStore } from '../stores/tripStore'
@@ -29,6 +31,10 @@ export default function Result() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [isRouteMapOpen, setIsRouteMapOpen] = useState(false)
+  const [placeQuery, setPlaceQuery] = useState('')
+  const [placeResults, setPlaceResults] = useState([])
+  const [placeSearchStatus, setPlaceSearchStatus] = useState('')
+  const [isPlaceSearching, setIsPlaceSearching] = useState(false)
   const character = getRegionCharacter(spot)
   const backTarget = getResultBackTarget(spot)
 
@@ -36,6 +42,12 @@ export default function Result() {
     () => getRecommendationReasons({ course, date, spot }),
     [course, date, spot]
   )
+
+  const updateCourse = useCallback((nextCourse) => {
+    const orderedCourse = reorderCourse(nextCourse)
+    setCourse(orderedCourse)
+    setSelectedCourse(orderedCourse)
+  }, [setSelectedCourse])
 
   const loadCourse = useCallback(async () => {
     try {
@@ -46,15 +58,14 @@ export default function Result() {
       const baseCourse = generateCourse(spot, relatedItems, spotItems)
       const nextCourse = await enrichCourseWithLocalPlaces(baseCourse, spot)
 
-      setCourse(nextCourse)
+      updateCourse(nextCourse)
       setCongestionInsight(createCongestionInsight({ date, spot, spotItems }))
-      setSelectedCourse(nextCourse)
     } catch (e) {
       setError(getErrorMessage(e, '코스를 생성하지 못했습니다.'))
     } finally {
       setLoading(false)
     }
-  }, [date, setSelectedCourse, spot])
+  }, [date, spot, updateCourse])
 
   useEffect(() => {
     if (!spot) {
@@ -69,6 +80,59 @@ export default function Result() {
   function handleOpenDetail(index) {
     setSelectedCourse(course)
     navigate(`/course-spot/${index}`)
+  }
+
+  function handleRemoveCourseItem(index) {
+    updateCourse(course.filter((_, itemIndex) => itemIndex !== index))
+  }
+
+  function handleMoveCourseItem(index, direction) {
+    const nextIndex = index + direction
+    if (nextIndex < 0 || nextIndex >= course.length) return
+
+    const nextCourse = [...course]
+    const [item] = nextCourse.splice(index, 1)
+    nextCourse.splice(nextIndex, 0, item)
+    updateCourse(nextCourse)
+  }
+
+  async function handleSearchPlace(event) {
+    event.preventDefault()
+
+    const query = placeQuery.trim()
+    if (!query) return
+
+    try {
+      setIsPlaceSearching(true)
+      setPlaceSearchStatus('장소를 찾고 있어요.')
+      const results = await searchPlacesByKeyword(query, {
+        ...getSpotSearchCoordinates(spot),
+        radius: 5000,
+        size: 6,
+        label: `코스 추가 장소 검색 실패: ${query}`,
+      })
+
+      setPlaceResults(results)
+      setPlaceSearchStatus(results.length ? '' : '검색 결과가 없어요. 다른 키워드로 찾아보세요.')
+    } catch (searchError) {
+      setPlaceResults([])
+      setPlaceSearchStatus(getErrorMessage(searchError, '장소를 검색하지 못했습니다.'))
+    } finally {
+      setIsPlaceSearching(false)
+    }
+  }
+
+  function handleAddPlace(place) {
+    const existingNames = new Set(course.map(item => normalizeName(item.rlteTatsNm)).filter(Boolean))
+    if (existingNames.has(normalizeName(place.name))) {
+      setPlaceSearchStatus('이미 코스에 들어간 장소예요.')
+      return
+    }
+
+    updateCourse([...course, makeKakaoCourseItem(place, course.length)])
+    setPlaceQuery('')
+    setPlaceResults([])
+    setPlaceSearchStatus(`${place.name}을 코스에 추가했어요.`)
   }
 
   function handleConfirmCourse() {
@@ -135,10 +199,32 @@ export default function Result() {
 
             <div className="lg:hidden">
               <RecommendationReasonCard reasons={recommendationReasons} />
-              <CourseStartButton show={course.length > 0} onClick={handleConfirmCourse} />
             </div>
 
-            <ResultCourseList course={course} onOpenDetail={handleOpenDetail} />
+            <CourseEditPanel
+              isSearching={isPlaceSearching}
+              onAddPlace={handleAddPlace}
+              onClearResults={() => {
+                setPlaceResults([])
+                setPlaceSearchStatus('')
+              }}
+              onSearch={handleSearchPlace}
+              placeQuery={placeQuery}
+              results={placeResults}
+              setPlaceQuery={setPlaceQuery}
+              status={placeSearchStatus}
+            />
+
+            <ResultCourseList
+              course={course}
+              onMoveItem={handleMoveCourseItem}
+              onOpenDetail={handleOpenDetail}
+              onRemoveItem={handleRemoveCourseItem}
+            />
+
+            <ShortCourseNotice courseCount={course.length} />
+
+            <CourseStartButton show={course.length > 0} onClick={handleConfirmCourse} />
 
             {course.length > 0 && (
               <div className="lg:hidden">
@@ -156,7 +242,6 @@ export default function Result() {
 
           <aside className="hidden lg:sticky lg:top-28 lg:block">
             <div className="flex flex-col gap-5">
-              <CourseStartButton show={course.length > 0} onClick={handleConfirmCourse} />
               <RecommendationReasonCard reasons={recommendationReasons} />
               {course.length > 0 && (
                 <CourseMap
@@ -180,6 +265,190 @@ export default function Result() {
       />
     </div>
   )
+}
+
+function ShortCourseNotice({ courseCount }) {
+  if (courseCount === 0 || courseCount >= 3) return null
+
+  return (
+    <div className="mt-4 rounded-2xl border border-amber-100 bg-amber-50 px-4 py-3">
+      <p className="text-sm font-black text-amber-800">하루 코스로는 조금 짧아요.</p>
+      <p className="text-pretty-ko mt-1 text-xs font-semibold leading-relaxed text-amber-700">
+        장소를 하나 더 추가하면 이동 흐름과 기록이 더 자연스러워져요.
+      </p>
+    </div>
+  )
+}
+
+function CourseEditPanel({
+  isSearching,
+  onAddPlace,
+  onClearResults,
+  onSearch,
+  placeQuery,
+  results,
+  setPlaceQuery,
+  status,
+}) {
+  return (
+    <section className="mb-5 rounded-3xl border border-gray-100 bg-white px-5 py-5 shadow-sm">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-sm font-black text-gray-900">코스에 장소 추가</p>
+          <p className="text-pretty-ko mt-1 text-xs font-semibold leading-relaxed text-gray-400">
+            카카오 로컬 검색으로 원하는 관광지, 식당, 카페를 코스 끝에 넣을 수 있어요.
+          </p>
+        </div>
+      </div>
+
+      <form onSubmit={onSearch} className="mt-4 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+        <label className="min-w-0 flex-1">
+          <span className="sr-only">추가할 장소 검색</span>
+          <input
+            value={placeQuery}
+            onChange={event => setPlaceQuery(event.target.value)}
+            placeholder="장소명, 카페, 식당 검색"
+            className="w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm font-bold text-gray-800 outline-none placeholder:text-gray-300 focus:border-emerald-400"
+          />
+        </label>
+        <button
+          type="submit"
+          disabled={isSearching || !placeQuery.trim()}
+          className="rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-black text-white disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          {isSearching ? '검색 중' : '검색'}
+        </button>
+      </form>
+
+      {status && <p className="mt-3 text-xs font-bold text-gray-400">{status}</p>}
+
+      {results.length > 0 && (
+        <div className="mt-4 rounded-2xl bg-gray-50 p-2">
+          <div className="mb-2 flex items-center justify-between px-2">
+            <p className="text-xs font-black text-gray-500">검색 결과 {results.length}곳</p>
+            <button
+              type="button"
+              onClick={onClearResults}
+              className="rounded-full px-2 py-1 text-xs font-black text-gray-400 hover:bg-white hover:text-gray-600"
+            >
+              접기
+            </button>
+          </div>
+          <div className="flex flex-col gap-2">
+            {results.map(place => (
+              <button
+                key={place.id || `${place.name}-${place.address}`}
+                type="button"
+                onClick={() => onAddPlace(place)}
+                className="rounded-2xl border border-gray-100 bg-white px-4 py-3 text-left transition-colors hover:border-emerald-100 hover:bg-emerald-50"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-black text-gray-800">{place.name}</p>
+                    <p className="mt-1 truncate text-xs font-semibold text-gray-400">
+                      {place.categoryName || place.category || '카카오 로컬'}
+                    </p>
+                    {place.address && (
+                      <p className="mt-1 truncate text-xs font-semibold text-gray-400">{place.address}</p>
+                    )}
+                  </div>
+                  <span className="shrink-0 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-black text-emerald-700">
+                    추가
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function makeKakaoCourseItem(place, index) {
+  return {
+    rlteTatsCd: `kakao-custom-${place.id || place.name}`,
+    rlteTatsNm: place.name,
+    rlteCtgryLclsNm: getKakaoCourseCategory(place),
+    rlteCtgryMclsNm: place.categoryName || place.category || '카카오 로컬',
+    audioSpot: null,
+    experienceContent: null,
+    isUserAdded: true,
+    source: 'kakao-local',
+    address: place.address,
+    phone: place.phone,
+    placeUrl: place.placeUrl,
+    kakaoCategoryName: place.categoryName,
+    kakaoCategoryGroupCode: place.categoryGroupCode,
+    distance: place.distance,
+    lat: place.lat,
+    lng: place.lng,
+    mapY: place.lat,
+    mapX: place.lng,
+    timeLabel: getAddedTimeLabel(index),
+  }
+}
+
+function getKakaoCourseCategory(place) {
+  if (place.categoryGroupCode === 'FD6') return '식사'
+  if (place.categoryGroupCode === 'CE7') return '휴식'
+  return '관광지'
+}
+
+function getAddedTimeLabel(index) {
+  if (index <= 0) return '추가'
+  return '추가'
+}
+
+function reorderCourse(course = []) {
+  let mealCount = 0
+
+  return course.map((item, index) => ({
+    ...item,
+    order: index + 1,
+    ...getRelabeledCourseItem(item, index, () => {
+      mealCount += 1
+      return mealCount
+    }),
+  }))
+}
+
+function getRelabeledCourseItem(item, index, getNextMealCount) {
+  if (isMealItem(item)) {
+    const mealLabel = getNextMealCount() === 1 ? '점심' : '저녁'
+    return {
+      timeLabel: mealLabel,
+      rlteTatsNm: item.isScheduleSlot ? `${mealLabel} 식사` : item.rlteTatsNm,
+    }
+  }
+
+  if (isRestItem(item)) {
+    return {
+      timeLabel: '휴식',
+      rlteTatsNm: item.isScheduleSlot ? '휴식 / 카페' : item.rlteTatsNm,
+    }
+  }
+
+  return {
+    timeLabel: getTourTimeLabel(index),
+  }
+}
+
+function getTourTimeLabel(index) {
+  if (index === 0) return '오전'
+  if (index <= 3) return '오후'
+  return '마무리'
+}
+
+function getSpotSearchCoordinates(spot = {}) {
+  return {
+    lat: spot.lat ?? spot.latitude ?? spot.mapY ?? spot.y ?? spot.wgs84Lat ?? spot.experienceContent?.lat,
+    lng: spot.lng ?? spot.lon ?? spot.longitude ?? spot.mapX ?? spot.x ?? spot.wgs84Lon ?? spot.experienceContent?.lng,
+  }
+}
+
+function normalizeName(value = '') {
+  return String(value).replace(/\s+/g, '').trim()
 }
 
 function getResultBackTarget(spot) {
