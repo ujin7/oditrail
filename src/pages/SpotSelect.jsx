@@ -6,17 +6,22 @@ import CharacterGuide from '../components/character/CharacterGuide'
 import { GreenPageHeader } from '../components/layout'
 import SpotList from '../components/spot/SpotList'
 import SpotNoticeBanner from '../components/spot/SpotNoticeBanner'
+import SpotPreviewPanel from '../components/spot/SpotPreviewPanel'
 import { FEATURED_REGIONS } from '../data/regions'
 import { getRegionCharacter } from '../data/regionCharacters'
 import { useTripStore } from '../stores/tripStore'
-import { createAudioCenterSpotPayload, getAudioCenterSpots, getUniqueSpots } from '../utils/audioCourse'
+import { createSelectedSpotPayload, getAudioCenterSpots, getUniqueSpots } from '../utils/audioCourse'
 import { getErrorMessage, withFallback } from '../utils/errors'
+import { findExperienceContentFromDB } from '../utils/experience'
+import { getDisplaySpotName } from '../utils/spotName'
 
 // 관광지 선택 페이지 컴포넌트
 export default function SpotSelect() {
   const navigate = useNavigate()
   const region = useTripStore(state => state.selectedRegion)  // 지역 선택 페이지에서 선택한 지역 정보입니다.
   const setSelectedSpotState = useTripStore(state => state.setSelectedSpot)
+  const setSelectedCourse = useTripStore(state => state.setSelectedCourse)
+  const clearCurrentTrip = useTripStore(state => state.clearCurrentTrip)
   const [spots, setSpots] = useState([])
   const [centerSpotCandidates, setCenterSpotCandidates] = useState([])
   const [loading, setLoading] = useState(true)
@@ -25,10 +30,15 @@ export default function SpotSelect() {
   const [selectedSpot, setSelectedSpot] = useState(null)
   const [selectedSpotIds, setSelectedSpotIds] = useState([])
   const [centerSpot, setCenterSpot] = useState(null)
+  const [previewSpot, setPreviewSpot] = useState(null)
+  const [previewExperience, setPreviewExperience] = useState(null)
+  const [previewLoading, setPreviewLoading] = useState(false)
+  const [previewError, setPreviewError] = useState('')
   const character = getRegionCharacter(region)
   const selectedSpots = selectedSpotIds
     .map(id => spots.find(spot => getSpotId(spot) === id))
     .filter(Boolean)
+  const selectedSpotName = getSpotDisplayName(selectedSpot, region?.name)
 
   // 현재 지역에 오디오 해설이 없는 경우, 다른 지역의 오디오 해설 중심 코스를 불러오는 함수
   const loadFallbackCenterSpots = useCallback(async () => {
@@ -63,7 +73,7 @@ export default function SpotSelect() {
   const loadRegion = useCallback(async () => {
     try {
       const currentItems = await getSpotList({ areaCd: region.areaCd, signguCd: region.signguCd })
-      const currentSpots = getUniqueSpots(currentItems)
+      const currentSpots = getUniqueSpots(currentItems).filter(spot => spot.hasAudio)
       const localCenterSpots = getAudioCenterSpots(currentItems).map(candidate => ({
         ...candidate,
         regionName: region.name,
@@ -73,7 +83,7 @@ export default function SpotSelect() {
 
       let nextCenterSpots = localCenterSpots
 
-      if (localCenterSpots.length === 0) {
+      if (false && localCenterSpots.length === 0) {
         const fallback = await loadFallbackCenterSpots()
         nextCenterSpots = fallback.centerSpots
         setNotice({
@@ -149,20 +159,43 @@ export default function SpotSelect() {
     setCenterSpot(null)
   }
 
+  async function handleOpenPreview(spot) {
+    setPreviewSpot(spot)
+    setPreviewExperience(null)
+    setPreviewError('')
+    setPreviewLoading(true)
+
+    try {
+      const experience = await findExperienceContentFromDB(spot.tAtsNm || spot.name)
+      setPreviewExperience(experience)
+    } catch (caughtError) {
+      setPreviewError(getErrorMessage(caughtError, '미리보기 내용을 불러오지 못했습니다.'))
+    } finally {
+      setPreviewLoading(false)
+    }
+  }
+
+  function handleClosePreview() {
+    setPreviewSpot(null)
+    setPreviewExperience(null)
+    setPreviewError('')
+    setPreviewLoading(false)
+  }
+
   // 사용자가 관광지를 고른 뒤 날짜 선택 페이지로 이동
   function handleContinueToDate() {
-    if (!selectedSpot || !centerSpot) return
+    if (!selectedSpot) return
 
     const selectedSpots = selectedSpotIds
       .map(id => spots.find(spot => getSpotId(spot) === id))
       .filter(Boolean)
 
-    setSelectedSpotState(createAudioCenterSpotPayload(
-      centerSpot,
-      centerSpot.regionName || region.name,
-      selectedSpot.hasAudio ? null : selectedSpot,
-      selectedSpots
-    ))
+    setSelectedSpotState({
+      ...createSelectedSpotPayload(selectedSpot, selectedSpot.regionName || region.name),
+      selectedSpots: selectedSpots.map(spot => createSelectedSpotPayload(spot, spot.regionName || region.name)),
+    })
+    setSelectedCourse([])
+    clearCurrentTrip()
     navigate('/spot-date-select')
   }
 
@@ -198,7 +231,7 @@ export default function SpotSelect() {
               <CharacterGuide
                 character={character}
                 message={selectedSpot
-                  ? `${selectedSpot.tAtsNm}을 중심으로 여행길을 준비해볼게요. 함께 들을 수 있는 해설 장소와 덜 붐비는 날짜를 골라볼까요?`
+                  ? `${selectedSpotName}을 중심으로 여행길을 준비해볼게요. 함께 들을 수 있는 해설 장소와 덜 붐비는 날짜를 골라볼까요?`
                   : `${region?.name || '이 지역'}에서는 제가 안내해드릴게요. 먼저 함께 둘러보고 싶은 관광지를 골라주세요.`}
                 mood={selectedSpot ? 'guide' : 'curious'}
               />
@@ -216,7 +249,13 @@ export default function SpotSelect() {
                   {selectedSpotIds.length}곳을 코스 후보로 담았어요.
                 </p>
               )}
-              <SpotList spots={spots} selected={selectedSpotIds} onToggle={handleSpotToggle} />
+              <SpotList
+                spots={spots}
+                selected={selectedSpotIds}
+                onPreview={handleOpenPreview}
+                onToggle={handleSpotToggle}
+                regionName={region?.name}
+              />
             </div>
           </div>
 
@@ -234,7 +273,7 @@ export default function SpotSelect() {
                 <div className="mt-5 flex flex-col gap-2">
                   {selectedSpots.map(spot => (
                     <div key={getSpotId(spot)} className="rounded-2xl bg-gray-50 px-4 py-3">
-                      <p className="text-sm font-black text-gray-900">{spot.tAtsNm}</p>
+                      <p className="text-sm font-black text-gray-900">{getSpotDisplayName(spot, region?.name)}</p>
                       <p className="mt-1 text-xs font-semibold text-gray-400">
                         {spot.hasAudio ? '오디오 해설 있음' : '코스 후보'}
                       </p>
@@ -246,7 +285,7 @@ export default function SpotSelect() {
               <div className="mt-5 flex flex-col gap-2">
                 <button
                   onClick={handleContinueToDate}
-                  disabled={!selectedSpot || !centerSpot}
+                  disabled={!selectedSpot}
                   className="rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-black text-white disabled:opacity-40"
                 >
                   날짜 선택하기
@@ -273,12 +312,12 @@ export default function SpotSelect() {
                     {selectedSpotIds.length}곳 선택됨
                   </p>
                   <p className="mt-0.5 truncate text-xs font-semibold text-gray-400">
-                    {selectedSpot.tAtsNm} 중심으로 날짜를 고를게요.
+                    {selectedSpotName} 중심으로 날짜를 고를게요.
                   </p>
                 </div>
                 <button
                   onClick={handleContinueToDate}
-                  disabled={!centerSpot}
+                  disabled={!selectedSpot}
                   className="shrink-0 rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-black text-white disabled:opacity-40"
                 >
                   날짜 선택하기
@@ -294,10 +333,24 @@ export default function SpotSelect() {
           </div>
         )}
       </div>
+
+      <SpotPreviewPanel
+        character={character}
+        error={previewError}
+        experience={previewExperience}
+        loading={previewLoading}
+        onClose={handleClosePreview}
+        regionName={region?.name}
+        spot={previewSpot}
+      />
     </div>
   )
 }
 
 function getSpotId(spot = {}) {
   return String(spot.id || spot.tAtsCd || spot.tAtsNm || spot.name)
+}
+
+function getSpotDisplayName(spot, regionName) {
+  return getDisplaySpotName(spot?.tAtsNm || spot?.name || '', regionName)
 }

@@ -3,6 +3,7 @@ import { PageContent, PageHeader, PageShell } from '../components/layout'
 import { useTripStore } from '../stores/tripStore'
 import { formatDateYmd } from '../utils/congestion'
 import { getCourseCategoryLabel } from '../utils/course'
+import { getDisplayCourseItemName, getDisplaySpotName } from '../utils/spotName'
 
 export default function Journey() {
   const navigate = useNavigate()
@@ -15,6 +16,10 @@ export default function Journey() {
   const progressCount = course.length ? Math.min(safeIndex + 1, course.length) : 0
   const progressPercent = course.length ? Math.round((progressCount / course.length) * 100) : 0
   const isTripComplete = Boolean(currentTrip?.completedAt)
+  const currentTripTitle = getDisplaySpotName(
+    currentTrip?.spot?.name || currentItem?.rlteTatsNm || 'OdiTrail 여행',
+    currentTrip?.spot?.area
+  )
 
   function handleTripAction() {
     if (isTripComplete) {
@@ -40,7 +45,7 @@ export default function Journey() {
             <section className="bg-white border border-gray-100 rounded-2xl px-5 py-5 shadow-sm">
               <p className="text-xs text-gray-400">{isTripComplete ? '완료한 여행' : '진행 중인 여행'}</p>
               <h2 className="text-xl font-bold text-gray-800 mt-1">
-                {currentTrip.spot?.name || currentItem?.rlteTatsNm || 'OdiTrail 여행'}
+                {currentTripTitle}
               </h2>
               <p className="text-sm text-gray-500 mt-1">
                 {getTripMeta(currentTrip)}
@@ -89,7 +94,7 @@ export default function Journey() {
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <p className="text-sm font-semibold text-gray-800">
-                          {index + 1}. {item.rlteTatsNm}
+                          {index + 1}. {getDisplayCourseItemName(item, currentTrip?.spot?.area)}
                         </p>
                         <p className="text-xs text-gray-400 mt-1">
                           {item.timeLabel || getCourseCategoryLabel(item.rlteCtgryLclsNm)}
@@ -125,13 +130,14 @@ function JourneyFocusCard({ label, item, tone }) {
   const toneClass = tone === 'current'
     ? 'bg-emerald-50 text-emerald-700'
     : tone === 'complete' ? 'bg-emerald-600 text-white' : 'bg-gray-100 text-gray-500'
+  const displayName = getDisplayCourseItemName(item)
 
   return (
     <section className="bg-white border border-gray-100 rounded-2xl px-5 py-4 shadow-sm">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs text-gray-400">{label}</p>
-          <p className="text-base font-bold text-gray-800 mt-1">{item.rlteTatsNm}</p>
+          <p className="text-base font-bold text-gray-800 mt-1">{displayName}</p>
           <p className="text-xs text-gray-400 mt-1">
             {item.timeLabel || getCourseCategoryLabel(item.rlteCtgryLclsNm)}
           </p>

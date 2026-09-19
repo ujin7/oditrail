@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase'
 import { getImageUrl } from './audioUrl'
+import { getDisplayCourseItemName, getDisplaySpotName } from './spotName'
 
 export async function createSharedTrip(trip) {
   if (!supabase) throw new Error('Supabase 설정이 없어 공유 여행을 저장하지 못했습니다.')
@@ -35,14 +36,14 @@ function makeSharedTripPayload(trip) {
   const course = trip.course || []
   const spots = course.map((item, index) => ({
     id: item.rlteTatsCd || item.id || `${item.rlteTatsNm || item.name}-${index}`,
-    name: item.rlteTatsNm || item.name || '이름 없는 장소',
+    name: getDisplayCourseItemName(item, getTripRegion(trip)) || item.rlteTatsNm || item.name || '이름 없는 장소',
     category: item.rlteCtgryLclsNm || item.category || '',
     timeLabel: item.timeLabel || '',
     order: item.order || index + 1,
   }))
 
   return {
-    title: trip.title || trip.spot?.name || spots[0]?.name || 'OdiTrail 여행 코스',
+    title: trip.title || getDisplaySpotName(trip.spot?.name || spots[0]?.name || 'OdiTrail 여행 코스', getTripRegion(trip)),
     date: getTripDate(trip),
     region: getTripRegion(trip),
     spots,

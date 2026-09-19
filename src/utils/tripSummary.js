@@ -1,6 +1,7 @@
 import { findPlayableAudioSpot } from '../api/audioSpots'
 import { formatDateYmd } from './congestion'
 import { getCourseCategoryLabel, isMealItem, isRestItem } from './course'
+import { getDisplayCourseItemName, getDisplaySpotName } from './spotName'
 
 export function getTripDisplaySummary(trip) {
   const course = trip?.course || []
@@ -11,13 +12,13 @@ export function getTripDisplaySummary(trip) {
   const audioCount = summaryItems.filter(item => findPlayableAudioSpot(getItemName(item))).length
 
   return {
-    title: getTripTitle(trip, spots),
+    title: getTripTitleDisplay(trip, spots),
     dateLabel: getTripDateLabel(trip),
     totalCount,
     tourSpotCount: Math.max(totalCount - scheduleCount, 0),
     scheduleCount,
     audioCount,
-    representativeNames: getRepresentativeSpotNames(spots),
+    representativeNames: getRepresentativeSpotNames(spots, trip?.spot?.area),
   }
 }
 
@@ -58,9 +59,14 @@ function getTripTitle(trip, spots) {
   return trip?.title || trip?.spot?.name || spots[0]?.name || spots[0]?.rlteTatsNm || 'OdiTrail 여행'
 }
 
-function getRepresentativeSpotNames(spots, limit = 3) {
+function getTripTitleDisplay(trip, spots) {
+  if (trip?.title) return trip.title
+  return getDisplaySpotName(getTripTitle(trip, spots), trip?.spot?.area)
+}
+
+function getRepresentativeSpotNames(spots, regionName = '', limit = 3) {
   return spots
-    .map(getItemName)
+    .map(item => getDisplayCourseItemName(item, regionName) || getItemName(item))
     .filter(Boolean)
     .slice(0, limit)
 }

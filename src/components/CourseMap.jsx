@@ -339,8 +339,9 @@ function getMarkerType(item) {
 }
 
 function makeKakaoMapSearchUrl(spot) {
-  if (!spot?.name) return ''
-  return `https://map.kakao.com/link/search/${encodeURIComponent(spot.name)}`
+  const query = spot?.searchName || spot?.name
+  if (!query) return ''
+  return `https://map.kakao.com/link/search/${encodeURIComponent(query)}`
 }
 
 function getMapErrorMessage(error) {

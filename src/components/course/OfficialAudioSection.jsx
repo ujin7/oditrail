@@ -33,7 +33,7 @@ export default function OfficialAudioSection({
           className="w-full h-44 object-cover rounded-xl mb-4 bg-gray-100"
         />
       )}
-      <p className="text-xs text-emerald-600 font-bold mb-1">1. {guideName}이 골라준 공식 오디오</p>
+      <p className="text-xs text-emerald-600 font-bold mb-1">2. 공식 오디오</p>
       <p className="text-sm font-bold text-gray-800">공식 오디오 가이드</p>
       {title && title !== displayTitle && (
         <p className="text-xs text-gray-400 mt-1">{title}</p>

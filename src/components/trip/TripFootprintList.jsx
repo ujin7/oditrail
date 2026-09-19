@@ -1,4 +1,5 @@
 import { getCourseItemTone, getSummaryItemLabel } from '../../utils/tripSummary'
+import { getDisplayCourseItemName } from '../../utils/spotName'
 
 export default function TripFootprintList({
   title = '함께 걸은 발자취',
@@ -47,5 +48,5 @@ function getItemKey(item, index) {
 }
 
 function getItemName(item) {
-  return item.name || item.rlteTatsNm || '이름 없는 장소'
+  return getDisplayCourseItemName(item) || '이름 없는 장소'
 }

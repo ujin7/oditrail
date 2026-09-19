@@ -1,4 +1,5 @@
 import { hasReflection, MOOD_OPTIONS } from '../../utils/reflection'
+import { getDisplayCourseItemName } from '../../utils/spotName'
 
 export function ReflectionForm({ course = [], value, onChange, footer = null }) {
   function updateDraft(patch) {
@@ -36,7 +37,7 @@ export function ReflectionForm({ course = [], value, onChange, footer = null }) 
           <option value="">아직 고르지 않았어요</option>
           {course.map((item, index) => (
             <option key={item.rlteTatsCd || item.id || `${getItemName(item)}-${index}`} value={getItemName(item)}>
-              {getItemName(item)}
+              {getDisplayCourseItemName(item) || getItemName(item)}
             </option>
           ))}
         </select>

@@ -1,4 +1,5 @@
 import { logger } from './logger'
+import { getDisplayCourseItemName } from './spotName'
 
 const FALLBACK_COORDINATES = [
   { keywords: ['불국사'], lat: 35.7902, lng: 129.3317 },
@@ -48,12 +49,15 @@ export function getMappableCourseSpots(course = []) {
         return null
       }
 
+      const rawName = item.rlteTatsNm || item.title || item.name || `장소 ${index + 1}`
+
       return {
         ...coordinates,
         item,
         index,
         originalOrder: item.order || index + 1,
-        name: item.rlteTatsNm || item.title || item.name || `장소 ${index + 1}`,
+        name: getDisplayCourseItemName(item) || rawName,
+        searchName: rawName,
       }
     })
     .filter(Boolean)

@@ -19,6 +19,7 @@ import { generateCourse } from '../utils/generateCourse'
 import { useTripStore } from '../stores/tripStore'
 import { getErrorMessage } from '../utils/errors'
 import { getRegionCharacter } from '../data/regionCharacters'
+import { getDisplaySpotName } from '../utils/spotName'
 
 export default function Result() {
   const navigate = useNavigate()
@@ -37,6 +38,7 @@ export default function Result() {
   const [isPlaceSearching, setIsPlaceSearching] = useState(false)
   const character = getRegionCharacter(spot)
   const backTarget = getResultBackTarget(spot)
+  const displaySpotName = getDisplaySpotName(spot?.name, spot?.area)
 
   const recommendationReasons = useMemo(
     () => getRecommendationReasons({ course, date, spot }),
@@ -168,7 +170,7 @@ export default function Result() {
   return (
     <div className="min-h-dvh pb-[calc(5rem+env(safe-area-inset-bottom))] lg:mx-auto lg:max-w-[1440px] lg:px-8 lg:py-8 lg:pb-12">
       <GreenPageHeader
-        title={spot?.name}
+        title={displaySpotName}
         description={spot?.area}
         backLabel={backTarget.label}
         onBack={() => navigate(backTarget.path)}

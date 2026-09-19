@@ -91,11 +91,14 @@ function calculateDistanceKm(a, b) {
 
 function pickBestSpot(candidates, slot, selectedItems, baseSpot) {
   const selectedNames = new Set(
-    selectedItems.flatMap(item => [item?.rlteTatsNm, ...(item?.excludedNames || [])]).filter(Boolean)
+    selectedItems
+      .flatMap(item => [item?.rlteTatsNm, ...(item?.excludedNames || [])])
+      .map(getComparableName)
+      .filter(Boolean)
   )
 
   return candidates
-    .filter(item => item?.rlteTatsNm && !selectedNames.has(item.rlteTatsNm))
+    .filter(item => item?.rlteTatsNm && !selectedNames.has(getComparableName(item.rlteTatsNm)))
     .map(item => ({ item, score: scoreSpot(item, slot, selectedItems, baseSpot) }))
     .filter(({ score }) => score > -Infinity)
     .sort((a, b) => b.score - a.score)
@@ -124,13 +127,14 @@ function uniqueByName(items = []) {
     const name = normalized.rlteTatsNm
     if (!name) return
 
-    const current = map.get(name)
+    const key = getComparableName(name)
+    const current = map.get(key)
     if (!current) {
-      map.set(name, normalized)
+      map.set(key, normalized)
       return
     }
 
-    map.set(name, mergeCourseItem(current, normalized))
+    map.set(key, mergeCourseItem(current, normalized))
   })
 
   return [...map.values()]
@@ -160,6 +164,7 @@ function makeSelectedItem(selectedSpot) {
   const auxiliary = selectedSpot?.auxiliarySpot
   const name = auxiliary?.name || selectedSpot?.name
   const coordinateSource = auxiliary || selectedSpot
+  const audioSpot = auxiliary ? findAudioSpot(name) : selectedSpot.audioSpot || findAudioSpot(name)
   if (!name) return null
 
   return {
@@ -168,7 +173,7 @@ function makeSelectedItem(selectedSpot) {
     rlteTatsNm: name,
     rlteCtgryLclsNm: auxiliary ? 'auxiliary' : '관광지',
     rlteCtgryMclsNm: auxiliary?.area || selectedSpot.area,
-    audioSpot: selectedSpot.audioSpot || findAudioSpot(name),
+    audioSpot,
     experienceContent: selectedSpot.experienceContent || null,
     excludedNames: [selectedSpot.name, auxiliary?.name].filter(Boolean),
     ...getCoordinateFields(coordinateSource),
@@ -180,10 +185,10 @@ function getPreferredCourseItems(selectedSpot, selected) {
     selected?.rlteTatsNm,
     selectedSpot?.name,
     selectedSpot?.auxiliarySpot?.name,
-  ].filter(Boolean))
+  ].map(getComparableName).filter(Boolean))
 
   return uniqueByName(selectedSpot?.selectedSpots || [])
-    .filter(item => item.rlteTatsNm && !selectedNames.has(item.rlteTatsNm))
+    .filter(item => item.rlteTatsNm && !selectedNames.has(getComparableName(item.rlteTatsNm)))
     .map(item => ({
       ...item,
       rlteCtgryLclsNm: item.rlteCtgryLclsNm || 'auxiliary',
@@ -194,8 +199,8 @@ function getPreferredCourseItems(selectedSpot, selected) {
 function appendPreferredSpot(selectedItems, preferredSpots, timeLabel) {
   if (selectedItems.length >= MAX_COURSE_ITEMS) return
 
-  const selectedNames = new Set(selectedItems.map(item => item?.rlteTatsNm).filter(Boolean))
-  const next = preferredSpots.find(item => !selectedNames.has(item.rlteTatsNm))
+  const selectedNames = new Set(selectedItems.map(item => getComparableName(item?.rlteTatsNm)).filter(Boolean))
+  const next = preferredSpots.find(item => !selectedNames.has(getComparableName(item.rlteTatsNm)))
   if (!next) return
 
   selectedItems.push(withTimeLabel(next, timeLabel))
@@ -356,4 +361,14 @@ function tokenize(value = '') {
     .split(/[\s·,/()-]+/)
     .map(token => token.trim())
     .filter(token => token.length >= 2)
+}
+
+function getComparableName(value = '') {
+  return String(value)
+    .replace(/\[[^\]]*\]/g, '')
+    .replace(/\([^)]*\)/g, '')
+    .replace(/경주시|경주/g, '')
+    .replace(/[^\p{L}\p{N}]/gu, '')
+    .trim()
+    .toLowerCase()
 }

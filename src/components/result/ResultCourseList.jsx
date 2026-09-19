@@ -1,5 +1,6 @@
 import { findPlayableAudioSpot } from '../../api/audioSpots'
 import { getCourseCategoryLabel, isMealItem, isRestItem } from '../../utils/course'
+import { getDisplayCourseItemName } from '../../utils/spotName'
 
 export default function ResultCourseList({ course = [], onMoveItem, onOpenDetail, onRemoveItem }) {
   return (
@@ -26,6 +27,7 @@ export default function ResultCourseList({ course = [], onMoveItem, onOpenDetail
           {course.map((item, idx) => {
             const hasAudio = !!findPlayableAudioSpot(item.rlteTatsNm)
             const reasonBadges = getCourseItemReasonBadges(item, { hasAudio })
+            const displayName = getDisplayCourseItemName(item)
 
             return (
               <div key={item.rlteTatsCd || `${item.rlteTatsNm}-${idx}`} className="flex gap-3 items-start">
@@ -49,7 +51,7 @@ export default function ResultCourseList({ course = [], onMoveItem, onOpenDetail
                         {item.rlteCtgryMclsNm ? ` · ${item.rlteCtgryMclsNm}` : ''}
                       </span>
                       <p className="font-semibold mt-0.5 text-gray-800">
-                        {item.rlteTatsNm}
+                        {displayName}
                       </p>
                       <div className="flex flex-wrap gap-1 mt-2">
                         {reasonBadges.map(badge => (
@@ -78,7 +80,7 @@ export default function ResultCourseList({ course = [], onMoveItem, onOpenDetail
                             onClick={() => onMoveItem(idx, -1)}
                             disabled={idx === 0}
                             className="flex h-8 min-w-8 items-center justify-center rounded-lg bg-white px-2 text-sm font-black text-gray-500 shadow-sm transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:bg-transparent disabled:text-gray-300 disabled:shadow-none"
-                            aria-label={`${item.rlteTatsNm} 위로 이동`}
+                            aria-label={`${displayName} 위로 이동`}
                           >
                             ↑
                           </button>
@@ -87,7 +89,7 @@ export default function ResultCourseList({ course = [], onMoveItem, onOpenDetail
                             onClick={() => onMoveItem(idx, 1)}
                             disabled={idx === course.length - 1}
                             className="flex h-8 min-w-8 items-center justify-center rounded-lg bg-white px-2 text-sm font-black text-gray-500 shadow-sm transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:bg-transparent disabled:text-gray-300 disabled:shadow-none"
-                            aria-label={`${item.rlteTatsNm} 아래로 이동`}
+                            aria-label={`${displayName} 아래로 이동`}
                           >
                             ↓
                           </button>

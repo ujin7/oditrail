@@ -257,7 +257,7 @@ function createKeywordCandidates(keyword) {
   if (!cleaned) return []
 
   const candidates = [cleaned]
-  const withoutRegion = cleaned.replace(/^(경주|안동|구미|영주|포항|문경|고령|봉화|울진)\s+/, '').trim()
+  const withoutRegion = cleaned.replace(/^경주\s+/, '').trim()
   if (withoutRegion && withoutRegion !== cleaned) candidates.push(withoutRegion)
 
   const firstPlace = withoutRegion.split(/\s*[와과·,]\s*/)[0]?.trim()

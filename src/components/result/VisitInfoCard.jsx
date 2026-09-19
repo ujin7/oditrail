@@ -1,7 +1,9 @@
 import { formatDateYmd, getCongestionColor, getCongestionLabel } from '../../utils/congestion'
+import { getDisplaySpotName } from '../../utils/spotName'
 
 export default function VisitInfoCard({ date, spot }) {
   if (!date) return null
+  const displaySpotName = getDisplaySpotName(spot?.name, spot?.area)
 
   return (
     <div className="bg-white border border-gray-100 rounded-2xl px-5 py-4 shadow-sm mb-5">
@@ -9,7 +11,7 @@ export default function VisitInfoCard({ date, spot }) {
       <div className="flex items-center justify-between">
         <div>
           <p className="text-lg font-bold text-gray-800">{formatDateYmd(date.baseYmd)}</p>
-          <p className="text-sm text-gray-500 mt-0.5">{spot?.area} · {spot?.name}</p>
+          <p className="text-sm text-gray-500 mt-0.5">{spot?.area} · {displaySpotName}</p>
         </div>
         {date.cnctrRate !== undefined && (
           <div className={`px-3 py-2 rounded-xl text-sm font-bold ${getCongestionColor(date.cnctrRate)}`}>

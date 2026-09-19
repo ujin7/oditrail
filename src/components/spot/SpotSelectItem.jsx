@@ -1,3 +1,5 @@
+import { getDisplaySpotName } from '../../utils/spotName'
+
 const CATEGORY_PLACEHOLDERS = {
   history: {
     label: '역사',
@@ -18,12 +20,14 @@ const CATEGORY_PLACEHOLDERS = {
 
 export default function SpotSelectItem({
   spot,
+  onPreview,
   onSelect,
   selected = false,
   onToggle,
   imageUrl,
+  regionName,
 }) {
-  const view = normalizeSpotView(spot, imageUrl)
+  const view = normalizeSpotView(spot, imageUrl, regionName)
   const placeholder = getCategoryPlaceholder(view.category)
 
   function handleClick() {
@@ -31,11 +35,13 @@ export default function SpotSelectItem({
     onSelect?.(spot)
   }
 
+  function handlePreview(event) {
+    event.stopPropagation()
+    onPreview?.(spot)
+  }
+
   return (
-    <button
-      type="button"
-      onClick={handleClick}
-      aria-pressed={selected}
+    <article
       className={`group relative overflow-hidden rounded-2xl border bg-white text-left shadow-sm transition-all ${
         selected
           ? 'border-[#1a6b4a] shadow-emerald-100 ring-2 ring-[#1a6b4a]/10'
@@ -48,7 +54,12 @@ export default function SpotSelectItem({
         </span>
       )}
 
-      <div className="flex min-h-24 sm:min-h-28">
+      <button
+        type="button"
+        onClick={handleClick}
+        aria-pressed={selected}
+        className="flex min-h-24 w-full text-left sm:min-h-28"
+      >
         <div className="relative w-20 shrink-0 overflow-hidden bg-gray-100 sm:w-28">
           {view.imageUrl ? (
             <img
@@ -93,18 +104,28 @@ export default function SpotSelectItem({
             </div>
           </div>
         </div>
+      </button>
+
+      <div className="border-t border-gray-50 px-3 py-2 sm:px-4">
+        <button
+          type="button"
+          onClick={handlePreview}
+          className="inline-flex items-center justify-center rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-black text-emerald-700 transition-colors hover:bg-emerald-100"
+        >
+          미리보기
+        </button>
       </div>
-    </button>
+    </article>
   )
 }
 
-function normalizeSpotView(spot = {}, imageUrl) {
+function normalizeSpotView(spot = {}, imageUrl, regionName) {
   const name = spot.name || spot.tAtsNm || spot.title || '이름 없는 관광지'
   const category = spot.category || spot.rlteCtgryLclsNm || spot.rlteCtgryMclsNm || ''
 
   return {
     id: String(spot.id || spot.tAtsCd || spot.tAtsNm || name),
-    name: cleanSpotName(name),
+    name: getDisplaySpotName(name, regionName || spot.regionName || spot.areaNm || spot.signguNm),
     category,
     categoryLabel: category || '지역 관광지',
     hasAudio: Boolean(spot.hasAudio || spot.audioSpot),
@@ -112,10 +133,6 @@ function normalizeSpotView(spot = {}, imageUrl) {
     durationMin: normalizeDuration(spot.durationMin),
     imageUrl: imageUrl || spot.imageUrl || spot.firstimage || spot.firstImage || spot.thumbnailUrl || '',
   }
-}
-
-function cleanSpotName(name) {
-  return String(name).replace(/\s*\[(유네스코|UNESCO|세계유산)[^\]]*\]\s*/gi, '').trim()
 }
 
 function normalizeDuration(durationMin) {

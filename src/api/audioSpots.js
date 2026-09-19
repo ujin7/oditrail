@@ -1,5 +1,5 @@
 ﻿// 오디오 해설이 있는 관광지 목록과 검색 함수
-import { getAudioUrl } from '../utils/audioUrl'
+import { getAudioUrl } from '../utils/audioUrl.js'
 
 export const AUDIO_SPOTS = [
   // 경주시
@@ -51,35 +51,6 @@ export const AUDIO_SPOTS = [
   { tid: '1312', tlid: '2357', title: '황리단길', area: '경주시' },
   { tid: '3286', tlid: '5005', title: 'MCY 파크', area: '경주시' },
 
-  // 구미시
-  { tid: '368', tlid: '1145', title: '구미 새마을중앙시장', area: '구미시' },
-  { tid: '408', tlid: '1202', title: '금오산올레길', area: '구미시' },
-  { tid: '409', tlid: '1203', title: '선산 주아리숲길', area: '구미시' },
-  { tid: '3511', tlid: '5323', title: '열린관광지 - 구미', area: '구미시' },
-
-  // 안동시
-  { tid: '1124', tlid: '2126', title: '고산정', area: '안동시' },
-  { tid: '2902', tlid: '4487', title: '구룡마을', area: '안동시' },
-  { tid: '1123', tlid: '2125', title: '만휴정', area: '안동시' },
-  { tid: '389', tlid: '1183', title: '병산서원', area: '안동시' },
-  { tid: '3336', tlid: '5054', title: '선성 수상길', area: '안동시' },
-  { tid: '2881', tlid: '4449', title: '안동', area: '안동시' },
-  { tid: '2929', tlid: '4567', title: '안동 관광택시', area: '안동시' },
-  { tid: '2953', tlid: '4608', title: '안동 도산서원', area: '안동시' },
-  { tid: '891', tlid: '1889', title: '안동 이성원', area: '안동시' },
-  { tid: '3692', tlid: '6072', title: '안동 하회마을', area: '안동시' },
-  { tid: '419', tlid: '1213', title: '안동 헛제삿밥', area: '안동시' },
-  { tid: '362', tlid: '1121', title: '안동구시장', area: '안동시' },
-  { tid: '3275', tlid: '4996', title: '안동구시장', area: '안동시' },
-  { tid: '3610', tlid: '5601', title: '안동찜닭 골목', area: '안동시' },
-  { tid: '390', tlid: '1184', title: '안동호', area: '안동시' },
-  { tid: '3514', tlid: '5326', title: '열린관광지 - 안동', area: '안동시' },
-  { tid: '3413', tlid: '5187', title: '조선 역사 여행', area: '안동시' },
-  { tid: '388', tlid: '1182', title: '퇴계오솔길', area: '안동시' },
-  { tid: '45', tlid: '143', title: '하회마을', area: '안동시' },
-  { tid: '2901', tlid: '4483', title: '학가산 석탑', area: '안동시' },
-  { tid: '3411', tlid: '5185', title: '한국의 전통문화', area: '안동시' },
-
 ]
 
 const AUDIO_SPOTS_WITHOUT_URL = new Set([
@@ -98,32 +69,27 @@ const AUDIO_SPOTS_WITHOUT_URL = new Set([
   '386:1180',
   '1318:2372',
   '1312:2357',
-  '368:1145',
-  '408:1202',
-  '409:1203',
-  '1124:2126',
-  '1123:2125',
-  '389:1183',
-  '2953:4608',
-  '891:1889',
-  '419:1213',
-  '362:1121',
-  '390:1184',
-  '388:1182',
 ])
 
 export function findAudioSpot(input) {
   const targets = getSpotNames(input).map(normalize).filter(Boolean)
   if (targets.length === 0) return null
 
+  const exactMatch = AUDIO_SPOTS.find(audioSpot => {
+    const sourceNames = getSpotNames(audioSpot).map(normalize).filter(Boolean)
+    return sourceNames.some(sourceName => targets.some(targetName => sourceName === targetName))
+  })
+
+  if (exactMatch) return exactMatch
+
   return AUDIO_SPOTS.find(audioSpot => {
+    if (isCompositeAudioSpot(audioSpot)) return false
+
     const sourceNames = getSpotNames(audioSpot).map(normalize).filter(Boolean)
 
     return sourceNames.some(sourceName =>
       targets.some(targetName =>
-        sourceName === targetName ||
-        sourceName.includes(targetName) ||
-        targetName.includes(sourceName)
+        isSafePartialMatch(sourceName, targetName)
       )
     )
   }) || null
@@ -178,8 +144,21 @@ function getSpotNames(spot) {
 function normalize(value = '') {
   return String(value)
     .replace(/\[[^\]]*\]/g, '')
-    .replace(/경주시|경주|안동시|안동|구미시|구미/g, '')
+    .replace(/\([^)]*\)/g, '')
+    .replace(/경주시|경주/g, '')
     .replace(/\s/g, '')
     .trim()
     .toLowerCase()
+}
+
+function isCompositeAudioSpot(audioSpot) {
+  const title = audioSpot?.title || ''
+  return /[-–—]/.test(title) || /여행|열린관광지/.test(title)
+}
+
+function isSafePartialMatch(sourceName, targetName) {
+  if (!sourceName || !targetName) return false
+  if (sourceName.length < 4 || targetName.length < 4) return false
+
+  return sourceName.includes(targetName) || targetName.includes(sourceName)
 }

@@ -1,5 +1,6 @@
 import { getImageUrl } from './audioUrl'
 import { logger } from './logger'
+import { getDisplaySpotName } from './spotName'
 
 const KAKAO_SDK_URL = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.6/kakao.min.js'
 const KAKAO_SDK_ID = 'kakao-js-sdk'
@@ -86,7 +87,7 @@ function getKakaoSdk() {
 }
 
 function getShareTitle(trip) {
-  return trip?.title || trip?.spot?.name || 'OdiTrail 여행 코스'
+  return trip?.title || getDisplaySpotName(trip?.spot?.name || 'OdiTrail 여행 코스', trip?.spot?.area)
 }
 
 function getShareDescription(trip) {

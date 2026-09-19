@@ -76,7 +76,9 @@ function getMediaUrl(value, keys, keyPredicate, valuePredicate, normalize) {
   if (!value) return ''
   if (typeof value === 'string') return valuePredicate(value) ? normalize(value) : ''
 
-  const directValue = keys.map(key => value?.[key]).find(isNonEmptyString)
+  const directValue = keys.map(key => value?.[key]).find(candidate =>
+    isNonEmptyString(candidate) && valuePredicate(candidate)
+  )
 
   if (isNonEmptyString(directValue)) return normalize(directValue)
 
@@ -118,7 +120,7 @@ function isLikelyImageUrlKey(key) {
 }
 
 function isLikelyPlayableUrl(value) {
-  return /^https?:\/\//i.test(value) || /\.(mp3|m4a|wav|ogg)(\?|$)/i.test(value)
+  return /\.(mp3|m4a|wav|ogg)(\?|$)/i.test(value)
 }
 
 function isLikelyImageUrl(value) {

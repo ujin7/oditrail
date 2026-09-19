@@ -1,6 +1,6 @@
 import SpotSelectItem from './SpotSelectItem'
 
-export default function SpotList({ spots = [], selected = [], onToggle, onSelect, imageUrl }) {
+export default function SpotList({ spots = [], selected = [], onPreview, onToggle, onSelect, imageUrl, regionName }) {
   const selectedIds = new Set(selected.map(String))
 
   return (
@@ -17,9 +17,11 @@ export default function SpotList({ spots = [], selected = [], onToggle, onSelect
           key={getSpotId(spot)}
           spot={spot}
           selected={selectedIds.has(getSpotId(spot))}
+          onPreview={onPreview}
           onToggle={onToggle}
           onSelect={onSelect}
           imageUrl={imageUrl}
+          regionName={regionName}
         />
       ))}
     </div>

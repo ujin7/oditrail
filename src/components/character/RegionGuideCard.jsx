@@ -99,24 +99,6 @@ function getRegionExperienceCopy(character, region) {
     }
   }
 
-  if (character.id === 'andong-hahoe') {
-    return {
-      headline: '이야기가 살아있는 안동으로 떠나요',
-      description: '전통과 사람의 이야기를 하회가 따뜻하게 들려드릴게요.',
-      tags: ['전통문화 여행', '골목 이야기', '맛있는 안동'],
-      cta: '하회와 이야기 여행',
-    }
-  }
-
-  if (character.id === 'gumi-dori') {
-    return {
-      headline: '자연과 숨은 매력을 발견해요',
-      description: '구미의 새로운 모습을 도리와 함께 천천히 찾아볼까요?',
-      tags: ['자연 힐링', '숨은 명소', '로컬 여행'],
-      cta: '도리와 숨은 구미 발견',
-    }
-  }
-
   return {
     headline: `${regionName}의 이야기를 들어볼까요?`,
     description: `${character.name}이 오늘 걷기 좋은 길을 안내해드릴게요.`,

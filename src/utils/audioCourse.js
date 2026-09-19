@@ -32,6 +32,7 @@ export function createSelectedSpotPayload(spot, regionName) {
     areaCd: spot.areaCd,
     signguCd: spot.signguCd,
     hasAudio: !!spot.hasAudio,
+    audioSpot: spot.hasAudio ? spot.audioSpot || findAudioSpot(spot.tAtsNm) : null,
     ...pickCoordinateFields(spot),
   }
 }
@@ -66,4 +67,3 @@ function shouldPreferUniqueSpot(nextItem, currentItem) {
 
   return false
 }
-

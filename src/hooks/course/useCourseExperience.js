@@ -31,7 +31,7 @@ export function useCourseExperience(item) {
 
       const experience = await findExperienceContentFromDB(item.rlteTatsNm)
       if (!ignore) {
-        setDbExperience(experience)
+        setDbExperience(isExperienceMatch(item.rlteTatsNm, experience) ? experience : null)
         setLoading(false)
       }
     }
@@ -53,11 +53,38 @@ export function useCourseExperience(item) {
   }
 }
 
+function isExperienceMatch(spotName, experience) {
+  if (!experience) return false
+
+  const targetName = normalizeName(spotName)
+  const experienceNames = [experience.title, experience.api_title]
+    .map(normalizeName)
+    .filter(Boolean)
+
+  return experienceNames.some(name =>
+    name === targetName ||
+    (name.length >= 4 && targetName.includes(name)) ||
+    (targetName.length >= 4 && name.includes(targetName))
+  )
+}
+
+function normalizeName(value = '') {
+  return String(value)
+    .replace(/\[[^\]]*\]/g, '')
+    .replace(/\([^)]*\)/g, '')
+    .replace(/경주시|경주/g, '')
+    .replace(/\s/g, '')
+    .trim()
+    .toLowerCase()
+}
+
 function createCourseItemDetails(item, experience) {
   if (item?.isLocalSearchFallback) {
     return {
       intro: `${item.rlteTatsNm}은 주변 장소 자동 검색이 필요한 일정입니다.`,
       story: '',
+      ttsRate: null,
+      ttsPitch: null,
       mission: '',
       question: '',
     }
@@ -67,6 +94,8 @@ function createCourseItemDetails(item, experience) {
     return {
       intro: `${item.rlteTatsNm}은 카카오 로컬에서 찾은 ${isMealItem(item) ? '주변 식사 장소' : '주변 카페'}입니다.`,
       story: '',
+      ttsRate: null,
+      ttsPitch: null,
       mission: '',
       question: '',
     }
@@ -76,6 +105,8 @@ function createCourseItemDetails(item, experience) {
     return {
       intro: '여행 중 잠시 쉬어가는 식사 시간입니다.',
       story: '',
+      ttsRate: null,
+      ttsPitch: null,
       mission: '',
       question: '',
     }
@@ -85,6 +116,8 @@ function createCourseItemDetails(item, experience) {
     return {
       intro: '다음 장소로 이동하기 전 잠시 쉬어가는 시간입니다.',
       story: '',
+      ttsRate: null,
+      ttsPitch: null,
       mission: '',
       question: '',
     }
@@ -92,7 +125,9 @@ function createCourseItemDetails(item, experience) {
 
   return {
     intro: experience?.intro || '',
-    story: experience?.story || '',
+    story: experience?.script || experience?.story || '',
+    ttsRate: experience?.tts_rate,
+    ttsPitch: experience?.tts_pitch,
     mission: experience?.mission || '',
     question: experience?.question || '',
   }

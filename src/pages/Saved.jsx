@@ -8,6 +8,7 @@ import { shareTripToKakao } from '../utils/kakaoShare'
 import { hasReflection } from '../utils/reflection'
 import { getShareTripErrorMessage, makeSharedTripUrl } from '../utils/shareTrip'
 import { createSharedTrip } from '../utils/sharedTrips'
+import { getDisplayCourseItemName } from '../utils/spotName'
 import { getCourseItemTone, getSummaryItemLabel, getTripDisplaySummary, getTripSpots } from '../utils/tripSummary'
 
 export default function Saved() {
@@ -305,7 +306,7 @@ function getSavedCourseItemKey(item, index) {
 }
 
 function getSavedCourseItemName(item) {
-  return item?.name || item?.rlteTatsNm || '이름 없는 장소'
+  return getDisplayCourseItemName(item) || '이름 없는 장소'
 }
 function MiniStat({ label, value }) {
   return (

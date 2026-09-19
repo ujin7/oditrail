@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { AUDIO_SPOTS, findAudioSpot } from '../../api/audioSpots'
 import { getAudioStories } from '../../api/tourApi'
 import { getAudioUrl, getImageUrl, getPlayableAudioItems } from '../../utils/audioUrl'
-import { getErrorMessage, isRateLimitError, logHandledError, withFallback } from '../../utils/errors'
+import { getErrorMessage, logHandledError } from '../../utils/errors'
 import { logger } from '../../utils/logger'
 import {
   getSessionStorage,
@@ -13,7 +13,7 @@ import {
 
 const NO_AUDIO = 'NO_AUDIO'
 const AUDIO_CACHE_TTL = 1000 * 60 * 60
-const AUDIO_CACHE_PREFIX = 'officialAudio:v6:'
+const AUDIO_CACHE_PREFIX = 'officialAudio:v7:'
 const audioRequestCache = new Map()
 
 export function useOfficialAudio({ item, spotKey, enabled, displayTitle }) {
@@ -84,8 +84,11 @@ export function useOfficialAudio({ item, spotKey, enabled, displayTitle }) {
 function getMatchedAudioSpot(spot, experienceContent) {
   const matchName = getAudioKeyword(spot, experienceContent)
   const normalizedMatchName = normalizeSpotName(matchName)
+  const storedAudioSpot = isStoredAudioSpotUsable(spot?.audioSpot, normalizedMatchName)
+    ? spot.audioSpot
+    : null
 
-  return spot?.audioSpot ||
+  return storedAudioSpot ||
     AUDIO_SPOTS.find(item => normalizeSpotName(item.title) === normalizedMatchName) ||
     findAudioSpot(matchName)
 }
@@ -169,42 +172,15 @@ async function fetchOfficialAudioResult({ cacheKey, spot, spotKey }) {
     tlid: matchedAudioSpot.tlid,
     langCode: 'ko',
   })
-  let nextStories = stories || []
-  let playableStories = getPlayableAudioItems(nextStories)
-  let url = getAudioUrl(playableStories[0])
-  let canCacheNoAudio = true
-
-  if (!url) {
-    const fallbackResult = await withFallback(async () => {
-      logger.debug('storyBasedList 오디오 없음 - keyword 재검색:', spotKey)
-      const fallbackStories = await getAudioStories({ keyword: spotKey, langCode: 'ko' })
-      return { stories: fallbackStories || [], error: null }
-    }, error => ({ stories: [], error }), '공식 오디오 키워드 재검색 실패')
-
-    if (fallbackResult.error) {
-      canCacheNoAudio = false
-      if (isRateLimitError(fallbackResult.error)) {
-        return {
-          stories: nextStories,
-          url: '',
-          error: '공식 오디오를 불러오지 못했습니다.',
-        }
-      }
-    } else {
-      nextStories = fallbackResult.stories
-      playableStories = getPlayableAudioItems(nextStories)
-      url = getAudioUrl(playableStories[0])
-    }
-  }
+  const nextStories = stories || []
+  const playableStories = getPlayableAudioItems(nextStories)
+  const url = getAudioUrl(playableStories[0])
 
   logger.debug('audio stories:', nextStories)
   logger.debug('officialAudioUrl:', url)
 
   const result = { stories: playableStories.length ? playableStories : nextStories, url, error: '' }
-
-  if (url || canCacheNoAudio) {
-    writeAudioCache(cacheKey, url ? result : NO_AUDIO)
-  }
+  writeAudioCache(cacheKey, url ? result : NO_AUDIO)
 
   return result
 }
@@ -243,4 +219,9 @@ function getStoryIdentity(story) {
 
 function normalizeSpotName(value = '') {
   return value.replace(/\s/g, '').trim()
+}
+
+function isStoredAudioSpotUsable(audioSpot, normalizedMatchName) {
+  if (!audioSpot || !normalizedMatchName) return false
+  return normalizeSpotName(audioSpot.title) === normalizedMatchName
 }

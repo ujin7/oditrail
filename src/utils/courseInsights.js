@@ -1,10 +1,12 @@
 import { findPlayableAudioSpot } from '../api/audioSpots'
 import { formatDateYmd } from './congestion'
+import { getDisplaySpotName } from './spotName'
 
 export function createCongestionInsight({ date, spot, spotItems }) {
   if (date?.cnctrRate === undefined) return null
 
   const targetName = date?.tAtsNm || spot?.name
+  const displayTargetName = getDisplaySpotName(targetName, spot?.area)
   const rates = spotItems
     .filter(item => item.tAtsNm === targetName)
     .map(item => Number(item.cnctrRate))
@@ -22,7 +24,7 @@ export function createCongestionInsight({ date, spot, spotItems }) {
       averageRate,
       savedRate,
       title: `평균 대비 ${savedRate}%p 여유로운 일정이에요`,
-      description: `${targetName}의 예측 평균 혼잡도는 ${averageRate}%이고, 선택한 날짜는 ${currentRate}%입니다. 붐빔을 피해서 더 편하게 둘러볼 수 있어요.`,
+      description: `${displayTargetName}의 예측 평균 혼잡도는 ${averageRate}%이고, 선택한 날짜는 ${currentRate}%입니다. 붐빔을 피해서 더 편하게 둘러볼 수 있어요.`,
     }
   }
 
@@ -32,7 +34,7 @@ export function createCongestionInsight({ date, spot, spotItems }) {
       averageRate,
       savedRate,
       title: '평균과 비슷한 혼잡도의 일정이에요',
-      description: `${targetName}의 예측 평균 혼잡도와 선택한 날짜의 혼잡도가 비슷합니다. 코스는 오디오 해설과 주변 동선을 중심으로 구성했어요.`,
+      description: `${displayTargetName}의 예측 평균 혼잡도와 선택한 날짜의 혼잡도가 비슷합니다. 코스는 오디오 해설과 주변 동선을 중심으로 구성했어요.`,
     }
   }
 
@@ -41,7 +43,7 @@ export function createCongestionInsight({ date, spot, spotItems }) {
     averageRate,
     savedRate,
     title: `평균보다 ${Math.abs(savedRate)}%p 붐빌 수 있어요`,
-    description: `${targetName}의 예측 평균 혼잡도는 ${averageRate}%이고, 선택한 날짜는 ${currentRate}%입니다. 오래 머무르기보다 핵심 장소 중심으로 가볍게 둘러보는 흐름을 추천해요.`,
+    description: `${displayTargetName}의 예측 평균 혼잡도는 ${averageRate}%이고, 선택한 날짜는 ${currentRate}%입니다. 오래 머무르기보다 핵심 장소 중심으로 가볍게 둘러보는 흐름을 추천해요.`,
   }
 }
 
@@ -49,7 +51,7 @@ export function getRecommendationReasons({ course, date, spot }) {
   const audioCount = course.filter(item => findPlayableAudioSpot(item.rlteTatsNm)).length
   const courseCount = course.length
   const hasDateCongestion = date?.cnctrRate !== undefined
-  const spotName = spot?.name || '선택한 관광지'
+  const spotName = getDisplaySpotName(spot?.name, spot?.area) || '선택한 관광지'
   const formattedDate = formatDateYmd(date?.baseYmd)
   const reasons = [
     hasDateCongestion
@@ -69,7 +71,7 @@ export function getRecommendationReasons({ course, date, spot }) {
 
   if (spot?.auxiliarySpot) {
     reasons.push({
-      title: `${spot.auxiliarySpot.name}도 여정 안에 담았어요`,
+      title: `${getDisplaySpotName(spot.auxiliarySpot.name, spot?.area)}도 여정 안에 담았어요`,
       description: '오디오 해설을 들을 수 있는 중심 코스를 유지하면서, 직접 고른 관광지도 함께 들를 수 있게 구성했습니다.',
       dotClass: 'bg-amber-500',
     })

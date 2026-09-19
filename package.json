@@ -8,6 +8,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "generate:audio-spots": "node scripts/generate-audio-spots.mjs",
+    "generate:official-audio-doc": "node scripts/generate-official-audio-doc.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

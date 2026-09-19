@@ -10,6 +10,7 @@ import SpotNoticeBanner from '../components/spot/SpotNoticeBanner'
 import { getRegionCharacter } from '../data/regionCharacters'
 import { useTripStore } from '../stores/tripStore'
 import { getErrorMessage } from '../utils/errors'
+import { getDisplaySpotName } from '../utils/spotName'
 
 export default function SpotDateSelect() {
   const navigate = useNavigate()
@@ -24,6 +25,7 @@ export default function SpotDateSelect() {
   const selectedSpots = selectedSpot?.selectedSpots || []
   const centerSpot = normalizeCenterSpot(selectedSpot)
   const bestDate = getBestDate(calendar)
+  const selectedSpotName = getDisplaySpotName(selectedSpot?.name, selectedRegion?.name)
 
   const loadCalendar = useCallback(async () => {
     if (!selectedSpot?.areaCd || !selectedSpot?.signguCd || !selectedSpot?.name) {
@@ -100,19 +102,19 @@ export default function SpotDateSelect() {
             <div className="mb-4">
               <CharacterGuide
                 character={character}
-                message={`${selectedSpot.name}을 중심으로 날짜를 골라볼게요. 선택한 장소들은 코스 후보로 함께 반영할게요.`}
+                message={`${selectedSpotName}을 중심으로 날짜를 골라볼게요. 선택한 장소들은 코스 후보로 함께 반영할게요.`}
                 mood="guide"
               />
             </div>
 
             <section className="mb-4 rounded-2xl border border-gray-100 bg-white px-5 py-4 shadow-sm lg:hidden">
               <p className="text-xs font-semibold text-gray-400">선택한 코스 후보</p>
-              <h2 className="mt-1 text-lg font-black text-gray-900">{selectedSpot.name}</h2>
+              <h2 className="mt-1 text-lg font-black text-gray-900">{selectedSpotName}</h2>
               {selectedSpots.length > 0 && (
                 <div className="mt-3 flex flex-wrap gap-2">
                   {selectedSpots.map(spot => (
                     <span key={spot.name} className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
-                      {spot.name}
+                      {getDisplaySpotName(spot.name, selectedRegion?.name)}
                     </span>
                   ))}
                 </div>
@@ -149,7 +151,7 @@ export default function SpotDateSelect() {
           <aside className="hidden lg:sticky lg:top-28 lg:block">
             <div className="rounded-[28px] border border-gray-100 bg-white p-6 shadow-sm">
               <p className="text-xs font-black text-emerald-700">날짜 선택 요약</p>
-              <h2 className="mt-2 text-2xl font-black text-gray-950">{selectedSpot.name}</h2>
+              <h2 className="mt-2 text-2xl font-black text-gray-950">{selectedSpotName}</h2>
               <p className="mt-2 text-sm font-semibold leading-relaxed text-gray-500">
                 혼잡도가 낮은 날짜를 고르면 선택한 장소들을 하루 코스로 묶어드려요.
               </p>
@@ -158,7 +160,7 @@ export default function SpotDateSelect() {
                 <div className="mt-5 flex flex-wrap gap-2">
                   {selectedSpots.map(spot => (
                     <span key={spot.name} className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
-                      {spot.name}
+                      {getDisplaySpotName(spot.name, selectedRegion?.name)}
                     </span>
                   ))}
                 </div>

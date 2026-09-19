@@ -2,9 +2,9 @@ import { readFile } from 'node:fs/promises'
 
 const BASE_URL = 'https://apis.data.go.kr/B551011/Odii/storyBasedList'
 const DEFAULT_TARGET = {
-  title: '경주 교촌한옥마을 - 월정교 - 남산자락도로',
-  tid: '3711', 
-  tlid: '6160',
+  title: '경주 무열왕릉, 태종 무열왕릉비',
+  tid: '14', 
+  tlid: '46',
 }
 
 const serviceKey = process.env.VITE_TOUR_API_KEY || await readEnvValue('VITE_TOUR_API_KEY')

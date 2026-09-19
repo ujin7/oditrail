@@ -25,6 +25,7 @@ import {
 } from '../utils/course'
 import { useTripStore } from '../stores/tripStore'
 import { getRegionCharacter } from '../data/regionCharacters'
+import { getDisplaySpotName } from '../utils/spotName'
 
 export default function CourseSpotDetail() {
   const navigate = useNavigate()
@@ -52,7 +53,7 @@ export default function CourseSpotDetail() {
   const courseAnswer = useCourseAnswer(item, selectedSpot, selectedDate)
   const categoryLabel = content?.category || getCourseCategoryLabel(item?.rlteCtgryLclsNm)
   const displayRegion = content?.region || selectedSpot?.area || item?.rlteCtgryMclsNm
-  const displayTitle = content?.title || item?.rlteTatsNm
+  const displayTitle = getDisplaySpotName(content?.title || item?.rlteTatsNm, selectedSpot?.area)
   const canShowOfficialAudio = Boolean(item && !item.isScheduleSlot && !isMealItem(item) && !isRestItem(item))
   const isLocalPlace = Boolean(item?.isLocalPlace)
   const isLocalSearchFallback = Boolean(item?.isLocalSearchFallback)
@@ -122,8 +123,12 @@ export default function CourseSpotDetail() {
   useEffect(() => stopSpeaking, [])
 
   function handleSpeakStory() {
-    if (!details.story) return
-    speakText(details.story)
+    const script = makeDeviceTtsScript(displayTitle, details.story)
+    if (!script) return
+    speakText(script, {
+      rate: details.ttsRate,
+      pitch: details.ttsPitch,
+    })
     setSpeaking(true)
   }
 
@@ -193,9 +198,20 @@ export default function CourseSpotDetail() {
               isLocalSearchFallback={isLocalSearchFallback}
             />
 
+            {(isLocalPlace || isLocalSearchFallback) && <LocalPlaceInfo item={item} />}
+
             <CourseIntroCard intro={details.intro} badges={badges} />
 
-            {(isLocalPlace || isLocalSearchFallback) && <LocalPlaceInfo item={item} />}
+            <ExperienceStorySection
+              character={character}
+              displayTitle={displayTitle}
+              story={details.story}
+              speaking={speaking}
+              isOpen={isStoryOpen}
+              onSpeak={handleSpeakStory}
+              onStop={handleStop}
+              onToggleOpen={() => setIsStoryOpen(prev => !prev)}
+            />
 
             {canShowOfficialAudio && (
               <OfficialAudioSection
@@ -209,16 +225,6 @@ export default function CourseSpotDetail() {
                 fallbackScript={officialAudio.officialStory?.script}
               />
             )}
-
-            <ExperienceStorySection
-              character={character}
-              story={details.story}
-              speaking={speaking}
-              isOpen={isStoryOpen}
-              onSpeak={handleSpeakStory}
-              onStop={handleStop}
-              onToggleOpen={() => setIsStoryOpen(prev => !prev)}
-            />
 
             <MissionSection
               character={character}
@@ -305,4 +311,10 @@ function hasCourseChanged(previousCourse = [], nextCourse = []) {
       previous?.isLocalPlace !== item?.isLocalPlace ||
       previous?.isLocalSearchFallback !== item?.isLocalSearchFallback
   })
+}
+
+function makeDeviceTtsScript(title, story) {
+  return [title, story]
+    .filter(value => String(value || '').trim())
+    .join('\n\n')
 }

@@ -3,6 +3,7 @@ import { PageContent, PageHeader, PageShell } from '../components/layout'
 import { getUserDisplayName, useKakaoAuth } from '../hooks/useKakaoAuth'
 import { useTripStore } from '../stores/tripStore'
 import { formatDateYmd } from '../utils/congestion'
+import { getDisplaySpotName } from '../utils/spotName'
 import { getTripDisplaySummary } from '../utils/tripSummary'
 
 export default function My() {
@@ -18,6 +19,10 @@ export default function My() {
   const progressPercent = currentCourse.length ? Math.round((progressCount / currentCourse.length) * 100) : 0
   const isCurrentTripComplete = Boolean(currentTrip?.completedAt)
   const { authError, isAuthLoading, loginWithKakao, logout, session } = useKakaoAuth('/my')
+  const currentTripTitle = getDisplaySpotName(
+    currentTrip?.spot?.name || currentCourse[currentIndex]?.rlteTatsNm || 'OdiTrail 여행',
+    currentTrip?.spot?.area
+  )
 
   function handleCurrentTripAction() {
     if (!currentCourse.length) return
@@ -56,7 +61,7 @@ export default function My() {
                   {isCurrentTripComplete ? '완료한 여행' : '진행 중인 여행'}
                 </p>
                 <h3 className="mt-2 text-xl font-black text-gray-950">
-                  {currentTrip.spot?.name || currentCourse[currentIndex]?.rlteTatsNm || 'OdiTrail 여행'}
+                  {currentTripTitle}
                 </h3>
                 <p className="mt-1 text-sm font-semibold text-gray-400">
                   {getCurrentTripMeta(currentTrip)}
