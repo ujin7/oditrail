@@ -12,7 +12,7 @@ import { getRegionCharacter } from '../data/regionCharacters'
 import { useTripStore } from '../stores/tripStore'
 import { createSelectedSpotPayload, getAudioCenterSpots, getUniqueSpots } from '../utils/audioCourse'
 import { getErrorMessage, withFallback } from '../utils/errors'
-import { findExperienceContentFromDB } from '../utils/experience'
+import { findExperienceContentFromDB, getExperienceContentsByRegionFromDB } from '../utils/experience'
 import { getDisplaySpotName } from '../utils/spotName'
 
 // 관광지 선택 페이지 컴포넌트
@@ -72,9 +72,14 @@ export default function SpotSelect() {
   // 오디오 중심 관광지가 없는 경우 loadFallbackCenterSpots를 호출하여 다른 지역의 오디오 해설 코스를 불러옵니다.
   const loadRegion = useCallback(async () => {
     try {
-      const currentItems = await getSpotList({ areaCd: region.areaCd, signguCd: region.signguCd })
-      const currentSpots = getUniqueSpots(currentItems).filter(spot => spot.hasAudio)
-      const localCenterSpots = getAudioCenterSpots(currentItems).map(candidate => ({
+      const [currentItems, dbContents] = await Promise.all([
+        getSpotList({ areaCd: region.areaCd, signguCd: region.signguCd }),
+        getExperienceContentsByRegionFromDB(region.name),
+      ])
+      const currentSpots = dbContents.length > 0
+        ? createDbSpotList(dbContents, currentItems, region)
+        : getUniqueSpots(currentItems).filter(spot => spot.hasAudio)
+      const localCenterSpots = currentSpots.filter(spot => spot.hasAudio).map(candidate => ({
         ...candidate,
         regionName: region.name,
         areaCd: region.areaCd,
@@ -161,9 +166,11 @@ export default function SpotSelect() {
 
   async function handleOpenPreview(spot) {
     setPreviewSpot(spot)
-    setPreviewExperience(null)
+    setPreviewExperience(spot.experienceContent || null)
     setPreviewError('')
-    setPreviewLoading(true)
+    setPreviewLoading(!spot.experienceContent)
+
+    if (spot.experienceContent) return
 
     try {
       const experience = await findExperienceContentFromDB(spot.tAtsNm || spot.name)
@@ -353,4 +360,94 @@ function getSpotId(spot = {}) {
 
 function getSpotDisplayName(spot, regionName) {
   return getDisplaySpotName(spot?.tAtsNm || spot?.name || '', regionName)
+}
+
+function createDbSpotList(contents = [], tourItems = [], region) {
+  const tourSpots = getUniqueSpots(tourItems)
+
+  return contents
+    .map(content => {
+      const tourSpot = findMatchingTourSpot(content, tourSpots)
+      const title = content.title || content.spot_name || content.api_title
+      const apiTitle = content.api_title || title
+      const hasAudio = Boolean(
+        content.has_official_audio ||
+        content.audio_url ||
+        content.script ||
+        content.story ||
+        content.tts_script
+      )
+
+      return {
+        ...tourSpot,
+        id: content.id || content.spot_id || title,
+        tAtsCd: content.id || content.spot_id || tourSpot?.tAtsCd || title,
+        tAtsNm: title,
+        name: title,
+        api_title: apiTitle,
+        category: content.category || tourSpot?.rlteCtgryLclsNm || '관광지',
+        rlteCtgryLclsNm: content.category || tourSpot?.rlteCtgryLclsNm || '관광지',
+        rlteCtgryMclsNm: region.name,
+        area: region.name,
+        regionName: region.name,
+        areaCd: region.areaCd,
+        signguCd: region.signguCd,
+        lat: content.lat ?? tourSpot?.lat,
+        lng: content.lng ?? tourSpot?.lng,
+        mapY: content.lat ?? tourSpot?.mapY,
+        mapX: content.lng ?? tourSpot?.mapX,
+        imageUrl: content.image_url || content.thumbnail_url || tourSpot?.firstimage || '',
+        thumbnailUrl: content.thumbnail_url || content.image_url || tourSpot?.firstimage || '',
+        sortOrder: content.sort_order ?? 0,
+        cnctrRate: tourSpot?.cnctrRate,
+        baseYmd: tourSpot?.baseYmd,
+        hasAudio,
+        audioSpot: makeAudioSpot(content, region),
+        experienceContent: content,
+      }
+    })
+    .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0) || a.tAtsNm.localeCompare(b.tAtsNm, 'ko'))
+}
+
+function makeAudioSpot(content, region) {
+  if (!content.odii_tid || !content.odii_tlid) return null
+
+  return {
+    tid: content.odii_tid,
+    tlid: content.odii_tlid,
+    title: content.api_title || content.title,
+    area: region.name,
+  }
+}
+
+function findMatchingTourSpot(content, tourSpots = []) {
+  const names = [content.title, content.api_title]
+    .map(normalizeComparableName)
+    .filter(Boolean)
+
+  if (names.length === 0) return null
+
+  return tourSpots.find(spot => {
+    const tourNames = [spot.tAtsNm, spot.name, spot.title]
+      .map(normalizeComparableName)
+      .filter(Boolean)
+
+    return tourNames.some(tourName =>
+      names.some(name =>
+        tourName === name ||
+        (tourName.length >= 4 && name.includes(tourName)) ||
+        (name.length >= 4 && tourName.includes(name))
+      )
+    )
+  }) || null
+}
+
+function normalizeComparableName(value = '') {
+  return String(value)
+    .replace(/\[[^\]]*\]/g, '')
+    .replace(/\([^)]*\)/g, '')
+    .replace(/경주시|경주/g, '')
+    .replace(/[^\p{L}\p{N}]/gu, '')
+    .trim()
+    .toLowerCase()
 }
