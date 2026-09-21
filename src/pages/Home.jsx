@@ -115,7 +115,7 @@ export default function Home() {
                 <div className="mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-xl font-black text-amber-700 shadow-sm">
                   일
                 </div>
-                <p className="mb-3 text-xs font-black text-amber-700">혼잡도 기반 추천</p>
+                <p className="mb-3 text-xs font-black text-amber-700">날짜 기반 추천</p>
                 <h3 className="text-balance-ko mb-3 text-2xl font-black leading-tight text-gray-950 lg:text-3xl">날짜로 선택</h3>
                 <p className="text-pretty-ko text-sm font-semibold leading-relaxed text-gray-600 lg:text-base">
                   여행 날짜가 먼저 정해졌다면, 그날 경주에서 오디오 해설이 있는 덜 붐비는 장소를 추천받아보세요.
@@ -133,7 +133,7 @@ export default function Home() {
         <div className="rounded-3xl bg-emerald-50 px-5 py-5 lg:px-8 lg:py-6">
           <p className="mb-3 text-xs font-black text-emerald-700">OdiTrail에서 할 수 있는 것</p>
           <div className="grid gap-2 lg:grid-cols-3">
-            <p className="text-sm font-semibold text-emerald-700">경주 관광지 혼잡도 추천</p>
+            <p className="text-sm font-semibold text-emerald-700">경주 관광지 추천</p>
             <p className="text-sm font-semibold text-emerald-700">경주 하루 코스 자동 생성</p>
             <p className="text-sm font-semibold text-emerald-700">라온의 오디오 해설과 여행 기록</p>
           </div>

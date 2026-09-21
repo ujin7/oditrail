@@ -108,7 +108,7 @@ export default function My() {
               <p className="text-sm font-black text-gray-900">나의 여행 취향</p>
               <div className="mt-4 flex flex-col gap-3">
                 <PreferenceRow label="자주 남긴 감정" value={stats.favoriteMood || '아직 기록이 없어요'} />
-                <PreferenceRow label="많이 걸은 지역" value={stats.favoriteRegion || '여행을 저장하면 보여드려요'} />
+                <PreferenceRow label="많이 걸은 경주 코스" value={stats.favoriteRegion || '여행을 저장하면 보여드려요'} />
                 <PreferenceRow label="기억에 남긴 장소" value={stats.favoriteSpot || '감정 기록에서 남길 수 있어요'} />
               </div>
             </section>
@@ -175,7 +175,7 @@ export default function My() {
                 </button>
                 <div className="rounded-2xl bg-gray-50 px-4 py-3">
                   <p className="text-xs font-bold text-gray-400">OdiTrail</p>
-                  <p className="mt-1 text-sm font-black text-gray-800">지역 캐릭터와 함께 걷는 오디오 여행</p>
+                  <p className="mt-1 text-sm font-black text-gray-800">라온과 함께 걷는 경주 오디오 여행</p>
                 </div>
               </div>
             </section>

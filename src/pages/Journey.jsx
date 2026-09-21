@@ -168,7 +168,7 @@ function EmptyJourney({ onDateSearch, onRegionSelect }) {
           onClick={onRegionSelect}
           className="w-full bg-white border border-gray-200 text-gray-600 px-5 py-3 rounded-xl font-bold text-sm"
         >
-          지역으로 여행 시작하기
+          경주 여행 시작하기
         </button>
       </div>
     </div>

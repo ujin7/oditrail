@@ -127,7 +127,7 @@ function normalizeSpotView(spot = {}, imageUrl, regionName) {
     id: String(spot.id || spot.tAtsCd || spot.tAtsNm || name),
     name: getDisplaySpotName(name, regionName || spot.regionName || spot.areaNm || spot.signguNm),
     category,
-    categoryLabel: category || '지역 관광지',
+    categoryLabel: category || '경주 관광지',
     hasAudio: Boolean(spot.hasAudio || spot.audioSpot),
     isUnesco: Boolean(spot.isUnesco || spot.unesco || name.includes('유네스코') || name.includes('세계유산')),
     durationMin: normalizeDuration(spot.durationMin),

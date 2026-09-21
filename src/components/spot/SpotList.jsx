@@ -8,7 +8,7 @@ export default function SpotList({ spots = [], selected = [], onPreview, onToggl
       {spots.length === 0 && (
         <div className="rounded-2xl border border-gray-100 bg-gray-50 px-5 py-6 text-center lg:col-span-2">
           <p className="text-gray-600 font-semibold">관광지 데이터를 찾지 못했습니다.</p>
-          <p className="text-gray-400 text-sm mt-1">다른 지역을 선택해보세요.</p>
+          <p className="text-gray-400 text-sm mt-1">잠시 후 다시 시도하거나 홈에서 경주 여행을 다시 시작해보세요.</p>
         </div>
       )}
 

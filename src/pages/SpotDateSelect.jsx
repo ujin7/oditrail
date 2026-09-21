@@ -92,7 +92,7 @@ export default function SpotDateSelect() {
     <div className="min-h-dvh pb-[calc(5rem+env(safe-area-inset-bottom))] lg:mx-auto lg:max-w-[1440px] lg:px-8 lg:py-8 lg:pb-12">
       <GreenPageHeader
         title="날짜 선택"
-        description="혼잡도가 낮은 날을 고르면 코스를 만들어드려요."
+        description="여행 날짜를 고르면 경주 코스를 만들어드려요."
         backLabel="관광지 다시 선택"
         onBack={() => navigate('/spot-select')}
       />
@@ -124,8 +124,8 @@ export default function SpotDateSelect() {
 
             {calendar.length === 0 && (
               <SpotNoticeBanner
-                title="선택 가능한 날짜가 없습니다."
-                body="혼잡도 데이터가 없는 관광지는 원하는 날짜를 직접 선택할 수 있어요."
+                title="혼잡도 데이터 없이 날짜를 선택해요."
+                body="이 관광지는 날짜별 혼잡도 정보가 부족해요. 원하는 날짜를 고르면 코스를 만들어드릴게요."
               />
             )}
 
@@ -155,7 +155,7 @@ export default function SpotDateSelect() {
               <h2 className="mt-2 text-2xl font-black text-gray-950">{selectedSpotName}</h2>
               <p className="mt-2 text-sm font-semibold leading-relaxed text-gray-500">
                 {hasCongestionData
-                  ? '혼잡도가 낮은 날짜를 고르면 선택한 장소들을 하루 코스로 묶어드려요.'
+                  ? '혼잡도 정보를 참고해 선택한 장소들을 하루 코스로 묶어드려요.'
                   : '원하는 날짜를 고르면 선택한 장소들을 하루 코스로 묶어드려요.'}
               </p>
 

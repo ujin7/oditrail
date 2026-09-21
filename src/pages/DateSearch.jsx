@@ -98,7 +98,7 @@ export default function DateSearch() {
     <div className="min-h-dvh pb-[calc(5rem+env(safe-area-inset-bottom))] lg:mx-auto lg:max-w-7xl lg:px-8 lg:py-8 lg:pb-12">
       <GreenPageHeader
         title="날짜로 찾기"
-        description="혼잡도가 낮고 오디오 해설이 있는 관광지를 중심으로 추천합니다."
+        description="선택한 날짜에 걷기 좋은 경주 관광지를 추천합니다."
         backLabel="홈으로"
         onBack={() => navigate('/')}
       />

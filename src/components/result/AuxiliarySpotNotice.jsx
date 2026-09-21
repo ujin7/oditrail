@@ -5,7 +5,7 @@ export default function AuxiliarySpotNotice() {
         선택한 관광지는 보조 방문지로 포함했어요.
       </p>
       <p className="text-xs text-amber-700 mt-1">
-        코스는 연관 관광지 API를 기반으로 구성하고, 부족한 경우 같은 지역 관광지로 보충합니다.
+        코스는 연관 관광지 API를 기반으로 구성하고, 부족한 경우 경주 관광지로 보충합니다.
       </p>
     </div>
   )
