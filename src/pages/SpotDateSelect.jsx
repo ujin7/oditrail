@@ -25,6 +25,7 @@ export default function SpotDateSelect() {
   const selectedSpots = selectedSpot?.selectedSpots || []
   const centerSpot = normalizeCenterSpot(selectedSpot)
   const bestDate = getBestDate(calendar)
+  const hasCongestionData = calendar.some(hasValidCongestionRate)
   const selectedSpotName = getDisplaySpotName(selectedSpot?.name, selectedRegion?.name)
 
   const loadCalendar = useCallback(async () => {
@@ -153,7 +154,9 @@ export default function SpotDateSelect() {
               <p className="text-xs font-black text-emerald-700">날짜 선택 요약</p>
               <h2 className="mt-2 text-2xl font-black text-gray-950">{selectedSpotName}</h2>
               <p className="mt-2 text-sm font-semibold leading-relaxed text-gray-500">
-                혼잡도가 낮은 날짜를 고르면 선택한 장소들을 하루 코스로 묶어드려요.
+                {hasCongestionData
+                  ? '혼잡도가 낮은 날짜를 고르면 선택한 장소들을 하루 코스로 묶어드려요.'
+                  : '원하는 날짜를 고르면 선택한 장소들을 하루 코스로 묶어드려요.'}
               </p>
 
               {selectedSpots.length > 0 && (
@@ -192,9 +195,15 @@ function getCalendar(items, spotName) {
 }
 
 function getBestDate(calendar) {
-  const datedRates = calendar.filter(item => Number.isFinite(Number(item.cnctrRate)))
+  const datedRates = calendar.filter(hasValidCongestionRate)
   if (!datedRates.length) return null
   return datedRates.reduce((best, item) => (Number(best.cnctrRate) < Number(item.cnctrRate) ? best : item))
+}
+
+function hasValidCongestionRate(item) {
+  if (item?.isFallbackDate) return false
+  if (item?.cnctrRate === null || item?.cnctrRate === undefined || item?.cnctrRate === '') return false
+  return Number.isFinite(Number(item.cnctrRate))
 }
 
 function normalizeCenterSpot(spot) {
