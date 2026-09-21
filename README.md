@@ -41,6 +41,44 @@
 | 배포 | Vercel |
 | PWA | vite-plugin-pwa |
 
+## API 활용
+
+### 공공데이터포털 관광 API
+
+`src/api/tourApi.js`에서 공공데이터포털의 한국관광공사 관광·Odii API를 호출합니다.
+
+| API | 활용 내용 |
+|------|-----------|
+| `TatsCnctrRateService/tatsCnctrRatedList` | 지역별 관광지 목록과 관광지 혼잡도 조회 |
+| `TarRlteTarService1/areaBasedList1` | 지역별 연관 관광지 조회 |
+| `Odii/storySearchList` | 관광지 이름으로 공식 오디오 해설 검색 |
+| `Odii/themeSearchList` | 관광지와 연결된 Odii 테마 검색 |
+| `Odii/storyBasedList` | `tid`와 `tlid`로 공식 오디오, 대본, 재생 시간 조회 |
+
+관광지 목록은 `sessionStorage`에 캐시하고, Odii 오디오 조회 결과도 장소와 언어별로 캐시합니다. 오디오 검색은 키워드 검색에서 결과가 없으면 테마 검색으로 보완하며, 재생 가능한 `audioUrl`이 있는 항목을 우선 사용합니다.
+
+### 카카오 API와 SDK
+
+| API/SDK | 활용 내용 | 주요 코드 |
+|---------|-----------|-----------|
+| Kakao Local REST API | 키워드 검색, 주변 식당·카페·관광지 검색, 코스의 점심·휴식 장소 보완 | `src/api/kakaoLocalApi.js` |
+| Kakao Maps JavaScript SDK | 코스 지도, 장소 마커, 이동 경로, 장소별 오버레이 표시 | `src/utils/kakaoMap.js`, `src/components/CourseMap.jsx` |
+| Kakao JavaScript SDK Share | 여행 코스와 공유 링크를 카카오톡으로 공유 | `src/utils/kakaoShare.js` |
+
+카카오 Local API에서 결과가 없거나 키가 없으면 코스 생성은 계속 진행하고, 해당 장소를 카카오맵 검색 링크로 안내합니다.
+
+### Supabase
+
+`src/lib/supabase.js`에서 Supabase 클라이언트를 만들고 다음 기능에 사용합니다.
+
+- `tourist_spots`: 지역과 관광지 콘텐츠 조회
+- `audio_guides`: 공식 오디오 정보, 자체 해설, TTS 대본 조회
+- `missions`: 장소별 미션과 질문 조회
+- `shared_trips`: 여행 코스 저장 및 공유 링크 조회
+- Supabase Auth: 카카오 OAuth 로그인, 세션 확인, 로그아웃
+
+Supabase 환경변수가 없으면 관광지 콘텐츠는 로컬 fallback 데이터를 사용하고, 공유 여행과 로그인 기능은 사용할 수 없습니다.
+
 ## 로컬 실행
 
 ```bash
@@ -63,8 +101,8 @@ npm run dev
 VITE_TOUR_API_KEY=       # 공공데이터포털 관광 API 키
 VITE_SUPABASE_URL=       # Supabase 프로젝트 URL
 VITE_SUPABASE_ANON_KEY=  # Supabase anon/publishable key (secret key 절대 사용 금지)
-VITE_KAKAO_MAP_KEY=      # 카카오 JS SDK 앱 키
-VITE_KAKAO_REST_KEY=     # 카카오 Local REST API 키
+VITE_KAKAO_JS_KEY=       # 카카오 Maps/JavaScript SDK 앱 키
+VITE_KAKAO_REST_API_KEY= # 카카오 Local REST API 키
 ```
 
 > Supabase `service_role` key는 프론트엔드 환경변수에 절대 넣지 마세요.
