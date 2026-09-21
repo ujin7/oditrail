@@ -19,7 +19,7 @@ import DesktopHeader from './components/DesktopHeader'
 
 export default function App() {
   return (
-    <div className="min-h-dvh bg-white lg:bg-slate-50">
+    <div className="gyeongju-surface min-h-dvh">
       <DesktopHeader />
 
       <main className="min-h-dvh w-full">

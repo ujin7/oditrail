@@ -3,7 +3,7 @@ import raonHappy from '../assets/characters/raon/happy.png'
 import raonIcon from '../assets/characters/raon/icon.png'
 import raonMap from '../assets/characters/raon/map.png'
 import raonSurprised from '../assets/characters/raon/surprised.png'
-import raonWalk from '../assets/characters/raon/walk.png'
+import raonWalk from '../assets/characters/raon/walk-new.png'
 
 export const REGION_CHARACTERS = [
   {

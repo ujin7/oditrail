@@ -1,4 +1,4 @@
-export const GYEONGJU_REGION = { name: '경주시', areaCd: '47', signguCd: '47130' }
+export const GYEONGJU_REGION = { name: '경주', areaCd: '47', signguCd: '47130' }
 
 export const REGIONS = [
   GYEONGJU_REGION,
