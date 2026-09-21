@@ -124,7 +124,7 @@ export default function SpotDateSelect() {
             {calendar.length === 0 && (
               <SpotNoticeBanner
                 title="선택 가능한 날짜가 없습니다."
-                body="관광지 목록으로 돌아가 다른 중심 관광지를 선택해보세요."
+                body="혼잡도 데이터가 없는 관광지는 원하는 날짜를 직접 선택할 수 있어요."
               />
             )}
 
@@ -184,14 +184,17 @@ export default function SpotDateSelect() {
 }
 
 function getCalendar(items, spotName) {
-  return items
-    .filter(item => item.tAtsNm === spotName)
+  const matchedItems = items
+    .filter(item => isSameSpotName(item.tAtsNm, spotName))
     .sort((a, b) => a.baseYmd.localeCompare(b.baseYmd))
+
+  return matchedItems.length > 0 ? matchedItems : createFallbackCalendar(spotName)
 }
 
 function getBestDate(calendar) {
-  if (!calendar.length) return null
-  return calendar.reduce((best, item) => (best.cnctrRate < item.cnctrRate ? best : item))
+  const datedRates = calendar.filter(item => Number.isFinite(Number(item.cnctrRate)))
+  if (!datedRates.length) return null
+  return datedRates.reduce((best, item) => (Number(best.cnctrRate) < Number(item.cnctrRate) ? best : item))
 }
 
 function normalizeCenterSpot(spot) {
@@ -200,4 +203,43 @@ function normalizeCenterSpot(spot) {
     ...spot,
     tAtsNm: spot.name,
   }
+}
+
+function isSameSpotName(a, b) {
+  const first = normalizeComparableName(a)
+  const second = normalizeComparableName(b)
+  if (!first || !second) return false
+
+  return first === second ||
+    (first.length >= 4 && second.includes(first)) ||
+    (second.length >= 4 && first.includes(second))
+}
+
+function normalizeComparableName(value = '') {
+  return String(value)
+    .replace(/\[[^\]]*\]/g, '')
+    .replace(/\([^)]*\)/g, '')
+    .replace(/경주시|경주/g, '')
+    .replace(/[^\p{L}\p{N}]/gu, '')
+    .trim()
+    .toLowerCase()
+}
+
+function createFallbackCalendar(spotName) {
+  return Array.from({ length: 30 }, (_, index) => {
+    const date = new Date()
+    date.setDate(date.getDate() + index)
+    const baseYmd = [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, '0'),
+      String(date.getDate()).padStart(2, '0'),
+    ].join('')
+
+    return {
+      baseYmd,
+      cnctrRate: null,
+      tAtsNm: spotName,
+      isFallbackDate: true,
+    }
+  })
 }
