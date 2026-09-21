@@ -3,9 +3,9 @@ import OnboardingSlide from './OnboardingSlide'
 
 const SLIDES = [
   {
-    eyebrow: '지역 가이드',
-    title: '캐릭터와 함께 걸어요',
-    description: '라온, 하회, 도리가 여행길을 안내해요.',
+    eyebrow: '경주 가이드',
+    title: '라온과 함께 걸어요',
+    description: '경주의 오래된 이야기를 라온이 안내해요.',
     scene: 'characters',
   },
   {

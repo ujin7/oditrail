@@ -21,7 +21,6 @@ const FALLBACK_COORDINATES = [
   { keywords: ['경주 도리마을', '도리마을'], lat: 35.9896, lng: 129.2025 },
   { keywords: ['경주 삼릉숲', '삼릉숲'], lat: 35.7984, lng: 129.2123 },
   { keywords: ['주상절리', '양남'], lat: 35.6779, lng: 129.4758 },
-  { keywords: ['하회마을'], lat: 36.539, lng: 128.5181 },
   { keywords: ['도산서원'], lat: 36.7274, lng: 128.8437 },
   { keywords: ['금오산올레길', '금오산'], lat: 36.1073, lng: 128.3187 },
 ]
