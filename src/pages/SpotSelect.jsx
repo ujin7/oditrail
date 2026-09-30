@@ -7,11 +7,10 @@ import { GreenPageHeader } from '../components/layout'
 import SpotList from '../components/spot/SpotList'
 import SpotNoticeBanner from '../components/spot/SpotNoticeBanner'
 import SpotPreviewPanel from '../components/spot/SpotPreviewPanel'
-import { FEATURED_REGIONS } from '../data/regions'
 import { getRegionCharacter } from '../data/regionCharacters'
 import { useTripStore } from '../stores/tripStore'
-import { createSelectedSpotPayload, getAudioCenterSpots, getUniqueSpots } from '../utils/audioCourse'
-import { getErrorMessage, withFallback } from '../utils/errors'
+import { createSelectedSpotPayload, getUniqueSpots } from '../utils/audioCourse'
+import { getErrorMessage } from '../utils/errors'
 import { findExperienceContentFromDB, getExperienceContentsByRegionFromDB } from '../utils/experience'
 import { getDisplaySpotName } from '../utils/spotName'
 
@@ -29,7 +28,6 @@ export default function SpotSelect() {
   const [notice, setNotice] = useState(null)
   const [selectedSpot, setSelectedSpot] = useState(null)
   const [selectedSpotIds, setSelectedSpotIds] = useState([])
-  const [centerSpot, setCenterSpot] = useState(null)
   const [previewSpot, setPreviewSpot] = useState(null)
   const [previewExperience, setPreviewExperience] = useState(null)
   const [previewLoading, setPreviewLoading] = useState(false)
@@ -40,36 +38,6 @@ export default function SpotSelect() {
     .filter(Boolean)
   const selectedSpotName = getSpotDisplayName(selectedSpot, region?.name)
 
-  // 현재 지역에 오디오 해설이 없는 경우, 다른 지역의 오디오 해설 중심 코스를 불러오는 함수
-  const loadFallbackCenterSpots = useCallback(async () => {
-    const fallbackRegions = FEATURED_REGIONS.filter(item => item.signguCd !== region.signguCd) // 현재 지역 제외
-    // fallbackRegions의 각 지역에 대해 관광지 목록과 오디오 중심 관광지를 병렬로 불러옴
-    const loaded = await Promise.all(
-      fallbackRegions.map(async item => {
-        return withFallback(async () => {
-          const data = await getSpotList({ areaCd: item.areaCd, signguCd: item.signguCd })
-          return {
-            region: item,
-            items: data,
-            centerSpots: getAudioCenterSpots(data).map(candidate => ({
-              ...candidate,
-              regionName: item.name,
-              areaCd: item.areaCd,
-              signguCd: item.signguCd,
-            })),
-          }
-        }, { region: item, items: [], centerSpots: [] }, `오디오 중심 관광지 보강 조회 실패: ${item.name}`)
-      })
-    )
-
-    return {
-      items: loaded.flatMap(item => item.items),
-      centerSpots: loaded.flatMap(item => item.centerSpots).sort((a, b) => (a.cnctrRate ?? 999) - (b.cnctrRate ?? 999)),
-    }
-  }, [region])
-
-  // 현재 지역의 관광지 목록과 오디오 중심 관광지를 불러오는 함수.
-  // 오디오 중심 관광지가 없는 경우 loadFallbackCenterSpots를 호출하여 다른 지역의 오디오 해설 코스를 불러옵니다.
   const loadRegion = useCallback(async () => {
     try {
       const [currentItems, dbContents] = await Promise.all([
@@ -86,25 +54,14 @@ export default function SpotSelect() {
         signguCd: region.signguCd,
       }))
 
-      let nextCenterSpots = localCenterSpots
-
-      if (false && localCenterSpots.length === 0) {
-        const fallback = await loadFallbackCenterSpots()
-        nextCenterSpots = fallback.centerSpots
-        setNotice({
-          title: '현재 이 지역은 오디오 해설 중심 코스 제공이 어렵습니다.',
-          body: '인근 지역의 오디오 해설 코스를 추천합니다.',
-        })
-      }
-
       setSpots(currentSpots)
-      setCenterSpotCandidates(nextCenterSpots)
+      setCenterSpotCandidates(localCenterSpots)
     } catch (e) {
       setError(getErrorMessage(e, '관광지 목록을 불러오지 못했습니다.'))
     } finally {
       setLoading(false)
     }
-  }, [loadFallbackCenterSpots, region])
+  }, [region])
 
   useEffect(() => {
     if (!region) {
@@ -121,8 +78,6 @@ export default function SpotSelect() {
   function activateSpot(spot) {
     const nextCenterSpot = spot.hasAudio ? spot : centerSpotCandidates[0]
     setSelectedSpot(spot)
-    setCenterSpot(nextCenterSpot || null)
-
     if (!spot.hasAudio && nextCenterSpot) {
       setNotice({
         title: `${spot.tAtsNm}은 현재 오디오 해설이 없습니다.`,
@@ -161,7 +116,6 @@ export default function SpotSelect() {
   function handleResetSelectedSpot() {
     setSelectedSpot(null)
     setSelectedSpotIds([])
-    setCenterSpot(null)
   }
 
   async function handleOpenPreview(spot) {

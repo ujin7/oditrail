@@ -1,4 +1,3 @@
-// 개발 환경 설정
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -13,7 +12,7 @@ export default defineConfig({
       manifest: {
         name: 'OdiTrail',
         short_name: 'OdiTrail',
-        description: '경북 역사문화 관광 코스 추천 서비스',
+        description: '경주 역사문화 관광 코스 추천 서비스',
         theme_color: '#1a1a2e',
         background_color: '#ffffff',
         display: 'standalone',
@@ -22,9 +21,48 @@ export default defineConfig({
           { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' },
         ],
       },
+      workbox: {
+        globPatterns: [
+          'index.html',
+          'favicon.svg',
+          'manifest.webmanifest',
+          'registerSW.js',
+          'assets/index-*.css',
+          'assets/index-*.js',
+        ],
+        runtimeCaching: [
+          {
+            urlPattern: ({ sameOrigin, request, url }) =>
+              sameOrigin &&
+              request.destination === 'script' &&
+              url.pathname.startsWith('/assets/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'oditrail-route-chunks',
+              expiration: {
+                maxEntries: 60,
+                maxAgeSeconds: 60 * 60 * 24 * 30,
+              },
+            },
+          },
+          {
+            urlPattern: ({ sameOrigin, request, url }) =>
+              sameOrigin &&
+              request.destination === 'image' &&
+              url.pathname.startsWith('/assets/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'oditrail-images',
+              expiration: {
+                maxEntries: 40,
+                maxAgeSeconds: 60 * 60 * 24 * 30,
+              },
+            },
+          },
+        ],
+      },
     }),
   ],
-  // API 프록시 설정
   server: {
     proxy: {
       '/api': {
