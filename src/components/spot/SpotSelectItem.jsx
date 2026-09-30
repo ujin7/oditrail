@@ -1,20 +1,20 @@
 import { getDisplaySpotName } from '../../utils/spotName'
+import categoryCultureImage from '../../assets/spot-categories/culture.webp'
+import categoryHistoryImage from '../../assets/spot-categories/history.webp'
+import categoryNatureImage from '../../assets/spot-categories/nature.webp'
 
 const CATEGORY_PLACEHOLDERS = {
   history: {
     label: '역사',
-    className: 'from-amber-100 via-yellow-50 to-orange-100 text-amber-800',
-    icon: '古',
+    imageUrl: categoryHistoryImage,
   },
   nature: {
     label: '자연',
-    className: 'from-emerald-100 via-green-50 to-lime-100 text-emerald-800',
-    icon: '숲',
+    imageUrl: categoryNatureImage,
   },
   culture: {
     label: '문화',
-    className: 'from-indigo-100 via-violet-50 to-sky-100 text-indigo-800',
-    icon: '文',
+    imageUrl: categoryCultureImage,
   },
 }
 
@@ -69,13 +69,17 @@ export default function SpotSelectItem({
               loading="lazy"
             />
           ) : (
-            <div className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${placeholder.className}`}>
-              <div className="text-center">
-                <span className="mx-auto flex h-9 w-9 items-center justify-center rounded-xl bg-white/75 text-sm font-black shadow-sm sm:h-10 sm:w-10 sm:rounded-2xl sm:text-base">
-                  {placeholder.icon}
-                </span>
-                <p className="mt-1 text-[10px] font-black sm:text-[11px]">{placeholder.label}</p>
-              </div>
+            <div className="relative h-full w-full overflow-hidden">
+              <img
+                src={placeholder.imageUrl}
+                alt=""
+                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                loading="lazy"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-black/10 to-transparent" />
+              <span className="absolute bottom-2 left-2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-black text-gray-900 shadow-sm sm:text-[11px]">
+                {placeholder.label}
+              </span>
             </div>
           )}
 
