@@ -1,22 +1,25 @@
+import { useEffect, useState } from 'react'
 import { getDisplaySpotName } from '../../utils/spotName'
-import categoryCultureImage from '../../assets/spot-categories/culture.webp'
-import categoryHistoryImage from '../../assets/spot-categories/history.webp'
-import categoryNatureImage from '../../assets/spot-categories/nature.webp'
 
 const CATEGORY_PLACEHOLDERS = {
   history: {
     label: '역사',
-    imageUrl: categoryHistoryImage,
+    className: 'from-amber-100 via-yellow-50 to-orange-100 text-amber-900',
+    loadImage: () => import('../../assets/spot-categories/history.webp'),
   },
   nature: {
     label: '자연',
-    imageUrl: categoryNatureImage,
+    className: 'from-emerald-100 via-green-50 to-lime-100 text-emerald-900',
+    loadImage: () => import('../../assets/spot-categories/nature.webp'),
   },
   culture: {
     label: '문화',
-    imageUrl: categoryCultureImage,
+    className: 'from-indigo-100 via-violet-50 to-sky-100 text-indigo-900',
+    loadImage: () => import('../../assets/spot-categories/culture.webp'),
   },
 }
+
+const categoryImageCache = new Map()
 
 export default function SpotSelectItem({
   spot,
@@ -69,18 +72,7 @@ export default function SpotSelectItem({
               loading="lazy"
             />
           ) : (
-            <div className="relative h-full w-full overflow-hidden">
-              <img
-                src={placeholder.imageUrl}
-                alt=""
-                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                loading="lazy"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-black/10 to-transparent" />
-              <span className="absolute bottom-2 left-2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-black text-gray-900 shadow-sm sm:text-[11px]">
-                {placeholder.label}
-              </span>
-            </div>
+            <CategoryPlaceholder placeholder={placeholder} />
           )}
 
         </div>
@@ -120,6 +112,54 @@ export default function SpotSelectItem({
         </button>
       </div>
     </article>
+  )
+}
+
+function CategoryPlaceholder({ placeholder }) {
+  const [imageUrl, setImageUrl] = useState(() => categoryImageCache.get(placeholder.label) || '')
+
+  useEffect(() => {
+    if (imageUrl) return undefined
+
+    let cancelled = false
+    const load = () => {
+      placeholder.loadImage().then(module => {
+        const nextImageUrl = module.default
+        categoryImageCache.set(placeholder.label, nextImageUrl)
+        if (!cancelled) setImageUrl(nextImageUrl)
+      })
+    }
+    const idleCallback = window.requestIdleCallback
+      ? window.requestIdleCallback(load, { timeout: 1200 })
+      : window.setTimeout(load, 500)
+
+    return () => {
+      cancelled = true
+      if (window.cancelIdleCallback && typeof idleCallback === 'number') {
+        window.cancelIdleCallback(idleCallback)
+      } else {
+        window.clearTimeout(idleCallback)
+      }
+    }
+  }, [imageUrl, placeholder])
+
+  return (
+    <div className={`relative h-full w-full overflow-hidden bg-gradient-to-br ${placeholder.className}`}>
+      {imageUrl && (
+        <img
+          src={imageUrl}
+          alt=""
+          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+          decoding="async"
+          fetchPriority="low"
+          loading="lazy"
+        />
+      )}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-black/10 to-transparent" />
+      <span className="absolute bottom-2 left-2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-black text-gray-900 shadow-sm sm:text-[11px]">
+        {placeholder.label}
+      </span>
+    </div>
   )
 }
 
