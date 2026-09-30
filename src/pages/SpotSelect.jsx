@@ -177,7 +177,7 @@ export default function SpotSelect() {
   }
 
   return (
-    <div className="min-h-dvh pb-[calc(5rem+env(safe-area-inset-bottom))] lg:mx-auto lg:max-w-[1440px] lg:px-8 lg:py-8 lg:pb-12">
+    <div className={`min-h-dvh ${selectedSpot ? 'pb-[calc(10rem+env(safe-area-inset-bottom))]' : 'pb-[calc(5rem+env(safe-area-inset-bottom))]'} lg:mx-auto lg:max-w-[1440px] lg:px-8 lg:py-8 lg:pb-12`}>
       <GreenPageHeader
         title={region?.name}
         description="관광지를 고르면 오디오 중심 코스를 자동 추천합니다."
@@ -264,36 +264,38 @@ export default function SpotSelect() {
           </aside>
         </div>
 
-        {selectedSpot && (
-          <div className="lg:hidden">
-            <div className="sticky bottom-20 z-20 rounded-2xl border border-emerald-100 bg-white/95 px-4 py-3 shadow-lg backdrop-blur">
-              <div className="flex items-center gap-3">
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-black text-gray-900">
-                    {selectedSpotIds.length}곳 선택됨
-                  </p>
-                  <p className="mt-0.5 truncate text-xs font-semibold text-gray-400">
-                    {selectedSpotName} 중심으로 날짜를 고를게요.
-                  </p>
-                </div>
-                <button
-                  onClick={handleContinueToDate}
-                  disabled={!selectedSpot}
-                  className="shrink-0 rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-black text-white disabled:opacity-40"
-                >
-                  날짜 선택하기
-                </button>
+      </div>
+
+      {selectedSpot && (
+        <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 px-4 lg:hidden">
+          <div className="mx-auto max-w-md rounded-2xl border border-emerald-100 bg-white/95 px-4 py-3 shadow-[0_16px_40px_rgba(15,23,42,0.18)] backdrop-blur">
+            <div className="flex items-center gap-3">
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-black text-gray-900">
+                  {selectedSpotIds.length}곳 선택됨
+                </p>
+                <p className="mt-0.5 truncate text-xs font-semibold text-gray-400">
+                  {selectedSpotName} 중심으로 날짜를 고를게요.
+                </p>
               </div>
               <button
-                onClick={handleResetSelectedSpot}
-                className="mt-2 text-xs font-black text-gray-400"
+                type="button"
+                onClick={handleContinueToDate}
+                className="shrink-0 rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-black text-white shadow-sm"
               >
-                선택 초기화
+                날짜 선택
               </button>
             </div>
+            <button
+              type="button"
+              onClick={handleResetSelectedSpot}
+              className="mt-2 text-xs font-black text-gray-400"
+            >
+              선택 초기화
+            </button>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       <SpotPreviewPanel
         character={character}
