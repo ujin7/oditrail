@@ -1,9 +1,9 @@
-import raonGuide from '../assets/characters/raon/guide.png'
-import raonHappy from '../assets/characters/raon/happy.png'
-import raonIcon from '../assets/characters/raon/icon.png'
-import raonMap from '../assets/characters/raon/map.png'
-import raonSurprised from '../assets/characters/raon/surprised.png'
-import raonWalk from '../assets/characters/raon/walk.png'
+import raonGuide from '../assets/characters/raon/guide.webp'
+import raonHappy from '../assets/characters/raon/happy.webp'
+import raonIcon from '../assets/characters/raon/icon.webp'
+import raonMap from '../assets/characters/raon/map.webp'
+import raonSurprised from '../assets/characters/raon/surprised.webp'
+import raonWalk from '../assets/characters/raon/walk.webp'
 
 export const REGION_CHARACTERS = [
   {
