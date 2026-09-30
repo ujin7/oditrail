@@ -211,6 +211,7 @@ export default function SpotSelect() {
                 </p>
               )}
               <SpotList
+                key={region?.signguCd || region?.name}
                 spots={spots}
                 selected={selectedSpotIds}
                 onPreview={handleOpenPreview}

@@ -1,7 +1,26 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
 import SpotSelectItem from './SpotSelectItem'
 
+const INITIAL_VISIBLE_COUNT = 16
+const LOAD_MORE_COUNT = 16
+
 export default function SpotList({ spots = [], selected = [], onPreview, onToggle, onSelect, imageUrl, regionName }) {
-  const selectedIds = new Set(selected.map(String))
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_COUNT)
+  const loadMoreRef = useRef(null)
+  const selectedIds = useMemo(() => new Set(selected.map(String)), [selected])
+  const visibleSpots = spots.slice(0, visibleCount)
+  const hasMore = visibleCount < spots.length
+
+  useEffect(() => {
+    if (!hasMore || !loadMoreRef.current) return undefined
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return
+      setVisibleCount(count => Math.min(count + LOAD_MORE_COUNT, spots.length))
+    }, { rootMargin: '480px 0px' })
+
+    observer.observe(loadMoreRef.current)
+    return () => observer.disconnect()
+  }, [hasMore, spots.length])
 
   return (
     <div className="grid gap-3 lg:grid-cols-2">
@@ -12,7 +31,7 @@ export default function SpotList({ spots = [], selected = [], onPreview, onToggl
         </div>
       )}
 
-      {spots.map(spot => (
+      {visibleSpots.map(spot => (
         <SpotSelectItem
           key={getSpotId(spot)}
           spot={spot}
@@ -24,6 +43,10 @@ export default function SpotList({ spots = [], selected = [], onPreview, onToggl
           regionName={regionName}
         />
       ))}
+
+      {hasMore && (
+        <div ref={loadMoreRef} className="h-8 lg:col-span-2" aria-hidden="true" />
+      )}
     </div>
   )
 }
