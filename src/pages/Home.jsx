@@ -201,7 +201,7 @@ export default function Home() {
               <img
                 src={raonMapImage}
                 alt=""
-                className="absolute bottom-0 right-1 w-24 object-contain opacity-95 lg:right-4 lg:w-30"
+                className="absolute bottom-0 right-1 w-20 object-contain opacity-95 lg:right-4 lg:w-24"
                 width="640"
                 height="640"
                 loading="lazy"
@@ -240,7 +240,7 @@ export default function Home() {
               <img
                 src={raonHappyImage}
                 alt=""
-                className="absolute bottom-0 right-2 w-20 object-contain lg:right-4 lg:w-30"
+                className="absolute bottom-0 right-2 w-16 object-contain lg:right-4 lg:w-24"
                 width="640"
                 height="640"
                 loading="lazy"
