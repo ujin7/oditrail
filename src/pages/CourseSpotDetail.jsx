@@ -26,6 +26,7 @@ import {
 import { useTripStore } from '../stores/tripStore'
 import { getRegionCharacter } from '../data/regionCharacters'
 import { getDisplaySpotName } from '../utils/spotName'
+import { normalizeImageUrl } from '../utils/audioUrl'
 
 export default function CourseSpotDetail() {
   const navigate = useNavigate()
@@ -54,6 +55,8 @@ export default function CourseSpotDetail() {
   const categoryLabel = content?.category || getCourseCategoryLabel(item?.rlteCtgryLclsNm)
   const displayRegion = content?.region || selectedSpot?.area || item?.rlteCtgryMclsNm
   const displayTitle = getDisplaySpotName(content?.title || item?.rlteTatsNm, selectedSpot?.area)
+  const heroImageUrl = getCourseHeroImageUrl(content, item)
+  const introImageUrl = getCourseIntroImageUrl(content, item)
   const canShowOfficialAudio = Boolean(item && !item.isScheduleSlot && !isMealItem(item) && !isRestItem(item))
   const isLocalPlace = Boolean(item?.isLocalPlace)
   const isLocalSearchFallback = Boolean(item?.isLocalSearchFallback)
@@ -174,6 +177,7 @@ export default function CourseSpotDetail() {
         description={[displayRegion, categoryLabel].filter(Boolean).join(' · ')}
         backLabel={currentTrip ? '여행으로 돌아가기' : '코스 목록으로'}
         onBack={() => navigate(currentTrip ? '/journey' : '/result')}
+        backgroundImageUrl={heroImageUrl}
       >
         {currentTrip && (
           <p className="text-emerald-100 text-sm mt-3">현재 여행 {progressLabel}</p>
@@ -200,7 +204,7 @@ export default function CourseSpotDetail() {
 
             {(isLocalPlace || isLocalSearchFallback) && <LocalPlaceInfo item={item} />}
 
-            <CourseIntroCard intro={details.intro} badges={badges} />
+            <CourseIntroCard intro={details.intro} badges={badges} title={displayTitle} />
 
             <ExperienceStorySection
               character={character}
@@ -217,7 +221,7 @@ export default function CourseSpotDetail() {
               <OfficialAudioSection
                 character={character}
                 error={officialAudio.error}
-                imageUrl={officialAudio.imageUrl}
+                imageUrl={officialAudio.imageUrl || introImageUrl || heroImageUrl}
                 title={officialAudio.title}
                 displayTitle={displayTitle}
                 playableStories={officialAudio.playableStories}
@@ -317,4 +321,33 @@ function makeDeviceTtsScript(title, story) {
   return [title, story]
     .filter(value => String(value || '').trim())
     .join('\n\n')
+}
+
+function getCourseHeroImageUrl(content, item) {
+  const heroUrl = content?.hero_url ||
+    item?.hero_url ||
+    item?.heroUrl ||
+    item?.experienceContent?.hero_url
+
+  return normalizeImageUrl(heroUrl || '')
+}
+
+function getCourseIntroImageUrl(content, item) {
+  const heroImageUrl = getCourseHeroImageUrl(content, item)
+  const candidates = [
+    content?.image_url ||
+    item?.image_url ||
+    item?.imageUrl ||
+    item?.experienceContent?.image_url,
+    content?.thumbnail_url ||
+    item?.thumbnail_url ||
+    item?.thumbnailUrl ||
+    item?.experienceContent?.thumbnail_url ||
+    item?.firstimage ||
+    item?.firstImage,
+  ]
+
+  return candidates
+    .map(value => normalizeImageUrl(value || ''))
+    .find(value => value && value !== heroImageUrl) || ''
 }

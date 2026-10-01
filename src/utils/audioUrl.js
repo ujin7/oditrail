@@ -1,3 +1,5 @@
+import { getSupabaseStoragePublicUrl } from '../lib/supabase'
+
 export const AUDIO_URL_KEYS = [
   'audioUrl',
   'audioURL',
@@ -30,6 +32,8 @@ export const IMAGE_URL_KEYS = [
   'imageUrl',
   'imageURL',
   'image_url',
+  'heroUrl',
+  'hero_url',
   'imgUrl',
   'imgURL',
   'thumbnailUrl',
@@ -69,7 +73,8 @@ export function normalizeImageUrl(value = '') {
   const trimmed = value.trim()
   if (!trimmed) return ''
   if (trimmed.startsWith('//')) return `https:${trimmed}`
-  return trimmed.replace(/^http:\/\//, 'https://')
+  if (/^http:\/\//i.test(trimmed)) return trimmed.replace(/^http:\/\//, 'https://')
+  return getSupabaseStoragePublicUrl(trimmed)
 }
 
 function getMediaUrl(value, keys, keyPredicate, valuePredicate, normalize) {
@@ -124,7 +129,7 @@ function isLikelyPlayableUrl(value) {
 }
 
 function isLikelyImageUrl(value) {
-  return /^https?:\/\//i.test(value) || /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(value)
+  return /^https?:\/\//i.test(value) || /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(value) || !/\s/.test(value)
 }
 
 function isNonEmptyString(value) {

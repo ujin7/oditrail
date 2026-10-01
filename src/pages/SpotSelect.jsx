@@ -1,5 +1,5 @@
 // 관광지 선택 페이지: 사용자가 특정 관광지를 선택하는 화면
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getSpotList } from '../api/tourApi'
 import CharacterGuide from '../components/character/CharacterGuide'
@@ -8,6 +8,7 @@ import SpotList from '../components/spot/SpotList'
 import SpotNoticeBanner from '../components/spot/SpotNoticeBanner'
 import SpotPreviewPanel from '../components/spot/SpotPreviewPanel'
 import { getRegionCharacter } from '../data/regionCharacters'
+import { normalizeRegion } from '../data/regions'
 import { useTripStore } from '../stores/tripStore'
 import { createSelectedSpotPayload, getUniqueSpots } from '../utils/audioCourse'
 import { getErrorMessage } from '../utils/errors'
@@ -17,7 +18,8 @@ import { getDisplaySpotName } from '../utils/spotName'
 // 관광지 선택 페이지 컴포넌트
 export default function SpotSelect() {
   const navigate = useNavigate()
-  const region = useTripStore(state => state.selectedRegion)  // 지역 선택 페이지에서 선택한 지역 정보입니다.
+  const storedRegion = useTripStore(state => state.selectedRegion)  // 지역 선택 페이지에서 선택한 지역 정보입니다.
+  const region = useMemo(() => normalizeRegion(storedRegion), [storedRegion])
   const setSelectedSpotState = useTripStore(state => state.setSelectedSpot)
   const setSelectedCourse = useTripStore(state => state.setSelectedCourse)
   const clearCurrentTrip = useTripStore(state => state.clearCurrentTrip)
@@ -353,8 +355,10 @@ function createDbSpotList(contents = [], tourItems = [], region) {
         lng: content.lng ?? tourSpot?.lng,
         mapY: content.lat ?? tourSpot?.mapY,
         mapX: content.lng ?? tourSpot?.mapX,
-        imageUrl: content.image_url || content.thumbnail_url || tourSpot?.firstimage || '',
-        thumbnailUrl: content.thumbnail_url || content.image_url || tourSpot?.firstimage || '',
+        imageUrl: content.thumbnail_url || tourSpot?.firstimage || '',
+        thumbnailUrl: content.thumbnail_url || tourSpot?.firstimage || '',
+        heroUrl: content.hero_url || '',
+        detailImageUrls: content.detail_image_urls || [],
         sortOrder: content.sort_order ?? 0,
         cnctrRate: tourSpot?.cnctrRate,
         baseYmd: tourSpot?.baseYmd,

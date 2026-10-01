@@ -19,6 +19,7 @@ import { generateCourse } from '../utils/generateCourse'
 import { useTripStore } from '../stores/tripStore'
 import { getErrorMessage } from '../utils/errors'
 import { getRegionCharacter } from '../data/regionCharacters'
+import { getExperienceContentsByRegionFromDB } from '../utils/experience'
 import { getDisplaySpotName } from '../utils/spotName'
 
 export default function Result() {
@@ -57,7 +58,9 @@ export default function Result() {
         getRelatedSpots({ areaCd: spot.areaCd, signguCd: spot.signguCd }),
         getSpotList({ areaCd: spot.areaCd, signguCd: spot.signguCd }),
       ])
-      const baseCourse = generateCourse(spot, relatedItems, spotItems)
+      const dbContents = await getExperienceContentsByRegionFromDB(spot.area)
+      const dbItems = dbContents.map(content => makeDbCourseCandidate(content, spot))
+      const baseCourse = generateCourse(spot, relatedItems, [...dbItems, ...spotItems])
       const nextCourse = await enrichCourseWithLocalPlaces(baseCourse, spot)
 
       updateCourse(nextCourse)
@@ -388,6 +391,36 @@ function makeKakaoCourseItem(place, index) {
     mapY: place.lat,
     mapX: place.lng,
     timeLabel: getAddedTimeLabel(index),
+  }
+}
+
+function makeDbCourseCandidate(content, spot) {
+  const title = content.title || content.spot_name || content.api_title
+
+  return {
+    id: content.id || content.spot_id || title,
+    tAtsCd: content.id || content.spot_id || title,
+    tAtsNm: title,
+    name: title,
+    api_title: content.api_title || title,
+    rlteTatsCd: content.id || content.spot_id || title,
+    rlteTatsNm: title,
+    rlteCtgryLclsNm: content.category || '관광지',
+    rlteCtgryMclsNm: content.region || spot?.area,
+    area: content.region || spot?.area,
+    lat: content.lat,
+    lng: content.lng,
+    mapY: content.lat,
+    mapX: content.lng,
+    imageUrl: content.image_url || content.thumbnail_url || '',
+    thumbnailUrl: content.thumbnail_url || '',
+    heroUrl: content.hero_url || '',
+    detailImageUrls: content.detail_image_urls || [],
+    hasAudio: Boolean(content.has_official_audio || content.audio_url || content.script || content.story || content.tts_script),
+    audioSpot: content.odii_tid && content.odii_tlid
+      ? { tid: content.odii_tid, tlid: content.odii_tlid, title: content.api_title || title, area: content.region || spot?.area }
+      : null,
+    experienceContent: content,
   }
 }
 

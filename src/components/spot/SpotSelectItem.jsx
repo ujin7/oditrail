@@ -175,7 +175,7 @@ function normalizeSpotView(spot = {}, imageUrl, regionName) {
     hasAudio: Boolean(spot.hasAudio || spot.audioSpot),
     isUnesco: Boolean(spot.isUnesco || spot.unesco || name.includes('유네스코') || name.includes('세계유산')),
     durationMin: normalizeDuration(spot.durationMin),
-    imageUrl: imageUrl || spot.imageUrl || spot.firstimage || spot.firstImage || spot.thumbnailUrl || '',
+    imageUrl: imageUrl || spot.thumbnailUrl || spot.thumbnail_url || spot.experienceContent?.thumbnail_url || spot.imageUrl || spot.firstimage || spot.firstImage || '',
   }
 }
 

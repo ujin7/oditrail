@@ -3,6 +3,7 @@ import { logger } from '../utils/logger'
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
 const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+const supabaseStorageBucket = import.meta.env.VITE_SUPABASE_STORAGE_BUCKET || 'tourist-spots'
 
 const missingEnvKeys = [
   !supabaseUrl && 'VITE_SUPABASE_URL',
@@ -19,3 +20,16 @@ export const supabase =
   supabaseUrl && supabaseKey
     ? createClient(supabaseUrl, supabaseKey)
     : null
+
+export function getSupabaseStoragePublicUrl(value) {
+  const path = String(value || '').trim().replace(/^\/+/, '')
+  if (!path || /^(https?:)?\/\//i.test(path) || /^(data|blob):/i.test(path)) return path
+  if (!supabaseUrl) return path
+
+  const encodedPath = path
+    .split('/')
+    .map(part => encodeURIComponent(part))
+    .join('/')
+
+  return `${supabaseUrl}/storage/v1/object/public/${supabaseStorageBucket}/${encodedPath}`
+}

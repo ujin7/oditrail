@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { SESSION_KEYS } from '../constants/sessionKeys'
+import { normalizeRegion } from '../data/regions'
 import {
   createInitialTripState,
   getSavedTripResumeIndex,
@@ -15,8 +16,9 @@ import {
 export const useTripStore = create((set, get) => ({
   ...createInitialTripState(),
   setSelectedRegion: selectedRegion => {
-    persistJsonValue(SESSION_KEYS.selectedRegion, selectedRegion)
-    set({ selectedRegion })
+    const nextRegion = normalizeRegion(selectedRegion)
+    persistJsonValue(SESSION_KEYS.selectedRegion, nextRegion)
+    set({ selectedRegion: nextRegion })
   },
   setSelectedSpot: selectedSpot => {
     persistJsonValue(SESSION_KEYS.selectedSpot, selectedSpot)

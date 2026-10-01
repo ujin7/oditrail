@@ -1,4 +1,5 @@
 import { SESSION_KEYS } from '../constants/sessionKeys'
+import { normalizeRegion } from '../data/regions'
 import {
   getLocalStorage,
   getSessionStorage,
@@ -13,7 +14,7 @@ const session = () => getSessionStorage()
 
 export function createInitialTripState() {
   return {
-    selectedRegion: readJsonStorage(local(), SESSION_KEYS.selectedRegion),
+    selectedRegion: normalizeRegion(readJsonStorage(local(), SESSION_KEYS.selectedRegion)),
     selectedSpot: readJsonStorage(local(), SESSION_KEYS.selectedSpot),
     selectedDate: readJsonStorage(local(), SESSION_KEYS.selectedDate),
     selectedCourse: readJsonStorage(local(), SESSION_KEYS.selectedCourse, []),

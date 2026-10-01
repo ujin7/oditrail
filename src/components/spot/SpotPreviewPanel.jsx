@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import CharacterGuide from '../character/CharacterGuide'
 import { useOfficialAudio } from '../../hooks/course/useOfficialAudio'
-import { getAudioUrl } from '../../utils/audioUrl'
+import { getAudioUrl, getImageUrl, normalizeImageUrl } from '../../utils/audioUrl'
 import { speakText, stopSpeaking } from '../../utils/experience'
 import { getDisplaySpotName } from '../../utils/spotName'
 
@@ -30,6 +30,7 @@ export default function SpotPreviewPanel({
   const guideName = character?.name || 'OdiTrail'
   const hasAudio = Boolean(spot?.hasAudio || audioSpot || dbAudioUrl)
   const deviceScript = script.trim()
+  const previewImages = getPreviewImages({ spot, experience })
 
   const previewItem = useMemo(() => {
     if (!spot) return null
@@ -121,6 +122,11 @@ export default function SpotPreviewPanel({
 
           {!loading && !error && (
             <div className="flex flex-col gap-4">
+              <PreviewImageSlider
+                key={`${rawName}-${previewImages.join('|')}`}
+                images={previewImages}
+                name={name}
+              />
               <IntroCard intro={intro} name={name} />
               <DeviceTtsCard
                 guideName={guideName}
@@ -162,6 +168,82 @@ export default function SpotPreviewPanel({
       </section>
     </div>
   )
+}
+
+function PreviewImageSlider({ images = [], name }) {
+  const [activeIndex, setActiveIndex] = useState(0)
+
+  if (images.length === 0) return null
+
+  const activeImage = images[Math.min(activeIndex, images.length - 1)] || images[0]
+
+  return (
+    <section className="overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm">
+      <div className="relative aspect-[16/10] w-full bg-gray-100 sm:aspect-[16/9]">
+        <img
+          src={activeImage}
+          alt={images.length > 1 ? `${name} 미리보기 ${activeIndex + 1}` : `${name} 미리보기`}
+          className="h-full w-full object-cover"
+        />
+        {images.length > 1 && (
+          <div className="absolute bottom-3 right-3 rounded-full bg-black/55 px-3 py-1 text-xs font-black text-white">
+            {activeIndex + 1} / {images.length}
+          </div>
+        )}
+      </div>
+
+      {images.length > 1 && (
+        <div className="flex gap-2 overflow-x-auto px-4 py-3">
+          {images.map((image, index) => (
+            <button
+              key={`${image}-${index}`}
+              type="button"
+              onClick={() => setActiveIndex(index)}
+              className={`h-14 w-20 shrink-0 overflow-hidden rounded-xl border transition-colors sm:h-16 sm:w-24 ${
+                index === activeIndex ? 'border-emerald-600' : 'border-gray-100'
+              }`}
+              aria-label={`${name} 미리보기 이미지 ${index + 1}`}
+            >
+              <img src={image} alt="" className="h-full w-full object-cover" loading="lazy" />
+            </button>
+          ))}
+        </div>
+      )}
+    </section>
+  )
+}
+
+function getPreviewImages({ spot, experience }) {
+  const detailImages = [
+    ...(experience?.detail_image_urls || []),
+    ...(spot?.detailImageUrls || []),
+    ...(spot?.detail_image_urls || []),
+    ...(experience?.detail_images || []).map(image => image?.image_url),
+  ]
+    .map(value => normalizeImageUrl(value || ''))
+    .filter(Boolean)
+    .filter((value, index, list) => list.indexOf(value) === index)
+
+  if (detailImages.length > 0) return detailImages
+
+  const fallbackImages = [
+    experience?.thumbnail_url,
+    spot?.thumbnailUrl,
+    spot?.thumbnail_url,
+    spot?.imageUrl,
+    experience?.hero_url,
+    spot?.heroUrl,
+    spot?.hero_url,
+    spot?.experienceContent?.hero_url,
+    spot?.firstimage,
+    spot?.firstImage,
+    getImageUrl(spot),
+  ]
+
+  return fallbackImages
+    .map(value => normalizeImageUrl(value || ''))
+    .filter(Boolean)
+    .filter((value, index, list) => list.indexOf(value) === index)
 }
 
 function IntroCard({ intro, name }) {

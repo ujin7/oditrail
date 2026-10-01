@@ -28,11 +28,17 @@ export function getAudioCenterSpots(items) {
 export function createSelectedSpotPayload(spot, regionName) {
   return {
     name: spot.tAtsNm,
+    api_title: spot.api_title,
     area: spot.regionName || regionName,
     areaCd: spot.areaCd,
     signguCd: spot.signguCd,
     hasAudio: !!spot.hasAudio,
     audioSpot: spot.hasAudio ? spot.audioSpot || findAudioSpot(spot.tAtsNm) : null,
+    imageUrl: spot.imageUrl || spot.thumbnail_url || spot.firstimage || spot.experienceContent?.thumbnail_url || '',
+    thumbnailUrl: spot.thumbnailUrl || spot.thumbnail_url || spot.firstimage || spot.experienceContent?.thumbnail_url || '',
+    heroUrl: spot.heroUrl || spot.hero_url || spot.experienceContent?.hero_url || '',
+    detailImageUrls: spot.detailImageUrls || spot.detail_image_urls || spot.experienceContent?.detail_image_urls || [],
+    experienceContent: spot.experienceContent || null,
     ...pickCoordinateFields(spot),
   }
 }
