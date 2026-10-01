@@ -1,4 +1,4 @@
-﻿export default function GreenPageHeader({
+export default function GreenPageHeader({
   title,
   description,
   backLabel,
@@ -9,8 +9,8 @@
   return (
     <header className={`gyeongju-hero relative overflow-hidden px-5 pb-6 pt-9 text-white lg:rounded-[32px] lg:px-10 lg:pb-10 lg:pt-12 lg:shadow-sm ${className}`}>
       <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full border border-white/20" />
-      <div className="pointer-events-none absolute right-10 top-16 h-24 w-24 rounded-full border border-[#f4c95d]/35" />
-      <div className="pointer-events-none absolute bottom-0 left-0 h-1.5 w-full bg-gradient-to-r from-[#e8ad2d] via-[#f4c95d] to-[#d86a35]" />
+      <div className="pointer-events-none absolute right-10 top-16 h-24 w-24 rounded-full border border-[#075f5b]/35" />
+      <div className="pointer-events-none absolute bottom-0 left-0 h-1.5 w-full bg-gradient-to-r from-[#075f5b] via-[#8fb7a5] to-[#075f5b]" />
 
       <div className="relative">
         {onBack && (

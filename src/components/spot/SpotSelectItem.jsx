@@ -47,12 +47,12 @@ export default function SpotSelectItem({
     <article
       className={`group relative overflow-hidden rounded-2xl border bg-white text-left shadow-sm transition-all ${
         selected
-          ? 'border-[#1a6b4a] shadow-emerald-100 ring-2 ring-[#1a6b4a]/10'
+          ? 'border-[#075f5b] shadow-emerald-100 ring-2 ring-[#075f5b]/10'
           : 'border-gray-100 hover:border-emerald-100 hover:shadow-md'
       }`}
     >
       {selected && (
-        <span className="absolute right-2.5 top-2.5 z-20 flex h-5 w-5 items-center justify-center rounded-full bg-[#1a6b4a] text-[11px] font-black text-white shadow-sm sm:right-3 sm:top-3 sm:h-6 sm:w-6 sm:text-xs">
+        <span className="absolute right-2.5 top-2.5 z-20 flex h-5 w-5 items-center justify-center rounded-full bg-[#075f5b] text-[11px] font-black text-white shadow-sm sm:right-3 sm:top-3 sm:h-6 sm:w-6 sm:text-xs">
           ✓
         </span>
       )}
@@ -84,7 +84,7 @@ export default function SpotSelectItem({
 
             <div className="mt-2 flex flex-wrap items-center gap-1 sm:mt-3 sm:gap-1.5">
               <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-black sm:gap-1.5 sm:px-3 sm:py-1 sm:text-xs ${
-                view.hasAudio ? 'bg-[#1a6b4a] text-white' : 'bg-gray-100 text-gray-400'
+                view.hasAudio ? 'bg-[#075f5b] text-white' : 'bg-gray-100 text-gray-400'
               }`}>
                 <span className="h-1.5 w-1.5 rounded-full bg-current opacity-80" />
                 {view.hasAudio ? '오디오' : '준비 중'}

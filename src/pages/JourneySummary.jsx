@@ -181,7 +181,7 @@ export default function JourneySummary() {
               </p>
             </div>
           ) : (
-            <div className="rounded-2xl border border-yellow-100 bg-[#fff8d7] px-4 py-4">
+            <div className="rounded-2xl border border-yellow-100 bg-[#F4E8D9] px-4 py-4">
               <p className="text-sm font-black text-gray-950">기록을 안전하게 남겨둘까요?</p>
               <p className="text-pretty-ko mt-1 text-xs font-semibold leading-relaxed text-gray-600">
                 카카오로 로그인하면 여행 기록을 내 계정과 함께 이어갈 수 있어요.

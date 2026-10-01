@@ -206,7 +206,7 @@ export default function SpotSelect() {
 
             <div className={selectedSpot ? 'mb-5' : ''}>
               {selectedSpotIds.length > 0 && (
-                <p className="mb-3 text-sm font-bold text-[#1a6b4a]">
+                <p className="mb-3 text-sm font-bold text-[#075f5b]">
                   {selectedSpotIds.length}곳을 코스 후보로 담았어요.
                 </p>
               )}

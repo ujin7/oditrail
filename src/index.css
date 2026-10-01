@@ -1,27 +1,27 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
 
 @layer base {
   :root {
-    --gyeongju-ink: #2b211b;
+    --gyeongju-ink: #302B29;
     --gyeongju-pine: #075f5b;
     --gyeongju-stone: #4b5563;
-    --gyeongju-gold: #e8ad2d;
-    --gyeongju-dancheong: #d86a35;
-    --gyeongju-paper: #fff6e8;
+    --gyeongju-gold: #8fb7a5;
+    --gyeongju-dancheong: #075f5b;
+    --gyeongju-paper: #FFFAF5;
     --raon-teal: #075f5b;
     --raon-teal-dark: #044744;
-    --raon-teal-soft: #e3f1ec;
-    --raon-gold: #e8ad2d;
-    --raon-gold-soft: #fff0c4;
-    --raon-brown: #6b3f28;
-    --raon-cream: #fff6e8;
+    --raon-teal-soft: #e7f3ed;
+    --raon-gold: #8fb7a5;
+    --raon-gold-soft: #eef6f1;
+    --raon-brown: #88644F;
+    --raon-cream: #FFFAF5;
   }
 
   html {
     background:
-      radial-gradient(circle at 12% 8%, rgba(228, 167, 44, 0.14), transparent 28rem),
-      radial-gradient(circle at 88% 12%, rgba(0, 109, 103, 0.11), transparent 24rem),
-      linear-gradient(180deg, #fff6e8 0%, #f5fbf8 48%, #f8fafc 100%);
+      radial-gradient(circle at 12% 8%, rgba(7, 95, 91, 0.11), transparent 28rem),
+      radial-gradient(circle at 88% 12%, rgba(231, 243, 237, 0.9), transparent 24rem),
+      linear-gradient(180deg, #FFFAF5 0%, #FFFAF5 48%, #FFFAF5 100%);
   }
 
   body {
@@ -46,28 +46,28 @@
 @layer utilities {
   .gyeongju-surface {
     background:
-      linear-gradient(135deg, rgba(255, 246, 232, 0.96), rgba(245, 251, 248, 0.94)),
-      radial-gradient(circle at 20% 15%, rgba(228, 167, 44, 0.16), transparent 22rem),
-      radial-gradient(circle at 82% 8%, rgba(216, 106, 53, 0.09), transparent 20rem);
+      linear-gradient(135deg, rgba(255, 250, 245, 0.96), rgba(231, 243, 237, 0.56)),
+      radial-gradient(circle at 20% 15%, rgba(7, 95, 91, 0.12), transparent 22rem),
+      radial-gradient(circle at 82% 8%, rgba(136, 100, 79, 0.08), transparent 20rem);
   }
 
   .gyeongju-hero {
     background:
-      linear-gradient(135deg, rgba(0, 79, 75, 0.98), rgba(0, 109, 103, 0.94)),
-      radial-gradient(circle at 76% 18%, rgba(244, 201, 93, 0.35), transparent 19rem),
-      radial-gradient(circle at 12% 88%, rgba(107, 63, 40, 0.28), transparent 18rem);
+      linear-gradient(135deg, rgba(7, 95, 91, 0.98), rgba(4, 71, 68, 0.94)),
+      radial-gradient(circle at 76% 18%, rgba(231, 243, 237, 0.35), transparent 19rem),
+      radial-gradient(circle at 12% 88%, rgba(136, 100, 79, 0.22), transparent 18rem);
   }
 
   .gyeongju-paper {
     background:
-      linear-gradient(180deg, rgba(255, 252, 244, 0.97), rgba(255, 246, 232, 0.92)),
-      repeating-linear-gradient(90deg, rgba(107, 63, 40, 0.03) 0 1px, transparent 1px 18px);
+      linear-gradient(180deg, rgba(255, 250, 245, 0.97), rgba(244, 232, 217, 0.48)),
+      repeating-linear-gradient(90deg, rgba(136, 100, 79, 0.03) 0 1px, transparent 1px 18px);
   }
 
   .gyeongju-card {
-    border-color: rgba(228, 167, 44, 0.24);
-    background: rgba(255, 252, 244, 0.94);
-    box-shadow: 0 18px 45px rgba(43, 33, 27, 0.08);
+    border-color: rgba(244, 232, 217, 0.9);
+    background: rgba(255, 250, 245, 0.94);
+    box-shadow: 0 18px 45px rgba(48, 43, 41, 0.08);
   }
 
   .bg-emerald-50 {
@@ -75,7 +75,12 @@
   }
 
   .bg-emerald-100 {
-    background-color: #cce9df;
+    background-color: #F4E8D9;
+  }
+
+  .bg-emerald-200,
+  .bg-emerald-500 {
+    background-color: var(--raon-teal);
   }
 
   .bg-emerald-600,
@@ -89,7 +94,7 @@
   }
 
   .hover\:bg-emerald-100:hover {
-    background-color: #d9efe8;
+    background-color: #F4E8D9;
   }
 
   .hover\:bg-emerald-700:hover {
@@ -99,7 +104,7 @@
   .text-emerald-50,
   .text-emerald-100,
   .text-emerald-200 {
-    color: #eafaf5;
+    color: #FFFAF5;
   }
 
   .text-emerald-500,
@@ -113,8 +118,14 @@
 
   .border-emerald-100,
   .border-emerald-200,
-  .border-emerald-300 {
-    border-color: #b9dfd4;
+  .border-emerald-300,
+  .border-emerald-800 {
+    border-color: #F4E8D9;
+  }
+
+  .hover\:border-emerald-100:hover,
+  .hover\:border-emerald-200:hover {
+    border-color: #F4E8D9;
   }
 
   .focus\:border-emerald-400:focus,
@@ -127,7 +138,7 @@
   }
 
   .shadow-emerald-100 {
-    --tw-shadow-color: rgba(0, 109, 103, 0.16);
+    --tw-shadow-color: rgba(7, 95, 91, 0.16);
   }
 
   .bg-amber-50 {
@@ -135,7 +146,7 @@
   }
 
   .bg-amber-100 {
-    background-color: #ffe1a1;
+    background-color: #F4E8D9;
   }
 
   .bg-amber-400,
@@ -145,7 +156,7 @@
   }
 
   .hover\:bg-amber-700:hover {
-    background-color: #c6861d;
+    background-color: #044744;
   }
 
   .text-amber-600,
@@ -157,7 +168,48 @@
 
   .border-amber-100,
   .border-amber-200 {
-    border-color: #f3d18a;
+    border-color: #F4E8D9;
+  }
+
+  .bg-yellow-50,
+  .bg-yellow-100,
+  .bg-orange-50,
+  .bg-teal-50,
+  .bg-green-50,
+  .bg-lime-50 {
+    background-color: #F4E8D9;
+  }
+
+  .text-yellow-700,
+  .text-orange-600,
+  .text-teal-600,
+  .text-green-600,
+  .text-lime-600 {
+    color: var(--raon-brown);
+  }
+
+  .border-yellow-100,
+  .border-yellow-200,
+  .border-yellow-300 {
+    border-color: #F4E8D9;
+  }
+
+  .from-emerald-100,
+  .from-amber-100 {
+    --tw-gradient-from: #F4E8D9 var(--tw-gradient-from-position);
+    --tw-gradient-to: rgba(244, 232, 217, 0) var(--tw-gradient-to-position);
+    --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+  }
+
+  .via-green-50,
+  .via-yellow-50 {
+    --tw-gradient-to: rgba(255, 250, 245, 0) var(--tw-gradient-to-position);
+    --tw-gradient-stops: var(--tw-gradient-from), #FFFAF5 var(--tw-gradient-via-position), var(--tw-gradient-to);
+  }
+
+  .to-lime-100,
+  .to-orange-100 {
+    --tw-gradient-to: #F4E8D9 var(--tw-gradient-to-position);
   }
 
   .text-balance-ko {
@@ -170,5 +222,14 @@
     word-break: keep-all;
     overflow-wrap: break-word;
     text-wrap: pretty;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
   }
 }

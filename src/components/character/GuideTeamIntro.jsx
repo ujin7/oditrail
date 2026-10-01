@@ -11,13 +11,13 @@ export default function GuideTeamIntro() {
           character={character}
           mood="default"
           size="xl"
-          className="h-24 w-24 shrink-0 rounded-[1.75rem] bg-[#fff6e8] sm:h-28 sm:w-28"
-          borderClassName="border-2 border-[#efcd85]"
+          className="h-24 w-24 shrink-0 rounded-[1.75rem] bg-[#FFFAF5] sm:h-28 sm:w-28"
+          borderClassName="border-2 border-[#F4E8D9]"
         />
 
         <div className="min-w-0">
-          <p className="text-xs font-black text-[#8a5a18]">경주 가이드 라온</p>
-          <h2 className="text-balance-ko mt-1 text-xl font-black leading-snug text-[#2b211b]">
+          <p className="text-xs font-black text-[#88644F]">경주 가이드 라온</p>
+          <h2 className="text-balance-ko mt-1 text-xl font-black leading-snug text-[#302B29]">
             천년의 이야기를 따라 걷는 하루
           </h2>
           <p className="text-pretty-ko mt-2 text-sm font-semibold leading-relaxed text-[#5f5248]">

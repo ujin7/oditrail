@@ -16,7 +16,7 @@ export default function OnboardingSlide({ eyebrow, title, description, scene }) 
   return (
     <div className="flex min-h-0 flex-1 items-center justify-center px-6 py-6">
       <div className="w-full max-w-sm text-center">
-        <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-[2rem] bg-emerald-50 text-3xl font-black text-[#1a6b4a] lg:h-24 lg:w-24 lg:text-4xl">
+        <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-[2rem] bg-emerald-50 text-3xl font-black text-[#075f5b] lg:h-24 lg:w-24 lg:text-4xl">
           {visual.icon}
         </div>
 

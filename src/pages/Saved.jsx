@@ -105,7 +105,7 @@ function SavedAuthBanner({ authError, isAuthLoading, onLogin, session, user }) {
   }
 
   return (
-    <section className="rounded-2xl border border-yellow-100 bg-[#fff8d7] px-5 py-4">
+    <section className="rounded-2xl border border-yellow-100 bg-[#F4E8D9] px-5 py-4">
       <p className="text-sm font-black text-gray-950">여행 기록을 계정과 함께 보관해요</p>
       <p className="text-pretty-ko mt-1 text-xs font-semibold leading-relaxed text-gray-600">
         카카오로 로그인하면 저장한 여행을 더 안전하게 이어갈 수 있어요.

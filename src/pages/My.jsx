@@ -18,7 +18,7 @@ export default function My() {
   const progressCount = currentCourse.length ? Math.min(currentIndex + 1, currentCourse.length) : 0
   const progressPercent = currentCourse.length ? Math.round((progressCount / currentCourse.length) * 100) : 0
   const isCurrentTripComplete = Boolean(currentTrip?.completedAt)
-  const { authError, isAuthLoading, loginWithKakao, logout, session } = useKakaoAuth('/my')
+  const { authError, isAuthLoading, loginWithKakao, logout, session, user } = useKakaoAuth('/my')
   const currentTripTitle = getDisplaySpotName(
     currentTrip?.spot?.name || currentCourse[currentIndex]?.rlteTatsNm || 'OdiTrail 여행',
     currentTrip?.spot?.area
@@ -43,6 +43,42 @@ export default function My() {
       />
 
       <PageContent className="mt-6">
+        <section className="mb-5 rounded-3xl border border-yellow-100 bg-[#F4E8D9] px-5 py-5 shadow-sm lg:hidden">
+          <p className="text-sm font-black text-gray-950">카카오 계정</p>
+          {session ? (
+            <>
+              <p className="text-pretty-ko mt-2 text-sm font-semibold leading-relaxed text-gray-600">
+                {getUserDisplayName(user)}님으로 로그인했어요.
+              </p>
+              <button
+                onClick={logout}
+                disabled={isAuthLoading}
+                className="mt-4 w-full rounded-2xl border border-yellow-300 bg-white px-5 py-3 text-sm font-black text-gray-700 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                로그아웃
+              </button>
+            </>
+          ) : (
+            <>
+              <p className="text-pretty-ko mt-2 text-sm font-semibold leading-relaxed text-gray-600">
+                로그인하지 않아도 공개 기능과 튜토리얼은 이용할 수 있어요.
+              </p>
+              <button
+                onClick={loginWithKakao}
+                disabled={isAuthLoading}
+                className="mt-4 w-full rounded-2xl bg-[#fee500] px-5 py-3 text-sm font-black text-[#191919] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isAuthLoading ? '확인 중...' : '카카오로 시작하기'}
+              </button>
+            </>
+          )}
+          {authError && (
+            <p className="text-pretty-ko mt-3 text-xs font-bold leading-relaxed text-red-500">
+              {authError}
+            </p>
+          )}
+        </section>
+
         <section className="rounded-3xl border border-emerald-100 bg-white px-5 py-5 shadow-sm lg:px-7 lg:py-7">
           <p className="text-xs font-black text-emerald-700">나의 여행 프로필</p>
           <h2 className="text-balance-ko mt-2 text-2xl font-black text-gray-950 lg:text-3xl">
@@ -115,7 +151,7 @@ export default function My() {
           </div>
 
           <aside className="flex flex-col gap-4 lg:sticky lg:top-28">
-            <section className="rounded-3xl border border-yellow-100 bg-[#fff8d7] px-5 py-5 shadow-sm">
+            <section className="hidden rounded-3xl border border-yellow-100 bg-[#F4E8D9] px-5 py-5 shadow-sm lg:block">
               <p className="text-sm font-black text-gray-950">카카오 계정</p>
               {session ? (
                 <>
