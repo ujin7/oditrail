@@ -1,20 +1,20 @@
 import { useEffect, useState } from 'react'
-import { getDisplaySpotName } from '../../utils/spotName'
+import { getCategoryKey, normalizeSpotView } from './spotView'
 
 const CATEGORY_PLACEHOLDERS = {
   history: {
     label: '역사',
-    className: 'from-amber-100 via-yellow-50 to-orange-100 text-amber-900',
+    className: 'from-[#f7dfb9] via-[#fff7e9] to-[#f6caa7] text-[#6f3f24]',
     loadImage: () => import('../../assets/spot-categories/history.webp'),
   },
   nature: {
     label: '자연',
-    className: 'from-emerald-100 via-green-50 to-lime-100 text-emerald-900',
+    className: 'from-[#dceee3] via-[#f6fbf7] to-[#cfe7d5] text-[#075f5b]',
     loadImage: () => import('../../assets/spot-categories/nature.webp'),
   },
   culture: {
     label: '문화',
-    className: 'from-indigo-100 via-violet-50 to-sky-100 text-indigo-900',
+    className: 'from-[#ffe0dc] via-[#fff6ef] to-[#dfeee8] text-[#7a3f36]',
     loadImage: () => import('../../assets/spot-categories/culture.webp'),
   },
 }
@@ -24,18 +24,16 @@ const categoryImageCache = new Map()
 export default function SpotSelectItem({
   spot,
   onPreview,
-  onSelect,
-  selected = false,
   onToggle,
+  selected = false,
   imageUrl,
   regionName,
 }) {
   const view = normalizeSpotView(spot, imageUrl, regionName)
   const placeholder = getCategoryPlaceholder(view.category)
 
-  function handleClick() {
+  function handleToggle() {
     onToggle?.(view.id)
-    onSelect?.(spot)
   }
 
   function handlePreview(event) {
@@ -45,71 +43,69 @@ export default function SpotSelectItem({
 
   return (
     <article
-      className={`group relative overflow-hidden rounded-2xl border bg-white text-left shadow-sm transition-all ${
+      className={`group relative overflow-hidden rounded-2xl border bg-white text-left shadow-[0_10px_22px_rgba(48,43,41,0.06)] transition-all sm:min-h-[220px] sm:shadow-[0_12px_28px_rgba(48,43,41,0.06)] ${
         selected
-          ? 'border-[#075f5b] shadow-emerald-100 ring-2 ring-[#075f5b]/10'
-          : 'border-gray-100 hover:border-emerald-100 hover:shadow-md'
+          ? 'border-[#075f5b] ring-2 ring-[#075f5b]/15'
+          : 'border-[#F4E8D9] hover:-translate-y-0.5 hover:border-[#cfe3d9] hover:shadow-[0_16px_34px_rgba(48,43,41,0.09)]'
       }`}
     >
       {selected && (
-        <span className="absolute right-2.5 top-2.5 z-20 flex h-5 w-5 items-center justify-center rounded-full bg-[#075f5b] text-[11px] font-black text-white shadow-sm sm:right-3 sm:top-3 sm:h-6 sm:w-6 sm:text-xs">
+        <span className="absolute right-2 top-2 z-20 flex h-6 w-6 items-center justify-center rounded-full bg-[#075f5b] text-xs font-black text-white shadow-md sm:h-7 sm:w-7 sm:text-sm">
           ✓
         </span>
       )}
 
-      <button
-        type="button"
-        onClick={handleClick}
-        aria-pressed={selected}
-        className="flex min-h-24 w-full text-left sm:min-h-28"
-      >
-        <div className="relative w-20 shrink-0 overflow-hidden bg-gray-100 sm:w-28">
+      <div className="flex w-full text-left">
+        <div className="relative aspect-square w-[36%] min-w-[118px] shrink-0 overflow-hidden bg-[#eef6f1] sm:min-h-full sm:w-[40%] lg:w-[38%]">
           {view.imageUrl ? (
             <img
               src={view.imageUrl}
               alt={view.name}
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+              className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
               loading="lazy"
             />
           ) : (
             <CategoryPlaceholder placeholder={placeholder} />
           )}
-
+          <span className={`absolute bottom-2 left-2 rounded-full px-2.5 py-0.5 text-[10px] font-black shadow-sm sm:px-3 sm:py-1 sm:text-xs ${getBadgeClass(view.categoryKey)}`}>
+            {view.categoryLabel}
+          </span>
         </div>
 
-        <div className="flex min-w-0 flex-1 flex-col justify-center px-3 py-2.5 pr-8 sm:px-4 sm:py-3 sm:pr-10">
-          <div>
-            <p className="line-clamp-1 text-sm font-black leading-snug text-gray-900 sm:text-base">{view.name}</p>
-            <p className="mt-0.5 line-clamp-1 text-[11px] font-semibold text-gray-400 sm:mt-1 sm:text-xs">{view.categoryLabel}</p>
+        <div className="flex min-w-0 flex-1 flex-col px-3 py-3 sm:px-4 sm:py-4 lg:px-5">
+          <div className="min-w-0 flex-1">
+            <p className="line-clamp-1 text-base font-black leading-snug text-[#302B29] sm:line-clamp-2 sm:text-lg">{view.name}</p>
+            <p className="mt-1.5 line-clamp-2 text-xs font-semibold leading-relaxed text-[#6f6259] sm:mt-2 sm:min-h-[3.25rem] sm:text-sm">
+              {view.summary}
+            </p>
 
-            <div className="mt-2 flex flex-wrap items-center gap-1 sm:mt-3 sm:gap-1.5">
-              <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-black sm:gap-1.5 sm:px-3 sm:py-1 sm:text-xs ${
-                view.hasAudio ? 'bg-[#075f5b] text-white' : 'bg-gray-100 text-gray-400'
-              }`}>
-                <span className="h-1.5 w-1.5 rounded-full bg-current opacity-80" />
+            <div className="mt-2 flex flex-wrap items-center gap-1.5 sm:mt-3">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#eef6f1] px-2 py-0.5 text-[10px] font-black text-[#075f5b] sm:px-2.5 sm:py-1 sm:text-[11px]">
+                <HeadphoneIcon className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                 {view.hasAudio ? '오디오' : '준비 중'}
               </span>
-              <span className="inline-flex items-center rounded-full bg-gray-50 px-2 py-0.5 text-[11px] font-bold text-gray-500 sm:px-2.5 sm:py-1 sm:text-xs">
-                {formatDuration(view.durationMin)}
-              </span>
-              {view.isUnesco && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-black text-amber-800 sm:px-2.5 sm:py-1 sm:text-xs">
-                  ★ 세계유산
-                </span>
-              )}
             </div>
           </div>
-        </div>
-      </button>
 
-      <div className="border-t border-gray-50 px-3 py-2 sm:px-4">
-        <button
-          type="button"
-          onClick={handlePreview}
-          className="inline-flex items-center justify-center rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-black text-emerald-700 transition-colors hover:bg-emerald-100"
-        >
-          미리보기
-        </button>
+          <div className="mt-3 grid grid-cols-2 gap-1.5 sm:mt-5 sm:gap-2">
+            <button
+              type="button"
+              onClick={handlePreview}
+              className="whitespace-nowrap rounded-xl border border-[#075f5b] bg-white px-2 py-2 text-[11px] font-black text-[#075f5b] transition-colors hover:bg-[#eef6f1] sm:px-3 sm:py-2.5 sm:text-xs"
+            >
+              미리보기
+            </button>
+            <button
+              type="button"
+              onClick={handleToggle}
+              className={`whitespace-nowrap rounded-xl px-2 py-2 text-[11px] font-black text-white transition-colors sm:px-3 sm:py-2.5 sm:text-xs ${
+                selected ? 'bg-[#075f5b]' : 'bg-[#075f5b] hover:bg-[#044744]'
+              }`}
+            >
+              {selected ? '✓ 선택됨' : '+ 선택'}
+            </button>
+          </div>
+        </div>
       </div>
     </article>
   )
@@ -149,58 +145,33 @@ function CategoryPlaceholder({ placeholder }) {
         <img
           src={imageUrl}
           alt=""
-          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+          className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
           decoding="async"
           fetchPriority="low"
           loading="lazy"
         />
       )}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-black/10 to-transparent" />
-      <span className="absolute bottom-2 left-2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-black text-gray-900 shadow-sm sm:text-[11px]">
-        {placeholder.label}
-      </span>
+      <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" />
     </div>
   )
 }
 
-function normalizeSpotView(spot = {}, imageUrl, regionName) {
-  const name = spot.name || spot.tAtsNm || spot.title || '이름 없는 관광지'
-  const category = spot.category || spot.rlteCtgryLclsNm || spot.rlteCtgryMclsNm || ''
-
-  return {
-    id: String(spot.id || spot.tAtsCd || spot.tAtsNm || name),
-    name: getDisplaySpotName(name, regionName || spot.regionName || spot.areaNm || spot.signguNm),
-    category,
-    categoryLabel: category || '경주 관광지',
-    hasAudio: Boolean(spot.hasAudio || spot.audioSpot),
-    isUnesco: Boolean(spot.isUnesco || spot.unesco || name.includes('유네스코') || name.includes('세계유산')),
-    durationMin: normalizeDuration(spot.durationMin),
-    imageUrl: imageUrl || spot.thumbnailUrl || spot.thumbnail_url || spot.experienceContent?.thumbnail_url || spot.imageUrl || spot.firstimage || spot.firstImage || '',
-  }
-}
-
-function normalizeDuration(durationMin) {
-  const duration = Number(durationMin)
-  if (Number.isFinite(duration) && duration > 0) return duration
-  return 60
-}
-
-function formatDuration(durationMin) {
-  if (durationMin >= 60 && durationMin % 60 === 0) return `약 ${durationMin / 60}시간`
-  if (durationMin > 60) return `약 ${Math.floor(durationMin / 60)}시간 ${durationMin % 60}분`
-  return `약 ${durationMin}분`
+function getBadgeClass(categoryKey) {
+  if (categoryKey === 'nature') return 'bg-[#e7f3ed] text-[#075f5b]'
+  if (categoryKey === 'culture') return 'bg-[#ffe7e3] text-[#7a3f36]'
+  return 'bg-[#fff1d8] text-[#7a4b20]'
 }
 
 function getCategoryPlaceholder(category = '') {
-  const normalized = String(category).toLowerCase()
+  return CATEGORY_PLACEHOLDERS[getCategoryKey(category)]
+}
 
-  if (normalized.includes('자연') || normalized.includes('공원') || normalized.includes('산') || normalized.includes('강')) {
-    return CATEGORY_PLACEHOLDERS.nature
-  }
-
-  if (normalized.includes('문화') || normalized.includes('체험') || normalized.includes('예술') || normalized.includes('마을')) {
-    return CATEGORY_PLACEHOLDERS.culture
-  }
-
-  return CATEGORY_PLACEHOLDERS.history
+function HeadphoneIcon({ className = '' }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 14v-2a8 8 0 0 1 16 0v2" />
+      <path d="M4 14.5A2.5 2.5 0 0 1 6.5 12H8v7H6.5A2.5 2.5 0 0 1 4 16.5z" />
+      <path d="M20 14.5A2.5 2.5 0 0 0 17.5 12H16v7h1.5a2.5 2.5 0 0 0 2.5-2.5z" />
+    </svg>
+  )
 }

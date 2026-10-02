@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, useLocation } from 'react-router-dom'
 import BottomNav from './components/BottomNav'
 import DesktopHeader from './components/DesktopHeader'
 
@@ -20,6 +20,9 @@ const My = lazy(() => import('./pages/My'))
 const SharedTrip = lazy(() => import('./pages/SharedTrip'))
 
 export default function App() {
+  const location = useLocation()
+  const hideBottomNav = location.pathname === '/spot-select'
+
   return (
     <div className="gyeongju-surface min-h-dvh">
       <DesktopHeader />
@@ -46,7 +49,7 @@ export default function App() {
         </Suspense>
       </main>
 
-      <BottomNav />
+      {!hideBottomNav && <BottomNav />}
     </div>
   )
 }
