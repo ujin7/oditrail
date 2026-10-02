@@ -14,19 +14,19 @@ const MARKER_STYLES = {
 
 const VARIANT_STYLES = {
   mini: {
-    section: 'rounded-2xl border border-emerald-100 bg-white px-4 py-4 shadow-sm',
+    section: 'rounded-2xl border border-[#F4E8D9] bg-white/88 px-4 py-4 shadow-[0_10px_22px_rgba(48,43,41,0.06)]',
     map: 'h-32 sm:h-36 lg:h-40',
     title: 'text-sm',
     subtitle: 'text-xs',
   },
   summary: {
-    section: 'rounded-3xl border border-emerald-100 bg-white px-5 py-5 shadow-sm',
+    section: 'rounded-[28px] border border-[#F4E8D9] bg-white/88 px-5 py-5 shadow-[0_10px_22px_rgba(48,43,41,0.06)]',
     map: 'h-44 sm:h-52 lg:h-64',
     title: 'text-base',
     subtitle: 'text-sm',
   },
   expanded: {
-    section: 'rounded-3xl border border-gray-100 bg-white px-5 py-5 shadow-sm',
+    section: 'rounded-[28px] border border-[#F4E8D9] bg-white/88 px-5 py-5 shadow-[0_10px_22px_rgba(48,43,41,0.06)]',
     map: 'h-80 sm:h-96 lg:h-[420px]',
     title: 'text-lg',
     subtitle: 'text-sm',
@@ -126,8 +126,8 @@ export default function CourseMap({
   if (spots.length === 0) {
     return (
       <section className={`${styles.section} ${className}`}>
-        <p className={`${styles.title} font-bold text-gray-900`}>{title}</p>
-        <p className="mt-1 text-xs text-gray-400">좌표가 있는 코스 장소가 아직 없습니다.</p>
+        <p className={`${styles.title} font-black text-[#302B29]`}>{title}</p>
+        <p className="mt-1 text-xs font-semibold text-[#8a817a]">좌표가 있는 코스 장소가 아직 없습니다.</p>
       </section>
     )
   }
@@ -136,12 +136,12 @@ export default function CourseMap({
     <section className={`${styles.section} ${className}`}>
       <div className="mb-3 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className={`${styles.title} font-bold text-gray-900`}>{title}</p>
-          <p className={`${styles.subtitle} mt-1 text-gray-500`}>
+          <p className={`${styles.title} font-black text-[#302B29]`}>{title}</p>
+          <p className={`${styles.subtitle} mt-1 font-semibold text-[#6f6259]`}>
             {getRouteSubtitle({ variant, currentSpot, nextSpot, spots })}
           </p>
         </div>
-        <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+        <span className="shrink-0 rounded-full bg-[#eef6f1] px-2.5 py-1 text-xs font-black text-[#075f5b]">
           {spots.length}곳
         </span>
       </div>
@@ -151,7 +151,7 @@ export default function CourseMap({
           {Object.entries(MARKER_STYLES)
             .filter(([type]) => type !== 'schedule')
             .map(([type, style]) => (
-              <span key={type} className="inline-flex items-center gap-1.5 text-xs text-gray-500">
+              <span key={type} className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6f6259]">
                 <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: style.color }} />
                 {style.label}
               </span>
@@ -159,14 +159,14 @@ export default function CourseMap({
         </div>
       )}
 
-      <div ref={containerRef} className={`w-full overflow-hidden rounded-2xl bg-emerald-50 ${styles.map}`} />
+      <div ref={containerRef} className={`w-full overflow-hidden rounded-2xl bg-[#eef6f1] ${styles.map}`} />
 
       <div className="mt-3 flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-gray-800">
+          <p className="truncate text-sm font-black text-[#302B29]">
             지금 여기, {currentSpot.name}
           </p>
-          <p className="mt-0.5 text-xs text-gray-400">
+          <p className="mt-0.5 text-xs font-semibold text-[#8a817a]">
             {nextSpot ? `다음 장소 ${nextSpot.name}까지 이어져요.` : '마지막 장소까지 도착했어요.'}
           </p>
         </div>
@@ -174,7 +174,7 @@ export default function CourseMap({
           <button
             type="button"
             onClick={onExpand}
-            className="shrink-0 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 transition-colors hover:bg-emerald-100"
+            className="shrink-0 rounded-full border border-[#cfe3d9] bg-[#eef6f1] px-3 py-2 text-xs font-black text-[#075f5b] transition-colors hover:bg-[#F4E8D9]"
           >
             큰 지도로 보기
           </button>
@@ -212,16 +212,16 @@ export function RouteMapPanel({ open, onClose, course = [], currentIndex = null,
   return (
     <div className="fixed inset-0 z-[80] bg-slate-950/40 px-0 py-0 backdrop-blur-sm lg:px-8 lg:py-8">
       <div className="flex h-full w-full items-end justify-center lg:items-center">
-        <section className="relative max-h-full w-full overflow-y-auto rounded-t-[2rem] bg-white p-4 shadow-2xl lg:max-w-5xl lg:rounded-[2rem] lg:p-6">
+        <section className="relative max-h-full w-full overflow-y-auto rounded-t-[2rem] bg-[#FFFAF5] p-4 shadow-2xl lg:max-w-5xl lg:rounded-[2rem] lg:p-6">
           <div className="mb-4 flex items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold text-emerald-700">필요할 때만 자세히 보는 지도</p>
-              <h2 className="mt-1 text-xl font-bold text-gray-950">{title}</h2>
+              <p className="text-xs font-black text-[#075f5b]">필요할 때만 자세히 보는 지도</p>
+              <h2 className="mt-1 text-xl font-black text-[#302B29]">{title}</h2>
             </div>
             <button
               type="button"
               onClick={onClose}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-xl font-light text-gray-600 transition-colors hover:bg-gray-200"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-[#f3f0ec] text-xl font-light text-[#6f6259] transition-colors hover:bg-[#F4E8D9]"
               aria-label="지도 닫기"
             >
               ×
@@ -245,17 +245,17 @@ function RouteSpotSummary({ spots, variant }) {
   if (spots.length === 0) return null
 
   return (
-    <div className="mt-3 rounded-2xl bg-gray-50 px-4 py-3">
-      <p className="text-xs font-black text-gray-500">
+    <div className="mt-3 rounded-2xl border border-[#F4E8D9] bg-[#FFFAF5]/80 px-4 py-3">
+      <p className="text-xs font-black text-[#6f6259]">
         {variant === 'expanded' ? '지도에 표시된 장소' : '전체 코스 순서'}
       </p>
       <ol className="mt-2 grid gap-2 sm:grid-cols-2">
         {spots.map(spot => (
           <li key={`${spot.index}-${spot.name}`} className="flex items-center gap-2 text-sm">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-[11px] font-black text-white">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#075f5b] text-[11px] font-black text-white">
               {spot.order}
             </span>
-            <span className="min-w-0 flex-1 truncate font-semibold text-gray-700">{spot.name}</span>
+            <span className="min-w-0 flex-1 truncate font-semibold text-[#3f342c]">{spot.name}</span>
           </li>
         ))}
       </ol>

@@ -21,7 +21,7 @@ export default function RecommendedSpotSection({
         onShowList={onShowList}
       />
 
-      <h3 className="text-sm font-semibold text-gray-500 mb-3">오디오 중심 관광지 TOP 10</h3>
+      <h3 className="mb-3 text-sm font-black text-[#075f5b]">오디오 중심 관광지 TOP 10</h3>
       <RankingList spots={ranking.slice(0, 10)} onSelect={onConfirm} readonly />
     </>
   )

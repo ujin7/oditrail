@@ -17,12 +17,12 @@ export default function CharacterGuide({
 
   return (
     <section
-      className={`relative flex gap-3 rounded-2xl border bg-white shadow-sm ${
+      className={`relative flex gap-3 rounded-2xl border bg-white/88 shadow-[0_10px_22px_rgba(48,43,41,0.06)] backdrop-blur ${
         compact ? 'px-4 py-3' : 'px-5 py-4'
       }`}
       style={{
         borderColor: withAlpha(colors.primary, '55'),
-        background: `linear-gradient(135deg, ${colors.background || '#ffffff'} 0%, #ffffff 70%)`,
+        background: `linear-gradient(135deg, ${colors.background || '#FFFAF5'} 0%, rgba(255, 250, 245, 0.92) 72%)`,
       }}
     >
       <CharacterAvatar

@@ -5,7 +5,7 @@ export default function CourseStartButton({ show, onClick }) {
     <div className="mb-5">
       <button
         onClick={onClick}
-        className="w-full bg-emerald-600 text-white py-4 rounded-2xl font-bold text-base shadow-sm"
+        className="flex h-16 w-full items-center justify-center rounded-2xl bg-[#075f5b] px-4 py-4 text-base font-black text-white shadow-lg shadow-[#075f5b]/15 transition-colors hover:bg-[#044744]"
       >
         이 코스로 여행 시작하기
       </button>

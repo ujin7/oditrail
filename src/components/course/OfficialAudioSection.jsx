@@ -10,6 +10,7 @@ export default function OfficialAudioSection({
   playableStories = [],
   audioUrl,
   fallbackScript,
+  sectionNumber = 2,
 }) {
   const guideName = character?.name || 'OdiTrail'
 
@@ -17,24 +18,25 @@ export default function OfficialAudioSection({
 
   if (!audioUrl && error) {
     return (
-      <section className="bg-white border border-gray-100 rounded-2xl px-5 py-4 shadow-sm mb-4">
-        <p className="text-sm font-bold text-gray-800">{guideName}이 찾아둔 공식 오디오</p>
-        <p className="text-xs text-gray-500 mt-1">{error}</p>
+      <section className="mb-4 rounded-2xl border border-[#F4E8D9] bg-white/88 px-5 py-4 shadow-[0_10px_22px_rgba(48,43,41,0.06)]">
+        <p className="mb-1 text-xs font-black text-[#075f5b]">{sectionNumber}. 공식 오디오</p>
+        <p className="text-sm font-black text-[#302B29]">{guideName}이 찾아둔 공식 오디오</p>
+        <p className="mt-1 text-xs font-semibold text-[#6f6259]">{error}</p>
       </section>
     )
   }
 
   return (
-    <section className="bg-white border border-gray-100 rounded-2xl px-5 py-4 shadow-sm mb-4">
+    <section className="mb-4 rounded-2xl border border-[#F4E8D9] bg-white/88 px-5 py-4 shadow-[0_10px_22px_rgba(48,43,41,0.06)]">
       {imageUrl && (
         <img
           src={imageUrl}
           alt={title}
-          className="w-full h-44 object-cover rounded-xl mb-4 bg-gray-100"
+          className="mb-4 h-44 w-full rounded-xl bg-[#eef6f1] object-cover"
         />
       )}
-      <p className="text-xs text-emerald-600 font-bold mb-1">2. 공식 오디오</p>
-      <p className="text-sm font-bold text-gray-800">공식 오디오 가이드</p>
+      <p className="mb-1 text-xs font-black text-[#075f5b]">{sectionNumber}. 공식 오디오</p>
+      <p className="text-sm font-black text-[#302B29]">공식 오디오 가이드</p>
       {title && title !== displayTitle && (
         <p className="text-xs text-gray-400 mt-1">{title}</p>
       )}

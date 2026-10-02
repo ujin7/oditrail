@@ -11,19 +11,19 @@ export default function DateChoiceGrid({
   return (
     <>
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h3 className="text-sm font-semibold text-gray-500">직접 날짜 선택</h3>
+        <h3 className="text-sm font-black text-[#075f5b]">직접 날짜 선택</h3>
         {hasCongestionData ? (
-          <div className="flex shrink-0 items-center gap-2 text-[11px] font-bold text-gray-400">
+          <div className="flex shrink-0 items-center gap-2 text-[11px] font-bold text-[#8a817a]">
             <span>🟢 여유</span>
             <span>🟡 보통</span>
             <span>🔴 혼잡</span>
           </div>
         ) : (
-          <p className="text-[11px] font-bold text-gray-400">혼잡도 없이 날짜만 선택해요</p>
+          <p className="text-[11px] font-bold text-[#8a817a]">혼잡도 없이 날짜만 선택해요</p>
         )}
       </div>
 
-      <div className="mb-5 grid grid-cols-3 gap-2">
+      <div className="mb-5 grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5 lg:gap-3">
         {calendar.map(item => {
           const selected = selectedDate?.baseYmd === item.baseYmd
           const hasRate = hasValidCongestionRate(item)
@@ -32,7 +32,7 @@ export default function DateChoiceGrid({
           const title = hasRate ? `종합 혼잡도 ${getCongestionLabel(item.averageRate)}` : '혼잡도 데이터 없음'
           const colorClass = hasRate
             ? getCongestionColor(item.averageRate)
-            : 'border-gray-100 bg-white text-gray-600 hover:border-emerald-200 hover:bg-emerald-50'
+            : 'border-[#F4E8D9] bg-white text-[#6f6259] hover:border-[#cfe3d9] hover:bg-[#eef6f1]'
 
           return (
             <button
@@ -40,22 +40,22 @@ export default function DateChoiceGrid({
               onClick={() => onSelect(item)}
               title={title}
               aria-pressed={selected}
-              className={`relative min-h-[82px] rounded-xl p-3 text-center transition-all ${colorClass} ${
-                selected ? 'border border-emerald-800 ring-2 ring-emerald-800 ring-offset-1' : 'border'
+              className={`relative min-h-[92px] rounded-2xl p-3 text-center shadow-[0_10px_22px_rgba(48,43,41,0.05)] transition-all hover:-translate-y-0.5 ${colorClass} ${
+                selected ? 'border border-[#075f5b] ring-2 ring-[#075f5b]/15 ring-offset-1' : 'border'
               }`}
             >
               {recommended && (
-                <span className="absolute right-1.5 top-1.5 rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-black text-amber-950">
+                <span className="absolute right-1.5 top-1.5 rounded-full bg-[#fff1d8] px-1.5 py-0.5 text-[10px] font-black text-[#7a4b20]">
                   추천
                 </span>
               )}
               {selected && (
-                <span className="absolute left-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-800 text-[11px] font-black text-white">
+                <span className="absolute left-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#075f5b] text-[11px] font-black text-white">
                   ✓
                 </span>
               )}
-              <p className="text-xs opacity-80">{item.baseYmd.slice(4, 6)}/{item.baseYmd.slice(6, 8)}</p>
-              <p className="mt-2 text-sm font-bold">{label}</p>
+              <p className="text-xs font-black opacity-80">{item.baseYmd.slice(4, 6)}/{item.baseYmd.slice(6, 8)}</p>
+              <p className="mt-3 text-sm font-black">{label}</p>
             </button>
           )
         })}

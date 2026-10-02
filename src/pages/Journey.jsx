@@ -42,23 +42,23 @@ export default function Journey() {
       <PageContent className="mt-6">
         {currentTrip && course.length > 0 ? (
           <>
-            <section className="bg-white border border-gray-100 rounded-2xl px-5 py-5 shadow-sm">
-              <p className="text-xs text-gray-400">{isTripComplete ? '완료한 여행' : '진행 중인 여행'}</p>
-              <h2 className="text-xl font-bold text-gray-800 mt-1">
+            <section className="rounded-[28px] border border-[#F4E8D9] bg-white/88 px-5 py-5 shadow-[0_10px_22px_rgba(48,43,41,0.06)]">
+              <p className="text-xs font-black text-[#075f5b]">{isTripComplete ? '완료한 여행' : '진행 중인 여행'}</p>
+              <h2 className="mt-1 text-xl font-black text-[#302B29]">
                 {currentTripTitle}
               </h2>
-              <p className="text-sm text-gray-500 mt-1">
+              <p className="mt-1 text-sm font-semibold text-[#6f6259]">
                 {getTripMeta(currentTrip)}
               </p>
 
               <div className="mt-5">
-                <div className="flex items-center justify-between text-xs text-gray-400 mb-2">
+                <div className="mb-2 flex items-center justify-between text-xs font-bold text-[#8a817a]">
                   <span>{progressCount} / {course.length} {isTripComplete ? '완료' : '진행 중'}</span>
                   <span>{progressPercent}%</span>
                 </div>
-                <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+                <div className="h-2 overflow-hidden rounded-full bg-[#f3f0ec]">
                   <div
-                    className="h-full bg-emerald-600 rounded-full"
+                    className="h-full rounded-full bg-[#075f5b]"
                     style={{ width: `${progressPercent}%` }}
                   />
                 </div>
@@ -66,7 +66,7 @@ export default function Journey() {
 
               <button
                 onClick={handleTripAction}
-                className="w-full bg-emerald-600 text-white py-3 rounded-xl font-bold text-sm mt-5"
+                className="mt-5 flex h-14 w-full items-center justify-center rounded-2xl bg-[#075f5b] px-5 py-3 text-sm font-black text-white shadow-lg shadow-[#075f5b]/15 transition-colors hover:bg-[#044744]"
               >
                 {isTripComplete ? '여행 완료 기록하기' : '이어서 여행하기'}
               </button>
@@ -83,20 +83,20 @@ export default function Journey() {
             </div>
 
             <section className="mt-6">
-              <p className="text-sm font-semibold text-gray-500 mb-3">코스 전체 보기</p>
+              <p className="mb-3 text-sm font-black text-[#075f5b]">코스 전체 보기</p>
               <div className="flex flex-col gap-2">
                 {course.map((item, index) => (
                   <button
                     key={item.rlteTatsCd || `${item.rlteTatsNm}-${index}`}
                     onClick={() => navigate(`/course-spot/${index}`)}
-                    className="border border-gray-100 rounded-xl px-4 py-3 text-left bg-white"
+                    className="rounded-2xl border border-[#F4E8D9] bg-white px-4 py-3 text-left shadow-[0_10px_22px_rgba(48,43,41,0.04)] transition-colors hover:border-[#cfe3d9] hover:bg-[#eef6f1]"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <p className="text-sm font-semibold text-gray-800">
+                        <p className="text-sm font-black text-[#302B29]">
                           {index + 1}. {getDisplayCourseItemName(item, currentTrip?.spot?.area)}
                         </p>
-                        <p className="text-xs text-gray-400 mt-1">
+                        <p className="mt-1 text-xs font-semibold text-[#8a817a]">
                           {item.timeLabel || getCourseCategoryLabel(item.rlteCtgryLclsNm)}
                         </p>
                       </div>
@@ -120,9 +120,9 @@ export default function Journey() {
 function JourneyFocusCard({ label, item, tone }) {
   if (!item) {
     return (
-      <section className="bg-gray-50 border border-gray-100 rounded-2xl px-5 py-4">
-        <p className="text-xs text-gray-400">{label}</p>
-        <p className="text-sm font-semibold text-gray-500 mt-1">남은 장소가 없습니다.</p>
+      <section className="rounded-2xl border border-dashed border-[#cfe3d9] bg-white/70 px-5 py-4">
+        <p className="text-xs font-bold text-[#8a817a]">{label}</p>
+        <p className="mt-1 text-sm font-semibold text-[#6f6259]">남은 장소가 없습니다.</p>
       </section>
     )
   }
@@ -133,12 +133,12 @@ function JourneyFocusCard({ label, item, tone }) {
   const displayName = getDisplayCourseItemName(item)
 
   return (
-    <section className="bg-white border border-gray-100 rounded-2xl px-5 py-4 shadow-sm">
+    <section className="rounded-2xl border border-[#F4E8D9] bg-white/88 px-5 py-4 shadow-[0_10px_22px_rgba(48,43,41,0.06)]">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs text-gray-400">{label}</p>
-          <p className="text-base font-bold text-gray-800 mt-1">{displayName}</p>
-          <p className="text-xs text-gray-400 mt-1">
+          <p className="text-xs font-bold text-[#8a817a]">{label}</p>
+          <p className="mt-1 text-base font-black text-[#302B29]">{displayName}</p>
+          <p className="mt-1 text-xs font-semibold text-[#8a817a]">
             {item.timeLabel || getCourseCategoryLabel(item.rlteCtgryLclsNm)}
           </p>
         </div>
@@ -153,20 +153,20 @@ function JourneyFocusCard({ label, item, tone }) {
 function EmptyJourney({ onDateSearch, onRegionSelect }) {
   return (
     <div className="text-center">
-      <div className="border border-gray-100 rounded-2xl px-5 py-8">
-        <p className="text-gray-700 font-bold">진행 중인 여행이 없습니다</p>
-        <p className="text-gray-400 text-sm mt-2">코스를 확정하면 이곳에서 이어볼 수 있어요.</p>
+      <div className="rounded-[28px] border border-[#F4E8D9] bg-white/88 px-5 py-8 shadow-[0_10px_22px_rgba(48,43,41,0.06)]">
+        <p className="font-black text-[#302B29]">진행 중인 여행이 없습니다</p>
+        <p className="mt-2 text-sm font-semibold text-[#6f6259]">코스를 확정하면 이곳에서 이어볼 수 있어요.</p>
       </div>
       <div className="flex flex-col gap-2 mt-5">
         <button
           onClick={onDateSearch}
-          className="w-full bg-emerald-600 text-white px-5 py-3 rounded-xl font-bold text-sm"
+          className="w-full rounded-2xl bg-[#075f5b] px-5 py-3 text-sm font-black text-white shadow-lg shadow-[#075f5b]/15 transition-colors hover:bg-[#044744]"
         >
           날짜로 여행 찾기
         </button>
         <button
           onClick={onRegionSelect}
-          className="w-full bg-white border border-gray-200 text-gray-600 px-5 py-3 rounded-xl font-bold text-sm"
+          className="w-full rounded-2xl border border-[#F4E8D9] bg-white px-5 py-3 text-sm font-black text-[#6f6259] transition-colors hover:border-[#cfe3d9] hover:bg-[#eef6f1]"
         >
           경주 여행 시작하기
         </button>

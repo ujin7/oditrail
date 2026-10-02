@@ -98,15 +98,16 @@ export default function SpotDateSelect() {
   }
 
   return (
-    <div className="min-h-dvh pb-[calc(5rem+env(safe-area-inset-bottom))] lg:mx-auto lg:max-w-[1440px] lg:px-8 lg:py-8 lg:pb-12">
+    <div className="min-h-dvh px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:mx-auto lg:max-w-[1440px] lg:px-8 lg:py-8 lg:pb-12">
       <GreenPageHeader
         title="날짜 선택"
         description="선택한 관광지들의 날짜별 혼잡도를 함께 확인합니다."
         backLabel="관광지 다시 선택"
         onBack={() => navigate('/spot-select')}
+        className="rounded-[28px]"
       />
 
-      <div className="mt-5 px-5 lg:px-0">
+      <div className="mx-auto mt-5 w-full max-w-[1320px] lg:px-0">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
           <div>
             <div className="mb-4">
@@ -117,9 +118,9 @@ export default function SpotDateSelect() {
               />
             </div>
 
-            <section className="mb-4 rounded-2xl border border-gray-100 bg-white px-5 py-4 shadow-sm lg:hidden">
-              <p className="text-xs font-semibold text-gray-400">선택한 코스 후보</p>
-              <h2 className="mt-1 text-lg font-black text-gray-900">{selectedSpotName}</h2>
+            <section className="mb-4 rounded-2xl border border-[#F4E8D9] bg-white/88 px-5 py-4 shadow-[0_10px_22px_rgba(48,43,41,0.06)] lg:hidden">
+              <p className="text-xs font-black text-[#075f5b]">선택한 코스 후보</p>
+              <h2 className="mt-1 text-lg font-black text-[#302B29]">{selectedSpotName}</h2>
               <SelectedSpotChips spots={selectedSpots} regionName={selectedRegion?.name} />
             </section>
 
@@ -164,7 +165,7 @@ export default function SpotDateSelect() {
           </div>
 
           <aside className="hidden lg:sticky lg:top-28 lg:block">
-            <div className="rounded-[28px] border border-gray-100 bg-white p-6 shadow-sm">
+            <div className="rounded-[28px] border border-[#F4E8D9] bg-white/88 p-6 shadow-[0_18px_44px_rgba(48,43,41,0.08)] backdrop-blur">
               <DateSummaryPanel
                 selectedDate={selectedDate}
                 selectedSpots={selectedSpots}
@@ -192,10 +193,10 @@ export default function SpotDateSelect() {
 function DateSummaryPanel({ selectedDate, selectedSpots, regionName, title }) {
   if (!selectedDate) {
     return (
-      <section className="mb-5 rounded-2xl border border-gray-100 bg-white px-5 py-4 shadow-sm lg:mb-0 lg:border-0 lg:p-0 lg:shadow-none">
-        <p className="text-xs font-black text-emerald-700">날짜 선택 요약</p>
-        <h2 className="mt-2 text-2xl font-black text-gray-950">{title || '선택한 관광지'}</h2>
-        <p className="mt-2 text-sm font-semibold leading-relaxed text-gray-500">
+      <section className="mb-5 rounded-2xl border border-[#F4E8D9] bg-white/88 px-5 py-4 shadow-[0_10px_22px_rgba(48,43,41,0.06)] lg:mb-0 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
+        <p className="text-xs font-black text-[#075f5b]">날짜 선택 요약</p>
+        <h2 className="mt-2 text-2xl font-black text-[#302B29]">{title || '선택한 관광지'}</h2>
+        <p className="mt-2 text-sm font-semibold leading-relaxed text-[#6f6259]">
           날짜를 선택하면 종합 혼잡도와 관광지별 혼잡도를 여기서 확인할 수 있어요.
         </p>
         <SelectedSpotChips spots={selectedSpots} regionName={regionName} />
@@ -206,27 +207,27 @@ function DateSummaryPanel({ selectedDate, selectedSpots, regionName, title }) {
   const hasRate = hasValidRate(selectedDate.averageRate)
 
   return (
-    <section className="mb-5 rounded-2xl border border-gray-100 bg-white px-5 py-4 shadow-sm lg:mb-0 lg:border-0 lg:p-0 lg:shadow-none">
-      <p className="text-xs font-black text-emerald-700">선택한 날짜</p>
+    <section className="mb-5 rounded-2xl border border-[#F4E8D9] bg-white/88 px-5 py-4 shadow-[0_10px_22px_rgba(48,43,41,0.06)] lg:mb-0 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
+      <p className="text-xs font-black text-[#075f5b]">선택한 날짜</p>
       <div className="mt-2 flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-black text-gray-950">{formatDateYmd(selectedDate.baseYmd)}</h2>
-          <p className="mt-1 text-sm font-semibold text-gray-500">
+          <h2 className="text-2xl font-black text-[#302B29]">{formatDateYmd(selectedDate.baseYmd)}</h2>
+          <p className="mt-1 text-sm font-semibold text-[#6f6259]">
             {selectedDate.totalCount}곳 중 {selectedDate.availableCount || 0}곳의 혼잡도 정보를 확인했어요.
           </p>
         </div>
         <span className={`shrink-0 rounded-2xl px-3 py-2 text-sm font-black ${
-          hasRate ? getCongestionColor(selectedDate.averageRate) : 'bg-gray-100 text-gray-400'
+          hasRate ? getCongestionColor(selectedDate.averageRate) : 'bg-[#f3f0ec] text-[#8a817a]'
         }`}>
           {hasRate ? getCongestionLabel(selectedDate.averageRate) : '혼잡도 정보 없음'}
         </span>
       </div>
 
       {hasRate && (
-        <div className="mt-4 rounded-2xl bg-emerald-50 px-4 py-3">
-          <p className="text-xs font-bold text-emerald-700">종합 혼잡도</p>
-          <p className="mt-1 text-2xl font-black text-emerald-900">{formatCongestionRate(selectedDate.averageRate)}</p>
-          <p className="mt-1 text-xs font-semibold leading-relaxed text-emerald-700">
+        <div className="mt-4 rounded-2xl bg-[#eef6f1] px-4 py-3">
+          <p className="text-xs font-bold text-[#075f5b]">종합 혼잡도</p>
+          <p className="mt-1 text-2xl font-black text-[#075f5b]">{formatCongestionRate(selectedDate.averageRate)}</p>
+          <p className="mt-1 text-xs font-semibold leading-relaxed text-[#4f776d]">
             정보가 있는 관광지만 단순 평균으로 요약했으며, 정보 없는 관광지는 계산에서 제외했어요.
           </p>
         </div>
@@ -239,13 +240,13 @@ function DateSummaryPanel({ selectedDate, selectedSpots, regionName, title }) {
           return (
             <div
               key={spot.id}
-              className="flex items-center justify-between gap-3 rounded-2xl bg-gray-50 px-4 py-3"
+              className="flex items-center justify-between gap-3 rounded-2xl border border-[#F4E8D9] bg-white px-4 py-3"
             >
-              <p className="min-w-0 flex-1 truncate text-sm font-black text-gray-800">
+              <p className="min-w-0 flex-1 truncate text-sm font-black text-[#302B29]">
                 {getDisplaySpotName(spot.name, regionName)}
               </p>
               <span className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-black ${
-                spotHasRate ? getCongestionColor(spot.cnctrRate) : 'bg-gray-100 text-gray-400'
+                spotHasRate ? getCongestionColor(spot.cnctrRate) : 'bg-[#f3f0ec] text-[#8a817a]'
               }`}>
                 {spotHasRate ? `${formatCongestionRate(spot.cnctrRate)} · ${getCongestionLabel(spot.cnctrRate)}` : '혼잡도 정보 없음'}
               </span>
@@ -263,7 +264,7 @@ function SelectedSpotChips({ spots, regionName }) {
   return (
     <div className="mt-4 flex flex-wrap gap-2">
       {spots.map(spot => (
-        <span key={spot.id} className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
+        <span key={spot.id} className="rounded-full bg-[#eef6f1] px-3 py-1 text-xs font-bold text-[#075f5b]">
           {getDisplaySpotName(spot.name, regionName)}
         </span>
       ))}

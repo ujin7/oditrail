@@ -171,7 +171,7 @@ export default function Result() {
   }
 
   return (
-    <div className="min-h-dvh pb-[calc(5rem+env(safe-area-inset-bottom))] lg:mx-auto lg:max-w-[1440px] lg:px-8 lg:py-8 lg:pb-12">
+    <div className="min-h-dvh px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:mx-auto lg:max-w-[1440px] lg:px-8 lg:py-8 lg:pb-12">
       <GreenPageHeader
         title={displaySpotName}
         description={spot?.area}
@@ -179,7 +179,7 @@ export default function Result() {
         onBack={() => navigate(backTarget.path)}
       />
 
-      <div className="mt-5 px-5 lg:px-0">
+      <div className="mx-auto mt-5 w-full max-w-[1320px] lg:px-0">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
           <div>
             {spot?.auxiliarySpot && <AuxiliarySpotNotice />}
@@ -276,7 +276,7 @@ function ShortCourseNotice({ courseCount }) {
   if (courseCount === 0 || courseCount >= 3) return null
 
   return (
-    <div className="mt-4 rounded-2xl border border-amber-100 bg-amber-50 px-4 py-3">
+    <div className="mt-4 rounded-2xl border border-[#f4d8a8] bg-[#fff7e9] px-4 py-3 shadow-[0_10px_22px_rgba(48,43,41,0.04)]">
       <p className="text-sm font-black text-amber-800">하루 코스로는 조금 짧아요.</p>
       <p className="text-pretty-ko mt-1 text-xs font-semibold leading-relaxed text-amber-700">
         장소를 하나 더 추가하면 이동 흐름과 기록이 더 자연스러워져요.
@@ -296,11 +296,11 @@ function CourseEditPanel({
   status,
 }) {
   return (
-    <section className="mb-5 rounded-3xl border border-gray-100 bg-white px-5 py-5 shadow-sm">
+    <section className="mb-5 rounded-[28px] border border-[#F4E8D9] bg-white/88 px-5 py-5 shadow-[0_10px_22px_rgba(48,43,41,0.06)]">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-sm font-black text-gray-900">코스에 장소 추가</p>
-          <p className="text-pretty-ko mt-1 text-xs font-semibold leading-relaxed text-gray-400">
+          <p className="text-sm font-black text-[#075f5b]">코스에 장소 추가</p>
+          <p className="text-pretty-ko mt-1 text-xs font-semibold leading-relaxed text-[#6f6259]">
             카카오 로컬 검색으로 원하는 관광지, 식당, 카페를 코스 끝에 넣을 수 있어요.
           </p>
         </div>
@@ -313,28 +313,28 @@ function CourseEditPanel({
             value={placeQuery}
             onChange={event => setPlaceQuery(event.target.value)}
             placeholder="장소명, 카페, 식당 검색"
-            className="w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm font-bold text-gray-800 outline-none placeholder:text-gray-300 focus:border-emerald-400"
+            className="w-full rounded-2xl border border-[#F4E8D9] bg-white px-4 py-3 text-sm font-bold text-[#302B29] outline-none transition-colors placeholder:text-[#b8aaa1] focus:border-[#075f5b]"
           />
         </label>
         <button
           type="submit"
           disabled={isSearching || !placeQuery.trim()}
-          className="rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-black text-white disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded-2xl bg-[#075f5b] px-5 py-3 text-sm font-black text-white transition-colors hover:bg-[#044744] disabled:cursor-not-allowed disabled:opacity-40"
         >
           {isSearching ? '검색 중' : '검색'}
         </button>
       </form>
 
-      {status && <p className="mt-3 text-xs font-bold text-gray-400">{status}</p>}
+      {status && <p className="mt-3 text-xs font-bold text-[#8a817a]">{status}</p>}
 
       {results.length > 0 && (
-        <div className="mt-4 rounded-2xl bg-gray-50 p-2">
+        <div className="mt-4 rounded-2xl border border-[#F4E8D9] bg-[#FFFAF5]/80 p-2">
           <div className="mb-2 flex items-center justify-between px-2">
-            <p className="text-xs font-black text-gray-500">검색 결과 {results.length}곳</p>
+            <p className="text-xs font-black text-[#6f6259]">검색 결과 {results.length}곳</p>
             <button
               type="button"
               onClick={onClearResults}
-              className="rounded-full px-2 py-1 text-xs font-black text-gray-400 hover:bg-white hover:text-gray-600"
+              className="rounded-full px-2 py-1 text-xs font-black text-[#8a817a] hover:bg-white hover:text-[#302B29]"
             >
               접기
             </button>
@@ -345,16 +345,16 @@ function CourseEditPanel({
                 key={place.id || `${place.name}-${place.address}`}
                 type="button"
                 onClick={() => onAddPlace(place)}
-                className="rounded-2xl border border-gray-100 bg-white px-4 py-3 text-left transition-colors hover:border-emerald-100 hover:bg-emerald-50"
+                className="rounded-2xl border border-[#F4E8D9] bg-white px-4 py-3 text-left transition-colors hover:border-[#cfe3d9] hover:bg-[#eef6f1]"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-black text-gray-800">{place.name}</p>
-                    <p className="mt-1 truncate text-xs font-semibold text-gray-400">
+                    <p className="truncate text-sm font-black text-[#302B29]">{place.name}</p>
+                    <p className="mt-1 truncate text-xs font-semibold text-[#8a817a]">
                       {place.categoryName || place.category || '카카오 로컬'}
                     </p>
                     {place.address && (
-                      <p className="mt-1 truncate text-xs font-semibold text-gray-400">{place.address}</p>
+                      <p className="mt-1 truncate text-xs font-semibold text-[#8a817a]">{place.address}</p>
                     )}
                   </div>
                   <span className="shrink-0 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-black text-emerald-700">

@@ -74,6 +74,16 @@ export default function CourseSpotDetail() {
     enabled: canShowOfficialAudio,
     displayTitle,
   })
+  const hasExperienceStorySection = Boolean(details.story)
+  const hasOfficialAudioSection = Boolean(canShowOfficialAudio && (officialAudio.audioUrl || officialAudio.error))
+  const hasMissionSection = Boolean(details.mission)
+  const hasQuestionSection = Boolean(details.question)
+  const sectionNumbers = getCourseSectionNumbers({
+    story: hasExperienceStorySection,
+    officialAudio: hasOfficialAudioSection,
+    mission: hasMissionSection,
+    question: hasQuestionSection,
+  })
   const badges = [
     isLocalSearchFallback
       ? { label: '직접 확인 필요', tone: 'gray' }
@@ -178,9 +188,10 @@ export default function CourseSpotDetail() {
         backLabel={currentTrip ? '여행으로 돌아가기' : '코스 목록으로'}
         onBack={() => navigate(currentTrip ? '/journey' : '/result')}
         backgroundImageUrl={heroImageUrl}
+        variant="light"
       >
         {currentTrip && (
-          <p className="text-emerald-100 text-sm mt-3">현재 여행 {progressLabel}</p>
+          <p className="mt-3 text-sm font-bold text-[#075f5b]">현재 여행 {progressLabel}</p>
         )}
       </PageHeader>
 
@@ -212,12 +223,13 @@ export default function CourseSpotDetail() {
               story={details.story}
               speaking={speaking}
               isOpen={isStoryOpen}
+              sectionNumber={sectionNumbers.story}
               onSpeak={handleSpeakStory}
               onStop={handleStop}
               onToggleOpen={() => setIsStoryOpen(prev => !prev)}
             />
 
-            {canShowOfficialAudio && (
+            {hasOfficialAudioSection && (
               <OfficialAudioSection
                 character={character}
                 error={officialAudio.error}
@@ -227,6 +239,7 @@ export default function CourseSpotDetail() {
                 playableStories={officialAudio.playableStories}
                 audioUrl={officialAudio.audioUrl}
                 fallbackScript={officialAudio.officialStory?.script}
+                sectionNumber={sectionNumbers.officialAudio}
               />
             )}
 
@@ -235,6 +248,7 @@ export default function CourseSpotDetail() {
               mission={details.mission}
               steps={mission.steps}
               progress={mission.progress}
+              sectionNumber={sectionNumbers.mission}
               onToggleStep={mission.toggleStep}
             />
 
@@ -243,6 +257,7 @@ export default function CourseSpotDetail() {
               question={details.question}
               answer={courseAnswer.answer}
               answerSaved={courseAnswer.answerSaved}
+              sectionNumber={sectionNumbers.question}
               onAnswerChange={courseAnswer.updateAnswer}
               onSaveAnswer={courseAnswer.saveAnswer}
             />
@@ -264,7 +279,7 @@ export default function CourseSpotDetail() {
             {!currentTrip && (
               <button
                 onClick={handleComplete}
-                className="w-full bg-emerald-600 text-white py-4 rounded-2xl font-bold text-base"
+                className="flex h-16 w-full items-center justify-center rounded-2xl bg-[#075f5b] px-4 py-4 text-base font-black text-white shadow-lg shadow-[#075f5b]/15 transition-colors hover:bg-[#044744]"
               >
                 완료하기
               </button>
@@ -315,6 +330,15 @@ function hasCourseChanged(previousCourse = [], nextCourse = []) {
       previous?.isLocalPlace !== item?.isLocalPlace ||
       previous?.isLocalSearchFallback !== item?.isLocalSearchFallback
   })
+}
+
+function getCourseSectionNumbers(sections) {
+  let nextNumber = 0
+
+  return Object.entries(sections).reduce((numbers, [key, visible]) => ({
+    ...numbers,
+    [key]: visible ? nextNumber += 1 : null,
+  }), {})
 }
 
 function makeDeviceTtsScript(title, story) {
