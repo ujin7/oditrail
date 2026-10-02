@@ -17,7 +17,7 @@ export function normalizeRegion(region) {
     region.signguCd === GYEONGJU_REGION.signguCd ||
     name === GYEONGJU_REGION.name ||
     name.includes('경주') ||
-    name.includes('寃')
+    name.includes('Gyeongju')
 
   return isGyeongju ? { ...region, ...GYEONGJU_REGION } : region
 }

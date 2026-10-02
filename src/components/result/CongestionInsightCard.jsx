@@ -1,4 +1,4 @@
-import { formatDateYmd, getCongestionLabel } from '../../utils/congestion'
+import { formatCongestionRate, formatDateYmd, getCongestionLabel } from '../../utils/congestion'
 
 export default function CongestionInsightCard({ insight, date }) {
   if (!insight) return null
@@ -12,14 +12,14 @@ export default function CongestionInsightCard({ insight, date }) {
           <p className="text-pretty-ko text-sm text-emerald-700 mt-2 leading-relaxed">{insight.description}</p>
         </div>
         <div className="bg-white text-emerald-700 px-3 py-2 rounded-xl text-right shrink-0">
-          <p className="text-lg font-bold">{insight.currentRate}%</p>
+          <p className="text-lg font-bold">{formatCongestionRate(insight.currentRate)}</p>
           <p className="text-xs font-semibold">{getCongestionLabel(insight.currentRate)}</p>
         </div>
       </div>
       <div className="grid grid-cols-2 gap-2 mt-4">
         <div className="bg-white/80 rounded-xl px-3 py-2">
           <p className="text-xs text-emerald-500">평균 혼잡도</p>
-          <p className="text-sm font-bold text-emerald-900">{insight.averageRate}%</p>
+          <p className="text-sm font-bold text-emerald-900">{formatCongestionRate(insight.averageRate)}</p>
         </div>
         <div className="bg-white/80 rounded-xl px-3 py-2">
           <p className="text-xs text-emerald-500">선택 날짜</p>

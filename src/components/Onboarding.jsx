@@ -11,7 +11,7 @@ const SLIDES = [
   {
     eyebrow: '오디오 여행',
     title: '이야기를 들으며 걸어요',
-    description: '장소마다 숨은 이야기를 가볍게 들어보세요.',
+    description: '장소마다 담긴 이야기를 가볍게 들어보세요.',
     scene: 'audio',
   },
   {

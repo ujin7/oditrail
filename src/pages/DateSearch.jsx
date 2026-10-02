@@ -7,7 +7,7 @@ import { GreenPageHeader } from '../components/layout'
 import RecommendedSpotSection from '../components/date/RecommendedSpotSection'
 import { FEATURED_REGIONS } from '../data/regions'
 import { createAnchorPayload } from '../utils/audioCourse'
-import { toInputDate } from '../utils/congestion'
+import { parseCongestionRate, toInputDate } from '../utils/congestion'
 import { withAudioMeta } from '../api/audioSpots'
 import { useTripStore } from '../stores/tripStore'
 import { getErrorMessage, withFallback } from '../utils/errors'
@@ -65,8 +65,8 @@ export default function DateSearch() {
       )
 
       const sorted = results
-        .filter(spot => spot.hasAudio)
-        .sort((a, b) => a.cnctrRate - b.cnctrRate)
+        .filter(spot => spot.hasAudio && parseCongestionRate(spot.cnctrRate) !== null)
+        .sort((a, b) => parseCongestionRate(a.cnctrRate) - parseCongestionRate(b.cnctrRate))
         .slice(0, 20)
 
       setRanking(sorted)

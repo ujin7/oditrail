@@ -22,18 +22,18 @@ const serviceFeatures = [
   },
   {
     title: '현장 미션',
-    description: '걷는 동안 작은 관찰 미션으로 여행을 더 선명하게 남겨요.',
+    description: '작은 관찰 미션으로 여행의 장면을 더 선명하게 남겨요.',
     icon: '旗',
   },
   {
     title: '여행 기록',
     description: '다녀온 코스와 감상을 나만의 경주 기록으로 보관해요.',
-    icon: '▣',
+    icon: '□',
   },
   {
     title: '공유하기',
     description: '좋았던 하루 코스를 함께 여행할 사람에게 가볍게 보내요.',
-    icon: '⌯',
+    icon: '+',
   },
 ]
 
@@ -45,12 +45,12 @@ const categoryCards = [
   },
   {
     title: '자연',
-    description: '숲과 물길 사이에서 쉬어가다',
+    description: '숲과 물길 사이에서 쉬어가기',
     imageUrl: categoryNatureImage,
   },
   {
     title: '문화',
-    description: '지금도 살아 숨 쉬는 이야기',
+    description: '지금도 이어지는 이야기',
     imageUrl: categoryCultureImage,
   },
 ]
@@ -121,12 +121,12 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="relative mx-auto flex w-full max-w-xs items-end justify-end lg:max-w-none lg:justify-center lg:self-end">
+          <div className="relative z-10 mx-auto flex w-full max-w-xs items-end justify-end pt-4 lg:max-w-none lg:justify-center lg:self-end lg:pt-0">
             <div className="absolute bottom-0 right-4 h-32 w-32 rounded-full bg-[#FFFAF5]/70 blur-3xl lg:h-48 lg:w-48" />
             <img
               src={raonGuideImage}
               alt="경주 가이드 라온"
-              className="relative w-40 max-w-full translate-y-4 drop-shadow-[0_18px_20px_rgba(43,33,27,0.28)] sm:w-44 lg:w-[250px] lg:translate-y-3 lg:drop-shadow-[0_22px_24px_rgba(48,43,41,0.28)]"
+              className="relative w-36 max-w-full translate-y-0 drop-shadow-[0_18px_20px_rgba(43,33,27,0.28)] sm:w-40 lg:w-[250px] lg:translate-y-3 lg:drop-shadow-[0_22px_24px_rgba(48,43,41,0.28)]"
               width="640"
               height="640"
               decoding="async"
@@ -166,7 +166,7 @@ export default function Home() {
                     {feature.icon}
                   </div>
                   <h3 className="text-xs font-black text-[#302B29] lg:text-sm">{feature.title}</h3>
-                  <p className="mt-1 line-clamp-2 text-[10px] font-semibold leading-snug text-[#88644F]">{feature.description}</p>
+                  <p className="mt-1 text-[10px] font-semibold leading-snug text-[#88644F]">{feature.description}</p>
                 </article>
               ))}
             </div>
@@ -186,37 +186,36 @@ export default function Home() {
             <button
               type="button"
               onClick={startGyeongjuTrip}
-              className="group relative overflow-hidden rounded-2xl bg-[#075f5b] p-4 text-left text-white shadow-sm transition-transform active:scale-[0.99] lg:min-h-[210px] lg:rounded-[28px] lg:border lg:border-[#F4E8D9] lg:bg-[#FFFAF5] lg:p-6 lg:text-[#302B29] lg:shadow-[0_14px_34px_rgba(48,43,41,0.06)] lg:hover:-translate-y-1 lg:hover:shadow-lg"
+              className="group relative min-h-[190px] overflow-hidden rounded-2xl border border-[#F4E8D9] bg-[#FFFAF5] p-4 text-left text-[#302B29] shadow-sm transition-transform active:scale-[0.99] lg:min-h-[210px] lg:rounded-[28px] lg:p-6 lg:shadow-[0_14px_34px_rgba(48,43,41,0.06)] lg:hover:-translate-y-1 lg:hover:shadow-lg"
             >
-              <div className="absolute inset-0 bg-gradient-to-br from-[#075f5b] via-[#075f5b] to-[#044744] lg:hidden" />
               <img
                 src={startCardPlaceBgImage}
                 alt=""
-                className="pointer-events-none absolute inset-0 hidden h-full w-full object-cover object-bottom opacity-95 lg:block"
+                className="pointer-events-none absolute inset-0 h-full w-full object-cover object-bottom opacity-65 lg:opacity-95"
                 loading="lazy"
                 decoding="async"
               />
-              <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-[#FFFAF5] via-[#FFFAF5]/72 to-transparent lg:block" />
-              <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-t from-[#FFFAF5]/18 via-transparent to-transparent lg:block" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#FFFAF5] via-[#FFFAF5]/86 to-[#FFFAF5]/20 lg:via-[#FFFAF5]/72 lg:to-transparent" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#FFFAF5]/50 via-transparent to-transparent lg:from-[#FFFAF5]/18" />
               <img
                 src={raonMapImage}
                 alt=""
-                className="absolute bottom-0 right-1 w-20 object-contain opacity-95 lg:right-4 lg:w-24"
+                className="absolute bottom-0 right-2 w-[5.5rem] object-contain opacity-95 lg:right-4 lg:w-24"
                 width="640"
                 height="640"
                 loading="lazy"
                 decoding="async"
               />
-              <div className="relative pr-20 lg:max-w-[68%] lg:pr-0">
+              <div className="relative max-w-[calc(100%-5.5rem)] pr-3 lg:max-w-[72%] lg:pr-0">
                 <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-2xl bg-[#FFFAF5] text-base font-black text-[#075f5b] shadow-sm lg:bg-white lg:text-[#075f5b]">
-                  ⌖
+                  +
                 </div>
-                <p className="mb-3 text-xs font-black text-[#ffe2a3] lg:text-[#075f5b]">원하는 곳부터, 나만의 경주 여행</p>
+                <p className="mb-3 text-xs font-black text-[#075f5b]">원하는 곳부터, 나만의 경주 여행</p>
                 <h3 className="text-balance-ko text-2xl font-black leading-tight lg:text-3xl">관광지 먼저 고르기</h3>
-                <p className="mt-2 line-clamp-2 text-pretty-ko text-sm font-semibold leading-relaxed text-[#e8fbf5] lg:text-[#88644F]">
-                  가고 싶은 관광지를 고르면 관련 장소와 함께 하루 코스를 추천해드려요.
+                <p className="mt-2 text-pretty-ko text-sm font-semibold leading-snug text-[#5f5248] lg:text-[#88644F]">
+                  가고 싶은 곳을 고르면 어울리는 하루 코스를 추천해드려요.
                 </p>
-                <span className="mt-3 inline-flex items-center gap-2 text-sm font-black text-white lg:text-[#075f5b]">
+                <span className="mt-3 inline-flex items-center gap-2 text-sm font-black text-[#075f5b]">
                   시작하기
                   <span aria-hidden="true">→</span>
                 </span>
@@ -226,34 +225,34 @@ export default function Home() {
             <button
               type="button"
               onClick={() => navigate('/date-search')}
-              className="group relative overflow-hidden rounded-2xl border border-[#F4E8D9] bg-[#FFFAF5] p-4 text-left shadow-sm transition-transform active:scale-[0.99] lg:min-h-[210px] lg:rounded-[28px] lg:bg-[#FFFAF5] lg:p-6 lg:shadow-[0_14px_34px_rgba(48,43,41,0.06)] lg:hover:-translate-y-1 lg:hover:shadow-lg"
+              className="group relative min-h-[190px] overflow-hidden rounded-2xl border border-[#F4E8D9] bg-[#FFFAF5] p-4 text-left shadow-sm transition-transform active:scale-[0.99] lg:min-h-[210px] lg:rounded-[28px] lg:p-6 lg:shadow-[0_14px_34px_rgba(48,43,41,0.06)] lg:hover:-translate-y-1 lg:hover:shadow-lg"
             >
               <img
                 src={startCardDateBgImage}
                 alt=""
-                className="pointer-events-none absolute inset-0 hidden h-full w-full object-cover object-bottom opacity-95 lg:block"
+                className="pointer-events-none absolute inset-0 h-full w-full object-cover object-bottom opacity-55 lg:opacity-95"
                 loading="lazy"
                 decoding="async"
               />
-              <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-[#FFFAF5] via-[#FFFAF5]/72 to-transparent lg:block" />
-              <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-t from-[#FFFAF5]/18 via-transparent to-transparent lg:block" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#FFFAF5] via-[#FFFAF5]/86 to-[#FFFAF5]/20 lg:via-[#FFFAF5]/72 lg:to-transparent" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#FFFAF5]/50 via-transparent to-transparent lg:from-[#FFFAF5]/18" />
               <img
                 src={raonHappyImage}
                 alt=""
-                className="absolute bottom-0 right-2 w-16 object-contain lg:right-4 lg:w-24"
+                className="absolute bottom-0 right-2 w-[5.5rem] object-contain lg:right-4 lg:w-24"
                 width="640"
                 height="640"
                 loading="lazy"
                 decoding="async"
               />
-              <div className="relative pr-20 lg:max-w-[68%] lg:pr-0">
+              <div className="relative max-w-[calc(100%-5.5rem)] pr-3 lg:max-w-[72%] lg:pr-0">
                 <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-2xl bg-white text-base font-black text-[#075f5b] shadow-sm">
                   □
                 </div>
                 <p className="mb-3 text-xs font-black text-[#88644F]">지금, 가장 여유로운 날로</p>
                 <h3 className="text-balance-ko text-2xl font-black leading-tight text-[#302B29] lg:text-3xl">날짜로 찾기</h3>
-                <p className="mt-2 line-clamp-2 text-pretty-ko text-sm font-semibold leading-relaxed text-[#5f5248]">
-                  여행 날짜가 정해졌다면 혼잡도를 분석해 방문하기 좋은 장소와 코스를 추천해드려요.
+                <p className="mt-2 text-pretty-ko text-sm font-semibold leading-snug text-[#5f5248]">
+                  날짜를 고르면 비교적 여유로운 장소와 코스를 찾아드려요.
                 </p>
                 <span className="mt-3 inline-flex items-center gap-2 text-sm font-black text-[#075f5b]">
                   날짜 추천 보기

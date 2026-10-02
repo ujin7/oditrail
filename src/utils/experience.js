@@ -20,6 +20,35 @@ const SPOT_SELECT = [
   'tourist_spot_images(image_url, source, source_url, sort_order)',
 ].join(', ')
 
+const LEGACY_CONTENT_SELECT = [
+  'id',
+  'title',
+  'api_title',
+  'region',
+  'category',
+  'intro',
+  'story',
+  'mission',
+  'question',
+  'tags',
+  'thumbnail_url',
+  'image_url',
+  'hero_url',
+  'detail_image_urls',
+  'sort_order',
+  'lat',
+  'lng',
+  'odii_tid',
+  'odii_tlid',
+  'has_official_audio',
+  'audio_url',
+  'script',
+  'tts_script',
+  'tts_rate',
+  'tts_pitch',
+  'is_active',
+].join(', ')
+
 export function findExperienceContent(name) {
   const keyword = name?.trim()
   if (!keyword) return null
@@ -45,10 +74,10 @@ export async function getExperienceRegionsFromDB() {
     if (error) throw error
 
     const regions = [...new Set(data?.map(item => item.city).filter(Boolean))]
-    return regions.length ? regions : EXPERIENCE_REGION_FALLBACKS
+    return regions.length ? regions : getLegacyExperienceRegionsFromDB()
   } catch (error) {
     logHandledError('Supabase tourist_spots region query failed:', error)
-    return EXPERIENCE_REGION_FALLBACKS
+    return getLegacyExperienceRegionsFromDB()
   }
 }
 
@@ -69,10 +98,10 @@ export async function getExperienceContentsByRegionFromDB(regionName) {
     if (error) throw error
 
     const contents = await attachGuideAndMission(data || [])
-    return contents.length ? contents : getLocalExperienceContentsByRegion(keyword)
+    return contents.length ? contents : getLegacyExperienceContentsByRegionFromDB(keyword)
   } catch (error) {
     logHandledError('Supabase tourist_spots content query failed:', error)
-    return getLocalExperienceContentsByRegion(keyword)
+    return getLegacyExperienceContentsByRegionFromDB(keyword)
   }
 }
 
@@ -103,10 +132,10 @@ export async function findExperienceContentFromDB(name) {
 
     return matchedSpot
       ? attachGuideAndMission([matchedSpot]).then(items => items[0] || null)
-      : findExperienceContent(keyword)
+      : getLegacyExperienceContentFromDB(keyword)
   } catch (error) {
     logHandledError('Supabase tourist_spots content match failed:', error)
-    return findExperienceContent(keyword)
+    return getLegacyExperienceContentFromDB(keyword)
   }
 }
 
@@ -238,6 +267,103 @@ function mapSpotToExperience({ spot, audioGuide, mission }) {
   }
 }
 
+async function getLegacyExperienceRegionsFromDB() {
+  try {
+    const { data, error } = await supabase
+      .from('experience_contents')
+      .select('region')
+      .eq('is_active', true)
+
+    if (error) throw error
+
+    const regions = [...new Set(data?.map(item => item.region).filter(Boolean))]
+    return regions.length ? regions : EXPERIENCE_REGION_FALLBACKS
+  } catch (error) {
+    logHandledError('Supabase experience_contents region query failed:', error)
+    return EXPERIENCE_REGION_FALLBACKS
+  }
+}
+
+async function getLegacyExperienceContentsByRegionFromDB(regionName) {
+  try {
+    const { data, error } = await supabase
+      .from('experience_contents')
+      .select(LEGACY_CONTENT_SELECT)
+      .eq('is_active', true)
+      .ilike('region', `%${normalizeRegionName(regionName)}%`)
+      .order('sort_order', { ascending: true })
+      .order('title', { ascending: true })
+
+    if (error) throw error
+    return data?.length ? data : getLocalExperienceContentsByRegion(regionName)
+  } catch (error) {
+    logHandledError('Supabase experience_contents content query failed:', error)
+    return getLocalExperienceContentsByRegion(regionName)
+  }
+}
+
+async function getLegacyExperienceContentFromDB(keyword) {
+  try {
+    const exactMatch = await findLegacyExactExperienceMatch(keyword)
+    if (exactMatch) return exactMatch
+
+    const partialMatch = await findLegacyPartialExperienceMatch(keyword)
+    if (partialMatch) return partialMatch
+
+    const { data: activeContents, error: activeError } = await supabase
+      .from('experience_contents')
+      .select('*')
+      .eq('is_active', true)
+
+    if (activeError) throw activeError
+
+    return activeContents?.find(content => {
+      const title = content.title?.trim()
+      const apiTitle = content.api_title?.trim()
+      return (title && keyword.includes(title)) || (apiTitle && keyword.includes(apiTitle))
+    }) || findExperienceContent(keyword)
+  } catch (error) {
+    logHandledError('Supabase experience_contents content match failed:', error)
+    return findExperienceContent(keyword)
+  }
+}
+
+async function findLegacyExactExperienceMatch(keyword) {
+  const titleMatch = await findSingleLegacyExperienceByFilter(query =>
+    query.eq('title', keyword)
+  )
+  if (titleMatch) return titleMatch
+
+  return findSingleLegacyExperienceByFilter(query =>
+    query.eq('api_title', keyword)
+  )
+}
+
+async function findLegacyPartialExperienceMatch(keyword) {
+  const escapedKeyword = escapeIlikePattern(keyword)
+  const titleMatch = await findSingleLegacyExperienceByFilter(query =>
+    query.ilike('title', `%${escapedKeyword}%`)
+  )
+  if (titleMatch) return titleMatch
+
+  return findSingleLegacyExperienceByFilter(query =>
+    query.ilike('api_title', `%${escapedKeyword}%`)
+  )
+}
+
+async function findSingleLegacyExperienceByFilter(applyFilter) {
+  const query = supabase
+    .from('experience_contents')
+    .select('*')
+    .eq('is_active', true)
+    .limit(1)
+
+  const { data, error } = await applyFilter(query)
+
+  if (error) throw error
+  return data?.[0] || null
+}
+
 function getSpotDetailImageUrls(spot = {}) {
   return [...(spot.tourist_spot_images || [])]
     .filter(image => image?.image_url)
@@ -250,12 +376,7 @@ function escapeIlikePattern(value = '') {
 }
 
 function normalizeRegionName(regionName) {
-  const normalized = String(regionName || '')
-    .replace(/[시군구]$/, '')
-    .trim()
-
-  if (normalized.includes('경주') || normalized.includes('寃')) return '경주'
-  return normalized
+  return String(regionName || '').replace(/[시군구]$/, '').trim()
 }
 
 function getLocalExperienceContentsByRegion(regionName) {
@@ -277,7 +398,7 @@ export function makeImmersiveScript({ spotName, apiScript, experience }) {
     if (experience.mission) parts.push(`오늘의 미션입니다. ${experience.mission}`)
     if (experience.question) parts.push(`마지막 질문입니다. ${experience.question}`)
   } else if (apiScript) {
-    parts.push(`${spotName || '장소'}의 해설을 시작합니다.`)
+    parts.push(`${spotName || '이 장소'}의 해설을 시작합니다.`)
     parts.push(apiScript)
   }
 

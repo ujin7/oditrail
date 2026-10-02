@@ -1,4 +1,4 @@
-import { formatDateYmd, getCongestionColor } from '../../utils/congestion'
+import { formatCongestionRate, formatDateYmd, getCongestionColor } from '../../utils/congestion'
 
 export default function RankingList({ spots, onSelect, readonly = false }) {
   return (
@@ -14,7 +14,7 @@ export default function RankingList({ spots, onSelect, readonly = false }) {
               </div>
             </div>
             <span className={`text-xs px-2 py-1 rounded-full font-semibold ${getCongestionColor(spot.cnctrRate)}`}>
-              {spot.cnctrRate}%
+              {formatCongestionRate(spot.cnctrRate)}
             </span>
           </>
         )

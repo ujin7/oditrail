@@ -1,14 +1,34 @@
+export function parseCongestionRate(rate) {
+  if (rate === null || rate === undefined) return null
+  if (typeof rate === 'string' && rate.trim() === '') return null
+
+  const parsed = Number(rate)
+  return Number.isFinite(parsed) ? parsed : null
+}
+
+export function hasCongestionRate(rate) {
+  return parseCongestionRate(rate) !== null
+}
+
+export function formatCongestionRate(rate) {
+  const parsed = parseCongestionRate(rate)
+  if (parsed === null) return '혼잡도 정보 없음'
+  return `${parsed.toFixed(1)}%`
+}
+
 export function getCongestionColor(rate) {
-  if (rate === null || rate === undefined) return 'bg-gray-100 text-gray-400'
-  if (rate < 30) return 'bg-emerald-100 text-emerald-700'
-  if (rate < 60) return 'bg-yellow-100 text-yellow-700'
+  const parsed = parseCongestionRate(rate)
+  if (parsed === null) return 'bg-gray-100 text-gray-400'
+  if (parsed < 30) return 'bg-emerald-100 text-emerald-700'
+  if (parsed < 60) return 'bg-yellow-100 text-yellow-700'
   return 'bg-red-100 text-red-700'
 }
 
 export function getCongestionLabel(rate) {
-  if (rate === null || rate === undefined) return '확인 중'
-  if (rate < 30) return '여유'
-  if (rate < 60) return '보통'
+  const parsed = parseCongestionRate(rate)
+  if (parsed === null) return '혼잡도 정보 없음'
+  if (parsed < 30) return '여유'
+  if (parsed < 60) return '보통'
   return '혼잡'
 }
 

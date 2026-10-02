@@ -1,4 +1,5 @@
 import { findAudioSpot, withAudioMeta } from '../api/audioSpots'
+import { parseCongestionRate } from './congestion'
 import { pickCoordinateFields } from './courseMap'
 
 export function getUniqueSpots(items) {
@@ -22,7 +23,7 @@ export function getUniqueSpots(items) {
 export function getAudioCenterSpots(items) {
   return getUniqueSpots(items)
     .filter(item => item.hasAudio)
-    .sort((a, b) => (a.cnctrRate ?? 999) - (b.cnctrRate ?? 999))
+    .sort((a, b) => getSortableRate(a.cnctrRate) - getSortableRate(b.cnctrRate))
 }
 
 export function createSelectedSpotPayload(spot, regionName) {
@@ -63,13 +64,17 @@ export function createAudioCenterSpotPayload(centerSpot, regionName, auxiliarySp
 export const createAnchorPayload = createAudioCenterSpotPayload
 
 function shouldPreferUniqueSpot(nextItem, currentItem) {
-  const nextRate = Number(nextItem.cnctrRate)
-  const currentRate = Number(currentItem.cnctrRate)
-  const nextHasRate = Number.isFinite(nextRate)
-  const currentHasRate = Number.isFinite(currentRate)
+  const nextRate = parseCongestionRate(nextItem.cnctrRate)
+  const currentRate = parseCongestionRate(currentItem.cnctrRate)
+  const nextHasRate = nextRate !== null
+  const currentHasRate = currentRate !== null
 
   if (nextHasRate !== currentHasRate) return nextHasRate
   if (nextHasRate && currentHasRate) return nextRate < currentRate
 
   return false
+}
+
+function getSortableRate(rate) {
+  return parseCongestionRate(rate) ?? 999
 }

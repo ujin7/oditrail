@@ -5,7 +5,13 @@ import { GreenPageHeader } from '../components/layout'
 import { FEATURED_REGIONS } from '../data/regions'
 import { useTripStore } from '../stores/tripStore'
 import { createSelectedSpotPayload } from '../utils/audioCourse'
-import { getCongestionColor, getCongestionLabel, todayYmd } from '../utils/congestion'
+import {
+  formatCongestionRate,
+  getCongestionColor,
+  getCongestionLabel,
+  parseCongestionRate,
+  todayYmd,
+} from '../utils/congestion'
 import { withFallback } from '../utils/errors'
 
 export default function Explore() {
@@ -25,7 +31,8 @@ export default function Explore() {
           })
           return data
             .filter(item => item.baseYmd === todayYmd())
-            .sort((a, b) => a.cnctrRate - b.cnctrRate)
+            .filter(item => parseCongestionRate(item.cnctrRate) !== null)
+            .sort((a, b) => parseCongestionRate(a.cnctrRate) - parseCongestionRate(b.cnctrRate))
             .slice(0, 3)
             .map(spot => ({
               ...spot,
@@ -36,7 +43,7 @@ export default function Explore() {
         }, [], `지금 탐색 지역 조회 실패: ${region.name}`)
       })
     ).then(all => {
-      setResults(all.flat().sort((a, b) => a.cnctrRate - b.cnctrRate))
+      setResults(all.flat().sort((a, b) => parseCongestionRate(a.cnctrRate) - parseCongestionRate(b.cnctrRate)))
       setLoading(false)
     })
   }, [])
@@ -73,7 +80,7 @@ export default function Explore() {
                   </div>
                   <div className={`px-3 py-1.5 rounded-xl text-xs font-bold ${getCongestionColor(spot.cnctrRate)}`}>
                     <p>{getCongestionLabel(spot.cnctrRate)}</p>
-                    <p>{spot.cnctrRate}%</p>
+                    <p>{formatCongestionRate(spot.cnctrRate)}</p>
                   </div>
                 </button>
               ))}

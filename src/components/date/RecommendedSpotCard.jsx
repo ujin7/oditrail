@@ -1,4 +1,4 @@
-import { getCongestionColor, getCongestionLabel } from '../../utils/congestion'
+import { formatCongestionRate, getCongestionColor, getCongestionLabel } from '../../utils/congestion'
 
 export default function RecommendedSpotCard({ selectedDate, spot, onConfirm, onRandom, onShowList }) {
   if (!spot) return null
@@ -14,7 +14,7 @@ export default function RecommendedSpotCard({ selectedDate, spot, onConfirm, onR
         <p className="text-2xl font-bold mb-1">{spot.tAtsNm}</p>
         <p className="text-sm font-medium mb-1">{spot.regionName}</p>
         <p className="text-sm">
-          혼잡도 {spot.cnctrRate}% · {getCongestionLabel(spot.cnctrRate)}
+          혼잡도 {formatCongestionRate(spot.cnctrRate)} · {getCongestionLabel(spot.cnctrRate)}
         </p>
       </div>
 

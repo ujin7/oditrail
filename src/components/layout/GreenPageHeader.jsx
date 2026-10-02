@@ -28,7 +28,7 @@ export default function GreenPageHeader({
       <div className="relative z-10">
         {onBack && (
           <button onClick={onBack} className="mb-3 text-sm font-bold text-[#ffe2a3]">
-            {backLabel || '?댁쟾?쇰줈'}
+            {backLabel || '이전으로'}
           </button>
         )}
         <p className="mb-2 text-xs font-black uppercase tracking-[0.18em] text-[#ffe2a3]">
