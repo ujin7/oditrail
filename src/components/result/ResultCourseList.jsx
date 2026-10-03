@@ -1,144 +1,291 @@
+import { useState } from 'react'
 import { findPlayableAudioSpot } from '../../api/audioSpots'
 import { getCourseCategoryLabel, isMealItem, isRestItem } from '../../utils/course'
 import { getDisplayCourseItemName } from '../../utils/spotName'
 
 export default function ResultCourseList({ course = [], onMoveItem, onOpenDetail, onRemoveItem }) {
+  const [openMenuId, setOpenMenuId] = useState('')
+
+  if (course.length === 0) {
+    return (
+      <p className="rounded-2xl border border-[#F4E8D9] bg-white/80 px-5 py-10 text-center text-sm font-bold text-[#8a817a]">
+        코스 데이터를 찾지 못했습니다.
+      </p>
+    )
+  }
+
   return (
-    <>
-      <div className="mb-4 flex items-end justify-between gap-3">
-        <div>
-          <h2 className="text-sm font-black text-[#075f5b]">추천 하루 코스</h2>
-          <p className="mt-1 text-xs font-semibold text-[#6f6259]">
-            순서를 바꾸거나 필요 없는 장소를 뺄 수 있어요.
-          </p>
-        </div>
-        {course.length > 0 && (
-          <span className="shrink-0 rounded-full bg-[#eef6f1] px-3 py-1.5 text-xs font-black text-[#075f5b]">
-            {course.length}곳
-          </span>
-        )}
-      </div>
-      {course.length === 0 ? (
-        <p className="mt-10 text-center text-sm font-bold text-[#8a817a]">
-          코스 데이터를 찾지 못했습니다.
-        </p>
-      ) : (
-        <div className="flex flex-col gap-3">
-          {course.map((item, idx) => {
-            const hasAudio = !!findPlayableAudioSpot(item.rlteTatsNm)
-            const reasonBadges = getCourseItemReasonBadges(item, { hasAudio })
-            const displayName = getDisplayCourseItemName(item)
+    <ol className="relative flex flex-col gap-2 before:absolute before:left-4 before:top-8 before:bottom-8 before:w-0.5 before:bg-[#cfe3d9] sm:before:left-5 lg:gap-3">
+      {course.map((item, idx) => {
+        const hasAudio = Boolean(findPlayableAudioSpot(item.rlteTatsNm))
+        const displayName = getDisplayCourseItemName(item)
+        const imageUrl = getCourseItemImageUrl(item)
+        const description = getCourseItemDescription(item, { hasAudio })
+        const menuId = item.rlteTatsCd || `${item.rlteTatsNm}-${idx}`
+        const isMenuOpen = openMenuId === menuId
 
-            return (
-              <div key={item.rlteTatsCd || `${item.rlteTatsNm}-${idx}`} className="flex gap-3 items-start">
-                <div className="flex flex-col items-center">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#cfe3d9] bg-white text-sm font-black text-[#075f5b]">
-                    {item.order}
-                  </span>
-                  {idx < course.length - 1 && <div className="mt-1 h-6 w-0.5 bg-[#cfe3d9]" />}
-                </div>
+        return (
+          <li key={menuId} className="relative grid grid-cols-[2rem_minmax(0,1fr)] gap-2.5 sm:grid-cols-[2.5rem_minmax(0,1fr)] lg:gap-3">
+            <div className="relative z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[#075f5b] text-sm font-black text-white shadow-[0_6px_14px_rgba(7,95,91,0.25)] sm:h-10 sm:w-10">
+              {item.order || idx + 1}
+            </div>
 
-                <div className="mb-2 flex-1 rounded-2xl border border-[#F4E8D9] bg-white/88 px-4 py-3 text-left shadow-[0_10px_22px_rgba(48,43,41,0.05)] transition-colors active:bg-[#eef6f1]">
-                  <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+            <article className="relative min-w-0 rounded-2xl border border-[#F4E8D9] bg-white/92 p-1.5 shadow-[0_10px_22px_rgba(48,43,41,0.05)] transition-colors hover:border-[#cfe3d9] lg:p-2.5">
+              <div className="grid min-w-0 grid-cols-[3.75rem_minmax(0,1fr)_auto] items-center gap-2 lg:grid-cols-[5.35rem_minmax(0,1fr)_auto] lg:gap-3">
+                <button
+                  type="button"
+                  onClick={() => onOpenDetail(idx)}
+                  className="h-14 overflow-hidden rounded-xl bg-[#eef6f1] lg:h-20"
+                  aria-label={`${displayName} 상세 보기`}
+                >
+                  {imageUrl ? (
+                    <img
+                      src={imageUrl}
+                      alt=""
+                      className="h-full w-full object-cover"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : (
+                    <CourseImagePlaceholder item={item} />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onOpenDetail(idx)}
+                  className="min-w-0 text-left"
+                >
+                  <p className="text-[11px] font-black text-[#8a817a] lg:text-xs">
+                    {getMetaLabel(item)}
+                  </p>
+                  <h3 className="mt-0.5 text-sm font-black leading-snug text-[#302B29] lg:text-base">
+                    {displayName}
+                  </h3>
+                  <p className="mt-0.5 line-clamp-1 text-xs font-semibold leading-relaxed text-[#6f6259] sm:line-clamp-2 lg:text-[13px]">
+                    {description}
+                  </p>
+                </button>
+
+                <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+                  {hasAudio && (
                     <button
                       type="button"
                       onClick={() => onOpenDetail(idx)}
-                      className="min-w-0 text-left"
+                      className="hidden rounded-full bg-[#eef6f1] px-3 py-2 text-xs font-black text-[#075f5b] transition-colors hover:bg-[#dff0e8] sm:inline-flex lg:px-2.5"
                     >
-                      <span className="text-xs font-semibold text-[#8a817a]">
-                        {item.timeLabel ? `${item.timeLabel} · ` : ''}
-                        {getCourseCategoryLabel(item.rlteCtgryLclsNm)}
-                        {item.rlteCtgryMclsNm ? ` · ${item.rlteCtgryMclsNm}` : ''}
-                      </span>
-                      <p className="mt-0.5 font-black text-[#302B29]">
-                        {displayName}
-                      </p>
-                      <div className="flex flex-wrap gap-1 mt-2">
-                        {reasonBadges.map(badge => (
-                          <span
-                            key={badge.label}
-                            className={`text-xs px-2 py-1 rounded-full font-medium ${badge.className}`}
-                          >
-                            {badge.label}
-                          </span>
-                        ))}
-                      </div>
-                      <p className="mt-1 text-xs font-semibold text-[#8a817a]">
-                        눌러서 공식 오디오와 DB 체험 해설을 확인하세요.
-                      </p>
+                      오디오 듣기
                     </button>
-                    <div className="flex flex-wrap items-center justify-end gap-1.5 sm:flex-col sm:items-end">
-                      {hasAudio && (
-                        <span className="rounded-lg bg-[#eef6f1] px-3 py-1.5 text-xs font-black text-[#075f5b]">
-                          공식 오디오
-                        </span>
-                      )}
-                      {onMoveItem && course.length > 1 && (
-                        <div className="grid grid-cols-2 gap-1 rounded-xl bg-[#f3f0ec] p-1">
-                          <button
-                            type="button"
-                            onClick={() => onMoveItem(idx, -1)}
-                            disabled={idx === 0}
-                            className="flex h-8 min-w-8 items-center justify-center rounded-lg bg-white px-2 text-sm font-black text-[#6f6259] shadow-sm transition-colors hover:bg-[#F4E8D9] disabled:cursor-not-allowed disabled:bg-transparent disabled:text-[#b8aaa1] disabled:shadow-none"
-                            aria-label={`${displayName} 위로 이동`}
-                          >
-                            ↑
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onMoveItem(idx, 1)}
-                            disabled={idx === course.length - 1}
-                            className="flex h-8 min-w-8 items-center justify-center rounded-lg bg-white px-2 text-sm font-black text-[#6f6259] shadow-sm transition-colors hover:bg-[#F4E8D9] disabled:cursor-not-allowed disabled:bg-transparent disabled:text-[#b8aaa1] disabled:shadow-none"
-                            aria-label={`${displayName} 아래로 이동`}
-                          >
-                            ↓
-                          </button>
-                        </div>
-                      )}
-                      {onRemoveItem && course.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={event => {
-                            event.stopPropagation()
-                            onRemoveItem(idx)
-                          }}
-                          className="h-8 rounded-lg bg-red-50 px-3 text-xs font-black text-red-400 transition-colors hover:bg-red-100 hover:text-red-500"
-                        >
-                          빼기
-                        </button>
-                      )}
-                    </div>
-                  </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => onOpenDetail(idx)}
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-lg font-black text-[#6f6259] shadow-[0_6px_16px_rgba(48,43,41,0.12)] transition-colors hover:bg-[#eef6f1] hover:text-[#075f5b] sm:h-9 sm:w-9"
+                    aria-label={`${displayName} 상세 보기`}
+                  >
+                    ›
+                  </button>
+                  {(onMoveItem || onRemoveItem) && (
+                    <button
+                      type="button"
+                      onClick={() => setOpenMenuId(isMenuOpen ? '' : menuId)}
+                      className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-lg font-black text-[#6f6259] shadow-[0_6px_16px_rgba(48,43,41,0.12)] transition-colors hover:bg-[#f3f0ec] hover:text-[#075f5b] sm:h-9 sm:w-9"
+                      aria-expanded={isMenuOpen}
+                      aria-label={`${displayName} 코스 편집 메뉴`}
+                    >
+                      ⋮
+                    </button>
+                  )}
                 </div>
               </div>
-            )
-          })}
-        </div>
-      )}
-    </>
+
+              {isMenuOpen && (
+                <CourseItemMenu
+                  canMoveDown={idx < course.length - 1}
+                  canMoveUp={idx > 0}
+                  canRemove={Boolean(onRemoveItem && course.length > 1)}
+                  displayName={displayName}
+                  onMoveDown={() => {
+                    onMoveItem?.(idx, 1)
+                    setOpenMenuId('')
+                  }}
+                  onMoveUp={() => {
+                    onMoveItem?.(idx, -1)
+                    setOpenMenuId('')
+                  }}
+                  onRemove={() => {
+                    onRemoveItem?.(idx)
+                    setOpenMenuId('')
+                  }}
+                />
+              )}
+            </article>
+          </li>
+        )
+      })}
+    </ol>
   )
 }
 
-function getCourseItemReasonBadges(item, { hasAudio }) {
-  const badges = []
+function CourseItemMenu({
+  canMoveDown,
+  canMoveUp,
+  canRemove,
+  displayName,
+  onMoveDown,
+  onMoveUp,
+  onRemove,
+}) {
+  return (
+    <div className="absolute right-3 top-[calc(100%-0.5rem)] z-20 w-44 overflow-hidden rounded-2xl border border-[#F4E8D9] bg-white text-left shadow-[0_18px_36px_rgba(48,43,41,0.16)]">
+      <button
+        type="button"
+        onClick={onMoveUp}
+        disabled={!canMoveUp}
+        className="block w-full px-4 py-3 text-left text-xs font-black text-[#6f6259] transition-colors hover:bg-[#eef6f1] disabled:cursor-not-allowed disabled:text-[#c9c0ba]"
+        aria-label={`${displayName} 위로 이동`}
+      >
+        위로 이동
+      </button>
+      <button
+        type="button"
+        onClick={onMoveDown}
+        disabled={!canMoveDown}
+        className="block w-full px-4 py-3 text-left text-xs font-black text-[#6f6259] transition-colors hover:bg-[#eef6f1] disabled:cursor-not-allowed disabled:text-[#c9c0ba]"
+        aria-label={`${displayName} 아래로 이동`}
+      >
+        아래로 이동
+      </button>
+      {canRemove && (
+        <button
+          type="button"
+          onClick={onRemove}
+          className="block w-full border-t border-[#F4E8D9] px-4 py-3 text-left text-xs font-black text-red-500 transition-colors hover:bg-red-50"
+        >
+          코스에서 빼기
+        </button>
+      )}
+    </div>
+  )
+}
 
-  if (hasAudio) {
-    badges.push({ label: '공식 오디오', className: 'bg-emerald-50 text-emerald-600' })
+function CourseImagePlaceholder({ item }) {
+  const placeholder = getImagePlaceholder(item)
+
+  return (
+    <div className={`flex h-full w-full flex-col items-center justify-center gap-1.5 bg-gradient-to-br ${placeholder.className}`}>
+      <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/82 text-[#075f5b] shadow-[0_8px_18px_rgba(48,43,41,0.08)] lg:h-10 lg:w-10">
+        <placeholder.Icon className="h-5 w-5 lg:h-5 lg:w-5" />
+      </div>
+      <span className="text-[11px] font-black text-[#075f5b]">{placeholder.label}</span>
+    </div>
+  )
+}
+
+function getImagePlaceholder(item = {}) {
+  const groupCode = item.kakaoCategoryGroupCode || item.categoryGroupCode
+  const categoryText = [
+    item.rlteTatsNm,
+    item.name,
+    item.title,
+    item.rlteCtgryLclsNm,
+    item.rlteCtgryMclsNm,
+    item.kakaoCategoryName,
+    item.category,
+    item.categoryName,
+  ].filter(Boolean).join(' ')
+
+  if (groupCode === 'CE7' || /카페|커피|찻집|디저트/.test(categoryText)) {
+    return {
+      Icon: CoffeeIcon,
+      label: '카페',
+      className: 'from-[#eef6f1] to-[#f4e8d9]',
+    }
   }
 
-  if (item.experienceContent) {
-    badges.push({ label: '체험 콘텐츠', className: 'bg-teal-50 text-teal-600' })
+  if (groupCode === 'FD6' || isMealItem(item) || /식당|음식|맛집|한식|중식|일식|양식|분식|레스토랑/.test(categoryText)) {
+    return {
+      Icon: UtensilsIcon,
+      label: '식당',
+      className: 'from-[#fff7e9] to-[#eef6f1]',
+    }
   }
 
-  if (item.rlteCtgryLclsNm === 'auxiliary') {
-    badges.push({ label: '선택 관광지', className: 'bg-amber-50 text-amber-600' })
-  } else if (isMealItem(item)) {
-    badges.push({ label: '식사 구간', className: 'bg-orange-50 text-orange-600' })
-  } else if (isRestItem(item)) {
-    badges.push({ label: '휴식 구간', className: 'bg-sky-50 text-sky-600' })
-  } else {
-    badges.push({ label: '연관 관광지', className: 'bg-gray-100 text-gray-500' })
+  if (isRestItem(item)) {
+    return {
+      Icon: CoffeeIcon,
+      label: '카페',
+      className: 'from-[#eef6f1] to-[#f4e8d9]',
+    }
   }
 
-  return badges
+  if (groupCode === 'AT4' || /관광|명소|문화|역사|자연|여행/.test(categoryText)) {
+    return {
+      Icon: MapPinIcon,
+      label: '관광지',
+      className: 'from-[#edf7f5] to-[#fffaf5]',
+    }
+  }
+
+  return {
+    Icon: MapPinIcon,
+    label: '장소',
+    className: 'from-[#f3f0ec] to-[#eef6f1]',
+  }
+}
+
+function UtensilsIcon({ className = '' }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M7 3v7M4.5 3v7M9.5 3v7M4.5 10h5M7 10v11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M16 3c2 1.4 3.5 3.8 3.5 6.8 0 2.7-1.3 4.7-3.5 5.4V21" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function CoffeeIcon({ className = '' }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M5 8h11v5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5V8Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16M7 3v2M11 3v2M15 3v2M4 21h15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function MapPinIcon({ className = '' }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function getMetaLabel(item) {
+  return [
+    item.timeLabel,
+    getCourseCategoryLabel(item.rlteCtgryLclsNm),
+    item.rlteCtgryMclsNm,
+  ].filter(Boolean).join(' · ')
+}
+
+function getCourseItemImageUrl(item = {}) {
+  return item.thumbnailUrl ||
+    item.thumbnail_url ||
+    item.imageUrl ||
+    item.firstimage ||
+    item.experienceContent?.thumbnail_url ||
+    item.experienceContent?.image_url ||
+    ''
+}
+
+function getCourseItemDescription(item, { hasAudio }) {
+  if (item.experienceContent?.summary) return item.experienceContent.summary
+  if (item.experienceContent?.intro) return item.experienceContent.intro
+  if (item.experienceContent?.description) return item.experienceContent.description
+  if (item.address) return item.address
+  if (isMealItem(item)) return '여행 중간에 쉬어 가며 식사하기 좋은 시간이에요.'
+  if (isRestItem(item)) return '잠시 숨을 고르고 다음 장소로 이어가기 좋아요.'
+  if (hasAudio) return '장소에 담긴 이야기를 오디오로 들으며 둘러보세요.'
+  return '라온이 오늘 동선에 맞춰 추천한 방문 장소예요.'
 }

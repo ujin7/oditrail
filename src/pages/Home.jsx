@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import Onboarding from '../components/Onboarding'
 import Splash from '../components/Splash'
 import heroGyeongjuImage from '../assets/home/hero-gyeongju.webp'
 import startCardDateBgImage from '../assets/home/start-card-date-bg.webp'
@@ -55,24 +54,24 @@ const categoryCards = [
   },
 ]
 
+const HOME_INTRO_SEEN_KEY = 'oditrail_home_intro_seen'
+
 export default function Home() {
   const navigate = useNavigate()
   const setSelectedRegion = useTripStore(state => state.setSelectedRegion)
   const [entryStep, setEntryStep] = useState(() =>
-    localStorage.getItem('oditrail_onboarding_done') ? 'home' : 'splash'
+    localStorage.getItem(HOME_INTRO_SEEN_KEY) || localStorage.getItem('oditrail_onboarding_done') ? 'home' : 'splash'
   )
 
   useEffect(() => {
     if (entryStep !== 'splash') return
 
-    const timer = setTimeout(() => setEntryStep('onboarding'), 1000)
+    const timer = setTimeout(() => {
+      localStorage.setItem(HOME_INTRO_SEEN_KEY, '1')
+      setEntryStep('home')
+    }, 1000)
     return () => clearTimeout(timer)
   }, [entryStep])
-
-  function handleOnboardingComplete() {
-    localStorage.setItem('oditrail_onboarding_done', '1')
-    setEntryStep('home')
-  }
 
   function startGyeongjuTrip() {
     setSelectedRegion(GYEONGJU_REGION)
@@ -80,7 +79,6 @@ export default function Home() {
   }
 
   if (entryStep === 'splash') return <Splash />
-  if (entryStep === 'onboarding') return <Onboarding onComplete={handleOnboardingComplete} />
 
   return (
     <div className="min-h-dvh overflow-x-hidden bg-[#FFFAF5] pb-[calc(6rem+env(safe-area-inset-bottom))] lg:bg-transparent lg:pb-10">
@@ -114,11 +112,6 @@ export default function Home() {
               경주 관광지 둘러보기
               <span aria-hidden="true">→</span>
             </button>
-            <div className="mt-3 hidden gap-3 lg:flex">
-              <button type="button" className="rounded-2xl border border-[#F4E8D9] bg-[#FFFAF5]/80 px-4 py-2 text-sm font-black text-[#88644F] shadow-sm">
-                튜토리얼 보기
-              </button>
-            </div>
           </div>
 
           <div className="relative z-10 mx-auto flex w-full max-w-xs items-end justify-end pt-4 lg:max-w-none lg:justify-center lg:self-end lg:pt-0">

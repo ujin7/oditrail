@@ -61,7 +61,7 @@ export default function My() {
           ) : (
             <>
               <p className="text-pretty-ko mt-2 text-sm font-semibold leading-relaxed text-gray-600">
-                로그인하지 않아도 공개 기능과 튜토리얼은 이용할 수 있어요.
+                로그인하지 않아도 공개 기능은 이용할 수 있어요.
               </p>
               <button
                 onClick={loginWithKakao}

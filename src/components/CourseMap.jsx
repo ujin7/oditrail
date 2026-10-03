@@ -40,6 +40,7 @@ export default function CourseMap({
   variant = 'expanded',
   showLegend,
   showOpenMapButton,
+  showSpotSummary = true,
   onExpand,
   className = '',
 }) {
@@ -199,7 +200,7 @@ export default function CourseMap({
           )}
         </div>
       )}
-      {variant !== 'mini' && (
+      {showSpotSummary && variant !== 'mini' && (
         <RouteSpotSummary spots={spots} variant={variant} />
       )}
     </section>

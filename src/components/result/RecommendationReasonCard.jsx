@@ -1,16 +1,20 @@
-export default function RecommendationReasonCard({ reasons = [] }) {
+export default function RecommendationReasonCard({ className = '', layout = 'grid', reasons = [] }) {
+  if (reasons.length === 0) return null
+  const isStacked = layout === 'stacked'
+
   return (
-    <section className="mb-5 rounded-2xl border border-[#F4E8D9] bg-white/88 px-5 py-4 shadow-[0_10px_22px_rgba(48,43,41,0.06)]">
-      <p className="mb-2 text-xs font-black text-[#075f5b]">오늘의 추천 이유</p>
-      <h2 className="text-lg font-black text-[#302B29]">데이터로 고른 하루 코스예요.</h2>
-      <div className="grid grid-cols-1 gap-2 mt-4">
-        {reasons.map(reason => (
-          <div key={reason.title} className="flex items-start gap-3 rounded-xl border border-[#F4E8D9] bg-[#FFFAF5]/80 px-4 py-3">
-            <span className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${reason.dotClass}`} />
-            <div>
+    <section className={`mt-5 rounded-[24px] border border-[#F4E8D9] bg-white/88 px-4 py-4 shadow-[0_10px_22px_rgba(48,43,41,0.06)] lg:mt-0 ${className}`}>
+      <p className="text-sm font-black text-[#075f5b]">라온의 추천 이유</p>
+      <div className={`mt-3 grid grid-cols-1 gap-3 ${isStacked ? '' : 'sm:grid-cols-3'}`}>
+        {reasons.slice(0, 3).map(reason => (
+          <div key={reason.title} className="rounded-2xl border border-[#F4E8D9] bg-[#FFFAF5]/80 px-4 py-3">
+            <div className="mb-2 flex items-center gap-2">
+              <span className={`block h-2.5 w-2.5 rounded-full ${reason.dotClass}`} />
               <p className="text-sm font-black text-[#302B29]">{reason.title}</p>
-              <p className="text-pretty-ko mt-0.5 text-xs font-semibold leading-relaxed text-[#6f6259]">{reason.description}</p>
             </div>
+            <p className="text-pretty-ko mt-1 text-xs font-semibold leading-relaxed text-[#6f6259]">
+              {reason.description}
+            </p>
           </div>
         ))}
       </div>

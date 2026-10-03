@@ -1,26 +1,21 @@
-// 코스 결과
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { searchPlacesByKeyword } from '../api/kakaoLocalApi'
 import { getRelatedSpots, getSpotList } from '../api/tourApi'
 import CourseMap, { RouteMapPanel } from '../components/CourseMap'
-import CharacterGuide from '../components/character/CharacterGuide'
-import { GreenPageHeader } from '../components/layout'
 import AuxiliarySpotNotice from '../components/result/AuxiliarySpotNotice'
-import CongestionInsightCard from '../components/result/CongestionInsightCard'
 import CourseStartButton from '../components/result/CourseStartButton'
 import RecommendationReasonCard from '../components/result/RecommendationReasonCard'
 import ResultCourseList from '../components/result/ResultCourseList'
-import VisitInfoCard from '../components/result/VisitInfoCard'
 import { createCongestionInsight, getRecommendationReasons } from '../utils/courseInsights'
 import { isMealItem, isRestItem } from '../utils/course'
 import { enrichCourseWithLocalPlaces, hasLocalPlaceItems } from '../utils/enrichCourseWithLocalPlaces'
 import { generateCourse } from '../utils/generateCourse'
 import { useTripStore } from '../stores/tripStore'
 import { getErrorMessage } from '../utils/errors'
-import { getRegionCharacter } from '../data/regionCharacters'
 import { getExperienceContentsByRegionFromDB } from '../utils/experience'
-import { getDisplaySpotName } from '../utils/spotName'
+import { formatCongestionRate, formatDateYmd, getCongestionLabel } from '../utils/congestion'
+import raonHappyImage from '../assets/characters/raon/happy.webp'
 
 export default function Result() {
   const navigate = useNavigate()
@@ -37,9 +32,7 @@ export default function Result() {
   const [placeResults, setPlaceResults] = useState([])
   const [placeSearchStatus, setPlaceSearchStatus] = useState('')
   const [isPlaceSearching, setIsPlaceSearching] = useState(false)
-  const character = getRegionCharacter(spot)
   const backTarget = getResultBackTarget(spot)
-  const displaySpotName = getDisplaySpotName(spot?.name, spot?.area)
 
   const recommendationReasons = useMemo(
     () => getRecommendationReasons({ course, date, spot }),
@@ -118,7 +111,7 @@ export default function Result() {
       })
 
       setPlaceResults(results)
-      setPlaceSearchStatus(results.length ? '' : '검색 결과가 없어요. 다른 키워드로 찾아보세요.')
+      setPlaceSearchStatus(results.length ? '' : '검색 결과가 없어요. 다른 단어로 찾아보세요.')
     } catch (searchError) {
       setPlaceResults([])
       setPlaceSearchStatus(getErrorMessage(searchError, '장소를 검색하지 못했습니다.'))
@@ -156,55 +149,61 @@ export default function Result() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        <p className="text-gray-400">하루 코스를 생성하는 중...</p>
+      <div className="flex h-screen items-center justify-center">
+        <p className="text-sm font-bold text-[#075f5b]">하루 코스를 생성하는 중...</p>
       </div>
     )
   }
 
   if (error) {
     return (
-      <div className="flex items-center justify-center h-screen px-5">
-        <p className="text-red-400 text-center">{error}</p>
+      <div className="flex h-screen items-center justify-center px-5">
+        <p className="text-center text-sm font-bold text-red-400">{error}</p>
       </div>
     )
   }
 
   return (
-    <div className="min-h-dvh px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:mx-auto lg:max-w-[1440px] lg:px-8 lg:py-8 lg:pb-12">
-      <GreenPageHeader
-        title={displaySpotName}
-        description={spot?.area}
-        backLabel={backTarget.label}
-        onBack={() => navigate(backTarget.path)}
-      />
+    <div className="min-h-dvh overflow-x-hidden px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-4 lg:mx-auto lg:max-w-[1440px] lg:px-8 lg:pb-12 lg:pt-8">
+      <div className="mx-auto w-full max-w-[1320px]">
+        <button
+          type="button"
+          onClick={() => navigate(backTarget.path)}
+          className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#F4E8D9] bg-white/80 px-4 py-2 text-xs font-black text-[#6f6259] shadow-sm transition-colors hover:bg-[#FFFAF5]"
+        >
+          ← {backTarget.label}
+        </button>
 
-      <div className="mx-auto mt-5 w-full max-w-[1320px] lg:px-0">
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
-          <div>
-            {spot?.auxiliarySpot && <AuxiliarySpotNotice />}
+        <ResultHero
+          courseCount={course.length}
+          date={date}
+          heroUrl={getHeroImageUrl(spot, course)}
+          insight={congestionInsight}
+          regionName={spot?.area || '경주'}
+        />
 
-            {course.length > 0 && (
-              <div className="mb-5">
-                <CharacterGuide
-                  character={character}
-                  message={character.phrases.courseReady}
-                  mood="happy"
-                >
-                  <p className="text-xs font-semibold text-gray-500">
-                    {course.length}곳을 오늘 동선에 맞춰 준비했어요.
-                  </p>
-                </CharacterGuide>
+        <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(340px,0.9fr)] lg:items-start">
+          <section className="min-w-0">
+            <div className="mb-3 flex flex-col gap-3 rounded-[24px] border border-[#F4E8D9] bg-white/78 px-4 py-3 shadow-[0_12px_26px_rgba(48,43,41,0.06)] backdrop-blur lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
+              <div className="min-w-0">
+                <div className="flex min-w-0 items-center justify-between gap-3">
+                  <h1 className="text-[22px] font-black leading-tight text-[#302B29] lg:text-[28px]">오늘의 추천 코스</h1>
+                  <span className="shrink-0 rounded-full bg-[#eef6f1] px-3 py-1.5 text-xs font-black text-[#075f5b] lg:hidden">
+                    {course.length}곳
+                  </span>
+                </div>
+                <p className="mt-1 text-sm font-bold text-[#6f6259]">
+                  라온이 엄선한 {course.length}곳의 여행 순서예요.
+                </p>
               </div>
-            )}
-
-            <VisitInfoCard date={date} spot={spot} />
-
-            <CongestionInsightCard insight={congestionInsight} date={date} />
-
-            <div className="lg:hidden">
-              <RecommendationReasonCard reasons={recommendationReasons} />
+              <div className="flex min-w-[220px] flex-1 flex-col items-stretch gap-2 sm:max-w-[360px] sm:items-end">
+                <p className="text-pretty-ko text-xs font-bold leading-relaxed text-[#6f6259] sm:text-right">
+                  카카오맵에서 주변 식당·카페를 검색해 코스에 추가할 수 있어요.
+                </p>
+              </div>
             </div>
+
+            {spot?.auxiliarySpot && <AuxiliarySpotNotice />}
 
             <CourseEditPanel
               isSearching={isPlaceSearching}
@@ -227,39 +226,31 @@ export default function Result() {
               onRemoveItem={handleRemoveCourseItem}
             />
 
+            <RecommendationReasonCard className="lg:hidden" reasons={recommendationReasons} />
+
             <ShortCourseNotice courseCount={course.length} />
+          </section>
 
-            <CourseStartButton show={course.length > 0} onClick={handleConfirmCourse} />
-
+          <aside className="min-w-0 space-y-4 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:self-start lg:overflow-y-auto lg:pr-1">
             {course.length > 0 && (
-              <div className="lg:hidden">
-                <CourseMap
-                  course={course}
-                  title="전체 경로는 가볍게만 확인해요"
-                  variant="summary"
-                  showLegend={false}
-                  onExpand={() => setIsRouteMapOpen(true)}
-                  className="mt-5"
-                />
-              </div>
+              <CourseMap
+                course={course}
+                title="전체 경로 한눈에 보기"
+                variant="summary"
+                showLegend={false}
+                showSpotSummary={false}
+                onExpand={() => setIsRouteMapOpen(true)}
+              />
             )}
-          </div>
-
-          <aside className="hidden lg:sticky lg:top-28 lg:block">
-            <div className="flex flex-col gap-5">
-              <RecommendationReasonCard reasons={recommendationReasons} />
-              {course.length > 0 && (
-                <CourseMap
-                  course={course}
-                  title="전체 경로는 가볍게만 확인해요"
-                  variant="summary"
-                  showLegend={false}
-                  onExpand={() => setIsRouteMapOpen(true)}
-                />
-              )}
-            </div>
+            <RecommendationReasonCard
+              className="hidden lg:block"
+              layout="stacked"
+              reasons={recommendationReasons}
+            />
           </aside>
         </div>
+
+        <CourseStartButton show={course.length > 0} onClick={handleConfirmCourse} />
       </div>
 
       <RouteMapPanel
@@ -268,6 +259,112 @@ export default function Result() {
         course={course}
         title="추천 코스 자세히 보기"
       />
+    </div>
+  )
+}
+
+function ResultHero({ courseCount, date, heroUrl, insight, regionName }) {
+  const currentRate = insight?.currentRate ?? date?.cnctrRate
+  const congestionLabel = getCongestionLabel(currentRate)
+  const averageComparison = getAverageComparisonText(insight)
+
+  return (
+    <section className="relative overflow-hidden rounded-[24px] bg-[#075f5b] text-white shadow-[0_12px_28px_rgba(48,43,41,0.10)] lg:rounded-[28px]">
+      {heroUrl && (
+        <img
+          src={heroUrl}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover"
+          fetchPriority="high"
+        />
+      )}
+      <div className="absolute inset-0 bg-gradient-to-r from-[#063f3c]/95 via-[#075f5b]/76 to-[#075f5b]/35" />
+      <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#063f3c]/55 to-transparent" />
+
+      <img
+        src={raonHappyImage}
+        alt="라온이"
+        className="pointer-events-none absolute right-3 top-[4.6rem] z-10 w-16 drop-shadow-[0_16px_18px_rgba(0,0,0,0.28)] lg:hidden"
+        loading="lazy"
+        decoding="async"
+      />
+
+      <div className="relative grid gap-3 p-4 sm:p-6 lg:min-h-[220px] lg:grid-cols-[minmax(0,1fr)_minmax(470px,0.92fr)] lg:items-center lg:gap-4 lg:p-6">
+        <div className="max-w-xl pr-14 sm:pr-0">
+          <p className="text-xs font-black uppercase tracking-[0.18em] text-emerald-100">
+            {[regionName, formatDateYmd(date?.baseYmd)].filter(Boolean).join(' · ')}
+          </p>
+          <h2 className="mt-2 text-[28px] font-black leading-tight tracking-normal sm:text-4xl lg:text-[40px]">
+            라온이 추천하는 {regionName} 하루 코스
+          </h2>
+          <MobileHeroSummary
+            averageComparison={averageComparison}
+            congestionLabel={congestionLabel}
+            courseCount={courseCount}
+            currentRate={currentRate}
+          />
+          <p className="text-pretty-ko mt-2 hidden max-w-md text-sm font-bold leading-relaxed text-white/88 lg:block">
+            선택한 관광지와 혼잡도를 고려해 걷기 좋은 순서로 준비했어요.
+          </p>
+        </div>
+
+        <div className="relative hidden grid-cols-[5.75rem_minmax(0,1fr)] items-center gap-3 lg:grid">
+          <img
+            src={raonHappyImage}
+            alt="라온이"
+            className="pointer-events-none relative z-10 w-full max-w-[4.25rem] justify-self-center drop-shadow-[0_16px_18px_rgba(0,0,0,0.28)] sm:max-w-32 lg:max-w-28 lg:translate-x-3"
+            loading="lazy"
+            decoding="async"
+          />
+          <div className="grid min-w-0 grid-cols-3 gap-1 rounded-2xl border border-white/25 bg-white/94 p-2.5 text-[#302B29] shadow-[0_12px_24px_rgba(0,0,0,0.14)] backdrop-blur sm:gap-1.5 sm:p-3 lg:gap-1.5 lg:p-3 lg:pl-5">
+            <HeroSummaryItem label="추천 코스" value={`${courseCount}곳`} />
+            <HeroSummaryItem
+              label="선택일 혼잡도"
+              value={formatCongestionRate(currentRate)}
+              badge={congestionLabel}
+            />
+            <HeroSummaryItem
+              label="평균과 비교"
+              value={averageComparison}
+              helper={insight ? `평균 ${formatCongestionRate(insight.averageRate)}` : ''}
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function MobileHeroSummary({ averageComparison, congestionLabel, courseCount, currentRate }) {
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-black text-white/94 lg:hidden">
+      <span>{courseCount}곳</span>
+      <span className="text-white/55">|</span>
+      <span>{formatCongestionRate(currentRate)}</span>
+      {congestionLabel && (
+        <span className="rounded-full bg-white/90 px-1.5 py-0.5 text-[10px] text-red-500">
+          {congestionLabel}
+        </span>
+      )}
+      <span className="text-white/55">|</span>
+      <span>평균보다 {averageComparison}</span>
+    </div>
+  )
+}
+
+function HeroSummaryItem({ badge, helper, label, value }) {
+  return (
+    <div className="min-w-0 border-white/60 px-1 py-1.5 lg:border-b-0 lg:px-3 lg:py-2">
+      <p className="truncate text-[10px] font-black text-[#6f6259] lg:text-xs">{label}</p>
+      <div className="mt-1 flex min-w-0 flex-wrap items-center gap-1 lg:gap-2">
+        <p className="text-[15px] font-black leading-tight text-[#075f5b] sm:text-lg lg:text-xl">{value}</p>
+        {badge && (
+          <span className="rounded-full bg-red-100 px-1.5 py-0.5 text-[10px] font-black text-red-500 sm:px-2 sm:text-[11px]">
+            {badge}
+          </span>
+        )}
+      </div>
+      {helper && <p className="mt-0.5 truncate text-[10px] font-bold text-[#8a817a] sm:text-[11px]">{helper}</p>}
     </div>
   )
 }
@@ -296,23 +393,20 @@ function CourseEditPanel({
   status,
 }) {
   return (
-    <section className="mb-5 rounded-[28px] border border-[#F4E8D9] bg-white/88 px-5 py-5 shadow-[0_10px_22px_rgba(48,43,41,0.06)]">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-sm font-black text-[#075f5b]">코스에 장소 추가</p>
-          <p className="text-pretty-ko mt-1 text-xs font-semibold leading-relaxed text-[#6f6259]">
-            카카오 로컬 검색으로 원하는 관광지, 식당, 카페를 코스 끝에 넣을 수 있어요.
-          </p>
-        </div>
+    <section className="mb-4 rounded-[24px] border border-[#F4E8D9] bg-white/90 px-4 py-4 shadow-[0_10px_22px_rgba(48,43,41,0.06)]">
+      <div className="mb-3">
+        <p className="text-sm font-black text-[#075f5b]">카카오맵에서 주변 장소 검색</p>
+        <p className="text-pretty-ko mt-1 text-xs font-semibold leading-relaxed text-[#6f6259]">
+          카카오맵 검색 결과에서 원하는 장소를 코스에 추가하세요.
+        </p>
       </div>
-
-      <form onSubmit={onSearch} className="mt-4 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+      <form onSubmit={onSearch} className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
         <label className="min-w-0 flex-1">
           <span className="sr-only">추가할 장소 검색</span>
           <input
             value={placeQuery}
             onChange={event => setPlaceQuery(event.target.value)}
-            placeholder="장소명, 카페, 식당 검색"
+            placeholder="식당, 카페, 장소명을 검색해보세요"
             className="w-full rounded-2xl border border-[#F4E8D9] bg-white px-4 py-3 text-sm font-bold text-[#302B29] outline-none transition-colors placeholder:text-[#b8aaa1] focus:border-[#075f5b]"
           />
         </label>
@@ -336,7 +430,7 @@ function CourseEditPanel({
               onClick={onClearResults}
               className="rounded-full px-2 py-1 text-xs font-black text-[#8a817a] hover:bg-white hover:text-[#302B29]"
             >
-              접기
+              닫기
             </button>
           </div>
           <div className="flex flex-col gap-2">
@@ -424,14 +518,35 @@ function makeDbCourseCandidate(content, spot) {
   }
 }
 
+function getHeroImageUrl(spot = {}, course = []) {
+  return spot.heroUrl ||
+    spot.hero_url ||
+    spot.experienceContent?.hero_url ||
+    course.find(item => item.heroUrl || item.hero_url || item.experienceContent?.hero_url)?.heroUrl ||
+    course.find(item => item.hero_url || item.experienceContent?.hero_url)?.hero_url ||
+    course.find(item => item.experienceContent?.hero_url)?.experienceContent?.hero_url ||
+    spot.thumbnailUrl ||
+    spot.thumbnail_url ||
+    spot.imageUrl ||
+    spot.firstimage ||
+    ''
+}
+
+function getAverageComparisonText(insight) {
+  if (!insight) return '-'
+
+  const diff = Math.round((insight.currentRate - insight.averageRate) * 10) / 10
+  if (diff === 0) return '0.0%p'
+  return `${diff > 0 ? '+' : ''}${diff.toFixed(1)}%p`
+}
+
 function getKakaoCourseCategory(place) {
   if (place.categoryGroupCode === 'FD6') return '식사'
   if (place.categoryGroupCode === 'CE7') return '휴식'
   return '관광지'
 }
 
-function getAddedTimeLabel(index) {
-  if (index <= 0) return '추가'
+function getAddedTimeLabel() {
   return '추가'
 }
 
