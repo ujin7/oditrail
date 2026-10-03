@@ -8,7 +8,7 @@ export default function ResultCourseList({ course = [], onMoveItem, onOpenDetail
 
   if (course.length === 0) {
     return (
-      <p className="rounded-2xl border border-[#F4E8D9] bg-white/80 px-5 py-10 text-center text-sm font-bold text-[#8a817a]">
+      <p className="ot-empty text-sm font-bold text-[#8a817a]">
         코스 데이터를 찾지 못했습니다.
       </p>
     )
@@ -30,8 +30,8 @@ export default function ResultCourseList({ course = [], onMoveItem, onOpenDetail
               {item.order || idx + 1}
             </div>
 
-            <article className="relative min-w-0 rounded-2xl border border-[#F4E8D9] bg-white/92 p-1.5 shadow-[0_10px_22px_rgba(48,43,41,0.05)] transition-colors hover:border-[#cfe3d9] lg:p-2.5">
-              <div className="grid min-w-0 grid-cols-[3.75rem_minmax(0,1fr)_auto] items-center gap-2 lg:grid-cols-[5.35rem_minmax(0,1fr)_auto] lg:gap-3">
+            <article className="ot-card-interactive relative min-w-0 p-1.5 lg:p-2.5">
+              <div className="grid min-w-0 grid-cols-[3.75rem_minmax(0,1fr)] items-center gap-2 sm:grid-cols-[4.25rem_minmax(0,1fr)_auto] lg:grid-cols-[5.35rem_minmax(0,1fr)_auto] lg:gap-3">
                 <button
                   type="button"
                   onClick={() => onOpenDetail(idx)}
@@ -59,7 +59,7 @@ export default function ResultCourseList({ course = [], onMoveItem, onOpenDetail
                   <p className="text-[11px] font-black text-[#8a817a] lg:text-xs">
                     {getMetaLabel(item)}
                   </p>
-                  <h3 className="mt-0.5 text-sm font-black leading-snug text-[#302B29] lg:text-base">
+                  <h3 className="mt-0.5 line-clamp-2 text-sm font-black leading-snug text-[#302B29] lg:text-base">
                     {displayName}
                   </h3>
                   <p className="mt-0.5 line-clamp-1 text-xs font-semibold leading-relaxed text-[#6f6259] sm:line-clamp-2 lg:text-[13px]">
@@ -67,12 +67,12 @@ export default function ResultCourseList({ course = [], onMoveItem, onOpenDetail
                   </p>
                 </button>
 
-                <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+                <div className="col-span-2 flex shrink-0 items-center justify-end gap-1 sm:col-span-1 sm:gap-1.5">
                   {hasAudio && (
                     <button
                       type="button"
                       onClick={() => onOpenDetail(idx)}
-                      className="hidden rounded-full bg-[#eef6f1] px-3 py-2 text-xs font-black text-[#075f5b] transition-colors hover:bg-[#dff0e8] sm:inline-flex lg:px-2.5"
+                      className="ot-btn ot-btn-ghost hidden min-h-0 rounded-full bg-[#eef6f1] px-3 py-2 text-xs sm:inline-flex lg:px-2.5"
                     >
                       오디오 듣기
                     </button>

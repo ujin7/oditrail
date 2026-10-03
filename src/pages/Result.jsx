@@ -164,12 +164,12 @@ export default function Result() {
   }
 
   return (
-    <div className="min-h-dvh overflow-x-hidden px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-4 lg:mx-auto lg:max-w-[1440px] lg:px-8 lg:pb-12 lg:pt-8">
-      <div className="mx-auto w-full max-w-[1320px]">
+    <div className="ot-page overflow-x-hidden pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
+      <div className="ot-container">
         <button
           type="button"
           onClick={() => navigate(backTarget.path)}
-          className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#F4E8D9] bg-white/80 px-4 py-2 text-xs font-black text-[#6f6259] shadow-sm transition-colors hover:bg-[#FFFAF5]"
+          className="ot-btn ot-btn-ghost mb-4 min-h-0 rounded-full border border-[#F4E8D9] bg-white/80 px-4 py-2 text-xs shadow-sm"
         >
           ← {backTarget.label}
         </button>
@@ -184,7 +184,7 @@ export default function Result() {
 
         <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(340px,0.9fr)] lg:items-start">
           <section className="min-w-0">
-            <div className="mb-3 flex flex-col gap-3 rounded-[24px] border border-[#F4E8D9] bg-white/78 px-4 py-3 shadow-[0_12px_26px_rgba(48,43,41,0.06)] backdrop-blur lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
+            <div className="ot-card mb-3 flex flex-col gap-3 px-4 py-3 backdrop-blur lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
               <div className="min-w-0">
                 <div className="flex min-w-0 items-center justify-between gap-3">
                   <h1 className="text-[22px] font-black leading-tight text-[#302B29] lg:text-[28px]">오늘의 추천 코스</h1>
@@ -269,7 +269,7 @@ function ResultHero({ courseCount, date, heroUrl, insight, regionName }) {
   const averageComparison = getAverageComparisonText(insight)
 
   return (
-    <section className="relative overflow-hidden rounded-[24px] bg-[#075f5b] text-white shadow-[0_12px_28px_rgba(48,43,41,0.10)] lg:rounded-[28px]">
+    <section className="relative overflow-hidden rounded-[var(--radius-panel)] bg-[#075f5b] text-white shadow-[0_12px_28px_rgba(48,43,41,0.10)]">
       {heroUrl && (
         <img
           src={heroUrl}
@@ -393,7 +393,7 @@ function CourseEditPanel({
   status,
 }) {
   return (
-    <section className="mb-4 rounded-[24px] border border-[#F4E8D9] bg-white/90 px-4 py-4 shadow-[0_10px_22px_rgba(48,43,41,0.06)]">
+    <section className="ot-card mb-4 px-4 py-4">
       <div className="mb-3">
         <p className="text-sm font-black text-[#075f5b]">카카오맵에서 주변 장소 검색</p>
         <p className="text-pretty-ko mt-1 text-xs font-semibold leading-relaxed text-[#6f6259]">
@@ -407,13 +407,13 @@ function CourseEditPanel({
             value={placeQuery}
             onChange={event => setPlaceQuery(event.target.value)}
             placeholder="식당, 카페, 장소명을 검색해보세요"
-            className="w-full rounded-2xl border border-[#F4E8D9] bg-white px-4 py-3 text-sm font-bold text-[#302B29] outline-none transition-colors placeholder:text-[#b8aaa1] focus:border-[#075f5b]"
+            className="ot-input px-4 py-3"
           />
         </label>
         <button
           type="submit"
           disabled={isSearching || !placeQuery.trim()}
-          className="rounded-2xl bg-[#075f5b] px-5 py-3 text-sm font-black text-white transition-colors hover:bg-[#044744] disabled:cursor-not-allowed disabled:opacity-40"
+          className="ot-btn ot-btn-primary px-5 py-3 text-sm"
         >
           {isSearching ? '검색 중' : '검색'}
         </button>
@@ -439,7 +439,7 @@ function CourseEditPanel({
                 key={place.id || `${place.name}-${place.address}`}
                 type="button"
                 onClick={() => onAddPlace(place)}
-                className="rounded-2xl border border-[#F4E8D9] bg-white px-4 py-3 text-left transition-colors hover:border-[#cfe3d9] hover:bg-[#eef6f1]"
+                className="ot-card-interactive px-4 py-3 text-left"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">

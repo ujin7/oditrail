@@ -98,7 +98,7 @@ export default function SpotDateSelect() {
   }
 
   return (
-    <div className="min-h-dvh px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:mx-auto lg:max-w-[1440px] lg:px-8 lg:py-8 lg:pb-12">
+    <div className="ot-page">
       <GreenPageHeader
         title="날짜 선택"
         description="선택한 관광지들의 날짜별 혼잡도를 함께 확인합니다."
@@ -107,7 +107,7 @@ export default function SpotDateSelect() {
         className="rounded-[28px]"
       />
 
-      <div className="mx-auto mt-5 w-full max-w-[1320px] lg:px-0">
+      <div className="ot-container mt-5">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
           <div>
             <div className="mb-4">
@@ -118,7 +118,7 @@ export default function SpotDateSelect() {
               />
             </div>
 
-            <section className="mb-4 rounded-2xl border border-[#F4E8D9] bg-white/88 px-5 py-4 shadow-[0_10px_22px_rgba(48,43,41,0.06)] lg:hidden">
+            <section className="ot-card mb-4 px-5 py-4 lg:hidden">
               <p className="text-xs font-black text-[#075f5b]">선택한 코스 후보</p>
               <h2 className="mt-1 text-lg font-black text-[#302B29]">{selectedSpotName}</h2>
               <SelectedSpotChips spots={selectedSpots} regionName={selectedRegion?.name} />
@@ -165,7 +165,7 @@ export default function SpotDateSelect() {
           </div>
 
           <aside className="hidden lg:sticky lg:top-28 lg:block">
-            <div className="rounded-[28px] border border-[#F4E8D9] bg-white/88 p-6 shadow-[0_18px_44px_rgba(48,43,41,0.08)] backdrop-blur">
+            <div className="ot-panel p-6">
               <DateSummaryPanel
                 selectedDate={selectedDate}
                 selectedSpots={selectedSpots}
@@ -193,7 +193,7 @@ export default function SpotDateSelect() {
 function DateSummaryPanel({ selectedDate, selectedSpots, regionName, title }) {
   if (!selectedDate) {
     return (
-      <section className="mb-5 rounded-2xl border border-[#F4E8D9] bg-white/88 px-5 py-4 shadow-[0_10px_22px_rgba(48,43,41,0.06)] lg:mb-0 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
+      <section className="ot-card mb-5 px-5 py-4 lg:mb-0 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
         <p className="text-xs font-black text-[#075f5b]">날짜 선택 요약</p>
         <h2 className="mt-2 text-2xl font-black text-[#302B29]">{title || '선택한 관광지'}</h2>
         <p className="mt-2 text-sm font-semibold leading-relaxed text-[#6f6259]">
@@ -207,7 +207,7 @@ function DateSummaryPanel({ selectedDate, selectedSpots, regionName, title }) {
   const hasRate = hasValidRate(selectedDate.averageRate)
 
   return (
-    <section className="mb-5 rounded-2xl border border-[#F4E8D9] bg-white/88 px-5 py-4 shadow-[0_10px_22px_rgba(48,43,41,0.06)] lg:mb-0 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
+    <section className="ot-card mb-5 px-5 py-4 lg:mb-0 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
       <p className="text-xs font-black text-[#075f5b]">선택한 날짜</p>
       <div className="mt-2 flex items-start justify-between gap-3">
         <div>

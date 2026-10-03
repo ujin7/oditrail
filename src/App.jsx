@@ -21,7 +21,9 @@ const SharedTrip = lazy(() => import('./pages/SharedTrip'))
 
 export default function App() {
   const location = useLocation()
-  const hideBottomNav = location.pathname === '/spot-select'
+  const hideBottomNav = ['/spot-select', '/journey-summary'].some(path =>
+    location.pathname === path || location.pathname.startsWith(`${path}/`)
+  )
 
   return (
     <div className="gyeongju-surface min-h-dvh">

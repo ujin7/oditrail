@@ -81,8 +81,8 @@ export default function Home() {
   if (entryStep === 'splash') return <Splash />
 
   return (
-    <div className="min-h-dvh overflow-x-hidden bg-[#FFFAF5] pb-[calc(6rem+env(safe-area-inset-bottom))] lg:bg-transparent lg:pb-10">
-      <section className="relative min-h-[410px] overflow-hidden bg-[#075f5b] text-white lg:min-h-[340px]">
+    <div className="min-h-dvh overflow-x-hidden bg-[var(--color-background)] pb-[calc(6rem+env(safe-area-inset-bottom))] lg:bg-transparent lg:pb-10">
+      <section className="relative min-h-[410px] overflow-hidden bg-[var(--color-primary)] text-white lg:min-h-[340px]">
         <img
           src={heroGyeongjuImage}
           alt=""
@@ -107,7 +107,7 @@ export default function Home() {
             <button
               type="button"
               onClick={startGyeongjuTrip}
-              className="mt-4 inline-flex items-center gap-3 rounded-2xl bg-[#075f5b] px-4 py-2.5 text-xs font-black text-white shadow-lg shadow-[#075f5b]/20 transition-colors hover:bg-[#044744] lg:mt-5 lg:px-6 lg:text-sm"
+              className="ot-btn ot-btn-primary mt-4 px-4 py-2.5 text-xs lg:mt-5 lg:px-6 lg:text-sm"
             >
               경주 관광지 둘러보기
               <span aria-hidden="true">→</span>
@@ -129,7 +129,7 @@ export default function Home() {
       </section>
 
       <main className="relative mx-auto flex w-full max-w-[1200px] flex-col px-4 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-5 lg:px-8 lg:pt-6">
-        <section className="relative order-2 mt-4 rounded-2xl border border-[#F4E8D9] bg-[#FFFAF5]/95 p-3 shadow-[0_14px_36px_rgba(43,33,27,0.09)] backdrop-blur lg:order-2 lg:col-start-2 lg:row-start-1 lg:mt-0 lg:rounded-[28px] lg:bg-[#FFFAF5]/96 lg:p-5 lg:shadow-[0_18px_44px_rgba(48,43,41,0.08)]">
+        <section className="ot-panel relative order-2 mt-4 p-3 lg:order-2 lg:col-start-2 lg:row-start-1 lg:mt-0 lg:p-5">
           <div className="grid gap-3 lg:grid-cols-1 lg:items-start">
             <div className="flex items-center gap-3">
               <img
@@ -154,7 +154,7 @@ export default function Home() {
 
             <div className="grid grid-cols-2 gap-2">
               {serviceFeatures.map(feature => (
-                <article key={feature.title} className="rounded-2xl border border-[#F4E8D9]/80 bg-white/75 px-3 py-2.5 lg:min-h-[86px] lg:bg-white/70 lg:p-3">
+                <article key={feature.title} className="ot-card px-3 py-2.5 lg:min-h-[86px] lg:bg-white/70 lg:p-3">
                   <div className="mb-2 flex h-7 w-7 items-center justify-center rounded-2xl bg-[#FFFAF5] text-sm font-black text-[#075f5b] lg:h-8 lg:w-8 lg:bg-[#F4E8D9] lg:text-base">
                     {feature.icon}
                   </div>
@@ -179,7 +179,7 @@ export default function Home() {
             <button
               type="button"
               onClick={startGyeongjuTrip}
-              className="group relative min-h-[190px] overflow-hidden rounded-2xl border border-[#F4E8D9] bg-[#FFFAF5] p-4 text-left text-[#302B29] shadow-sm transition-transform active:scale-[0.99] lg:min-h-[210px] lg:rounded-[28px] lg:p-6 lg:shadow-[0_14px_34px_rgba(48,43,41,0.06)] lg:hover:-translate-y-1 lg:hover:shadow-lg"
+              className="ot-card-interactive group relative min-h-[190px] overflow-hidden p-4 text-left text-[#302B29] active:scale-[0.99] lg:min-h-[210px] lg:p-6 lg:hover:-translate-y-1"
             >
               <img
                 src={startCardPlaceBgImage}
@@ -218,7 +218,7 @@ export default function Home() {
             <button
               type="button"
               onClick={() => navigate('/date-search')}
-              className="group relative min-h-[190px] overflow-hidden rounded-2xl border border-[#F4E8D9] bg-[#FFFAF5] p-4 text-left shadow-sm transition-transform active:scale-[0.99] lg:min-h-[210px] lg:rounded-[28px] lg:p-6 lg:shadow-[0_14px_34px_rgba(48,43,41,0.06)] lg:hover:-translate-y-1 lg:hover:shadow-lg"
+              className="ot-card-interactive group relative min-h-[190px] overflow-hidden p-4 text-left active:scale-[0.99] lg:min-h-[210px] lg:p-6 lg:hover:-translate-y-1"
             >
               <img
                 src={startCardDateBgImage}

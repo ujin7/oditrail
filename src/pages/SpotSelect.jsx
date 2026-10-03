@@ -197,10 +197,10 @@ export default function SpotSelect() {
   }
 
   return (
-    <div className={`min-h-dvh px-4 pt-0 lg:mx-auto lg:max-w-[1440px] lg:px-8 lg:py-8 ${selectedSpots.length > 0 ? 'pb-[14rem] sm:pb-[15rem] lg:pb-8' : 'pb-8'}`}>
+    <div className={`ot-page pt-0 ${selectedSpots.length > 0 ? 'pb-[14rem] sm:pb-[15rem] lg:pb-8' : 'pb-8'}`}>
       <MobileTopBar onMenu={() => {}} />
 
-      <div className="mx-auto w-full max-w-[1320px]">
+      <div className="ot-container">
         <Breadcrumb onBack={() => navigate('/')} />
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
@@ -312,7 +312,7 @@ function SearchBox({ value, onChange }) {
       <input
         value={value}
         onChange={event => onChange(event.target.value)}
-        className="h-14 w-full rounded-2xl border border-[#F4E8D9] bg-white px-12 text-sm font-bold text-[#302B29] shadow-[0_10px_24px_rgba(48,43,41,0.06)] outline-none transition-colors placeholder:text-[#8a817a] focus:border-[#075f5b]"
+        className="ot-input h-14 px-12 placeholder:text-[#8a817a]"
         placeholder="관광지 이름으로 검색하기 (예: 불국사, 첨성대)"
         type="search"
       />
@@ -352,7 +352,7 @@ function CategoryTabs({ active, onChange }) {
 function DesktopSelectionPanel({ selectedSpots, onRemove, onContinue }) {
   return (
     <aside className="hidden lg:sticky lg:top-24 lg:block">
-      <section className="rounded-[28px] border border-[#F4E8D9] bg-white/88 p-6 shadow-[0_18px_44px_rgba(48,43,41,0.08)] backdrop-blur">
+      <section className="ot-panel p-6">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="text-xs font-black text-[#075f5b]">나의 경주 여행</p>
@@ -391,7 +391,7 @@ function DesktopSelectionPanel({ selectedSpots, onRemove, onContinue }) {
           type="button"
           onClick={onContinue}
           disabled={selectedSpots.length === 0}
-          className="mt-5 flex h-16 w-full items-center justify-center gap-3 rounded-2xl bg-[#075f5b] text-lg font-black text-white shadow-lg shadow-[#075f5b]/15 transition-colors hover:bg-[#044744] disabled:opacity-40"
+          className="ot-btn ot-btn-primary mt-5 h-16 w-full text-lg"
         >
           <CalendarIcon className="h-5 w-5" />
           날짜 선택하기
@@ -406,7 +406,7 @@ function MobileSelectionPanel({ selectedSpots, onRemove, onReset, onContinue }) 
   const [expanded, setExpanded] = useState(false)
 
   return (
-    <section className="fixed inset-x-0 bottom-0 z-40 rounded-t-[28px] border border-[#F4E8D9] bg-white/96 px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-18px_40px_rgba(48,43,41,0.14)] backdrop-blur lg:hidden">
+    <section className="fixed inset-x-0 bottom-0 z-40 rounded-t-[var(--radius-panel)] border border-[#F4E8D9] bg-white/96 px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-18px_40px_rgba(48,43,41,0.14)] backdrop-blur lg:hidden">
       <div className="mx-auto max-w-md">
         <button
           type="button"
@@ -451,7 +451,7 @@ function MobileSelectionPanel({ selectedSpots, onRemove, onReset, onContinue }) 
         <button
           type="button"
           onClick={onContinue}
-          className="mt-2 flex h-14 w-full items-center justify-center gap-3 whitespace-nowrap rounded-2xl bg-[#075f5b] text-base font-black text-white shadow-lg shadow-[#075f5b]/15"
+          className="ot-btn ot-btn-primary mt-2 h-14 w-full whitespace-nowrap text-base"
         >
           <CalendarIcon className="h-5 w-5" />
           날짜 선택하기

@@ -43,10 +43,10 @@ export default function SpotSelectItem({
 
   return (
     <article
-      className={`group relative overflow-hidden rounded-2xl border bg-white text-left shadow-[0_10px_22px_rgba(48,43,41,0.06)] transition-all sm:min-h-[220px] sm:shadow-[0_12px_28px_rgba(48,43,41,0.06)] ${
+      className={`ot-card-interactive group relative overflow-hidden text-left sm:min-h-[220px] ${
         selected
-          ? 'border-[#075f5b] ring-2 ring-[#075f5b]/15'
-          : 'border-[#F4E8D9] hover:-translate-y-0.5 hover:border-[#cfe3d9] hover:shadow-[0_16px_34px_rgba(48,43,41,0.09)]'
+          ? 'ot-card-selected'
+          : 'hover:-translate-y-0.5'
       }`}
     >
       {selected && (
@@ -56,7 +56,7 @@ export default function SpotSelectItem({
       )}
 
       <div className="flex w-full text-left">
-        <div className="relative aspect-square w-[36%] min-w-[118px] shrink-0 overflow-hidden bg-[#eef6f1] sm:min-h-full sm:w-[40%] lg:w-[38%]">
+        <div className="relative aspect-[4/5] w-[34%] min-w-[104px] shrink-0 overflow-hidden bg-[#eef6f1] sm:aspect-square sm:min-h-full sm:w-[40%] lg:w-[38%]">
           {view.imageUrl ? (
             <img
               src={view.imageUrl}
@@ -91,16 +91,14 @@ export default function SpotSelectItem({
             <button
               type="button"
               onClick={handlePreview}
-              className="whitespace-nowrap rounded-xl border border-[#075f5b] bg-white px-2 py-2 text-[11px] font-black text-[#075f5b] transition-colors hover:bg-[#eef6f1] sm:px-3 sm:py-2.5 sm:text-xs"
+              className="ot-btn ot-btn-secondary min-h-0 whitespace-nowrap px-2 py-2 text-[11px] sm:px-3 sm:py-2.5 sm:text-xs"
             >
               미리보기
             </button>
             <button
               type="button"
               onClick={handleToggle}
-              className={`whitespace-nowrap rounded-xl px-2 py-2 text-[11px] font-black text-white transition-colors sm:px-3 sm:py-2.5 sm:text-xs ${
-                selected ? 'bg-[#075f5b]' : 'bg-[#075f5b] hover:bg-[#044744]'
-              }`}
+              className="ot-btn ot-btn-primary min-h-0 whitespace-nowrap px-2 py-2 text-[11px] sm:px-3 sm:py-2.5 sm:text-xs"
             >
               {selected ? '✓ 선택됨' : '+ 선택'}
             </button>

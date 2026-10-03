@@ -2,19 +2,38 @@
 
 @layer base {
   :root {
-    --gyeongju-ink: #302B29;
-    --gyeongju-pine: #075f5b;
+    --color-primary: #075f5b;
+    --color-primary-hover: #044744;
+    --color-primary-light: #e7f3ed;
+    --color-background: #fffaf5;
+    --color-surface: rgba(255, 255, 255, 0.9);
+    --color-surface-warm: rgba(255, 250, 245, 0.94);
+    --color-text-primary: #302b29;
+    --color-text-secondary: #5f5248;
+    --color-text-muted: #8a817a;
+    --color-border: #f4e8d9;
+    --color-success: #2f8f6b;
+    --color-warning: #b7791f;
+    --color-danger: #dc2626;
+    --radius-control: 0.875rem;
+    --radius-card: 1.25rem;
+    --radius-panel: 1.75rem;
+    --shadow-card: 0 10px 22px rgba(48, 43, 41, 0.06);
+    --shadow-card-hover: 0 16px 34px rgba(48, 43, 41, 0.09);
+    --shadow-panel: 0 18px 44px rgba(48, 43, 41, 0.08);
+    --gyeongju-ink: var(--color-text-primary);
+    --gyeongju-pine: var(--color-primary);
     --gyeongju-stone: #4b5563;
     --gyeongju-gold: #8fb7a5;
-    --gyeongju-dancheong: #075f5b;
-    --gyeongju-paper: #FFFAF5;
-    --raon-teal: #075f5b;
-    --raon-teal-dark: #044744;
-    --raon-teal-soft: #e7f3ed;
+    --gyeongju-dancheong: var(--color-primary);
+    --gyeongju-paper: var(--color-background);
+    --raon-teal: var(--color-primary);
+    --raon-teal-dark: var(--color-primary-hover);
+    --raon-teal-soft: var(--color-primary-light);
     --raon-gold: #8fb7a5;
     --raon-gold-soft: #eef6f1;
     --raon-brown: #88644F;
-    --raon-cream: #FFFAF5;
+    --raon-cream: var(--color-background);
   }
 
   html {
@@ -68,6 +87,201 @@
     border-color: rgba(244, 232, 217, 0.9);
     background: rgba(255, 250, 245, 0.94);
     box-shadow: 0 18px 45px rgba(48, 43, 41, 0.08);
+  }
+
+  .ot-container {
+    width: 100%;
+    max-width: 1320px;
+    margin-inline: auto;
+  }
+
+  .ot-page {
+    width: 100%;
+    min-height: 100dvh;
+    padding: 1rem 1rem calc(5.75rem + env(safe-area-inset-bottom));
+  }
+
+  .ot-panel {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-panel);
+    backdrop-filter: blur(14px);
+  }
+
+  .ot-card {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .ot-card-interactive {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+  }
+
+  .ot-card-interactive:hover {
+    border-color: #cfe3d9;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  .ot-card-selected {
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow-card), 0 0 0 2px rgba(7, 95, 91, 0.14);
+  }
+
+  .ot-btn {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-control);
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 900;
+    line-height: 1.15;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, opacity 180ms ease, transform 180ms ease;
+  }
+
+  .ot-btn:active {
+    transform: scale(0.99);
+  }
+
+  .ot-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.42;
+  }
+
+  .ot-btn-primary {
+    background: var(--color-primary);
+    color: #fff;
+    box-shadow: 0 12px 24px rgba(7, 95, 91, 0.16);
+  }
+
+  .ot-btn-primary:hover {
+    background: var(--color-primary-hover);
+  }
+
+  .ot-btn-secondary {
+    border: 1px solid var(--color-primary);
+    background: #fff;
+    color: var(--color-primary);
+  }
+
+  .ot-btn-secondary:hover {
+    background: var(--color-primary-light);
+  }
+
+  .ot-btn-ghost {
+    background: transparent;
+    color: var(--color-text-secondary);
+  }
+
+  .ot-btn-ghost:hover {
+    background: rgba(7, 95, 91, 0.08);
+    color: var(--color-primary);
+  }
+
+  .ot-input {
+    min-height: 3rem;
+    width: 100%;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--color-text-primary);
+    font-size: 0.875rem;
+    font-weight: 700;
+    outline: none;
+    box-shadow: var(--shadow-card);
+    transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+  }
+
+  .ot-input:focus {
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow-card), 0 0 0 3px rgba(7, 95, 91, 0.1);
+  }
+
+  .ot-input::placeholder {
+    color: #b8aaa1;
+  }
+
+  .ot-title-page {
+    color: var(--color-text-primary);
+    font-size: clamp(1.75rem, 1.55rem + 0.8vw, 3rem);
+    font-weight: 900;
+    line-height: 1.08;
+  }
+
+  .ot-title-section {
+    color: var(--color-text-primary);
+    font-size: clamp(1.25rem, 1.14rem + 0.45vw, 1.75rem);
+    font-weight: 900;
+    line-height: 1.18;
+  }
+
+  .ot-title-card {
+    color: var(--color-text-primary);
+    font-size: 1rem;
+    font-weight: 900;
+    line-height: 1.28;
+  }
+
+  .ot-body {
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+    font-weight: 650;
+    line-height: 1.65;
+  }
+
+  .ot-caption {
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    font-weight: 800;
+    line-height: 1.45;
+  }
+
+  .ot-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    padding: 0.25rem 0.625rem;
+    font-size: 0.6875rem;
+    font-weight: 900;
+    line-height: 1.15;
+  }
+
+  .ot-empty {
+    border: 1px dashed #cfe3d9;
+    border-radius: var(--radius-card);
+    background: rgba(255, 255, 255, 0.72);
+    padding: 2rem 1.25rem;
+    text-align: center;
+  }
+
+  @media (min-width: 1024px) {
+    .ot-page {
+      max-width: 1440px;
+      margin-inline: auto;
+      padding: 2rem 2rem 3rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .ot-panel {
+      border-radius: 1.25rem;
+    }
+
+    .ot-card,
+    .ot-card-interactive {
+      border-radius: 1rem;
+    }
   }
 
   .bg-emerald-50 {
