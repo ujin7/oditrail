@@ -17,7 +17,8 @@ export function getCourseItemId(item) {
   return item?.rlteTatsCd || `${item?.order}-${item?.rlteTatsNm}`
 }
 
-export function makeCourseProgressKey(spot, date) {
+export function makeCourseProgressKey(spot, date, progressKey = '') {
+  if (progressKey) return `courseProgress:${progressKey}`
   return `courseProgress:${spot?.name || 'unknown'}:${date?.baseYmd || 'no-date'}`
 }
 
@@ -29,8 +30,8 @@ export function writeCourseProgress(key, value) {
   writeJsonStorage(getLocalStorage(), key, value)
 }
 
-export function completeCourseItem({ item, spot, date }) {
-  const progressKey = makeCourseProgressKey(spot, date)
+export function completeCourseItem({ item, spot, date, progressKey: tripProgressKey = '' }) {
+  const progressKey = makeCourseProgressKey(spot, date, tripProgressKey)
   const itemId = getCourseItemId(item)
   const nextProgress = { ...readCourseProgress(progressKey), [itemId]: true }
 

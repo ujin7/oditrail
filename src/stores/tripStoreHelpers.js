@@ -68,15 +68,40 @@ export function normalizeSavedTrip(trip, fallbackCurrentIndex = 0) {
   }
 }
 
-export function getSavedTripResumeIndex(trip) {
-  const courseLength = trip?.course?.length || 0
-  if (!courseLength) return 0
+export function createCurrentTrip(trip) {
+  return {
+    ...trip,
+    startedAt: new Date().toISOString(),
+    progressKey: makeTripProgressKey(),
+    completedAt: null,
+    reflection: null,
+  }
+}
 
-  return 0
+export function createRestartedTripFromSavedTrip(trip) {
+  if (!trip?.course?.length) return null
+
+  return createCurrentTrip({
+    course: trip.course,
+    spot: trip.spot || null,
+    date: getRestartTripDate(trip),
+    localPlacesEnriched: Boolean(trip.localPlacesEnriched),
+  })
 }
 
 function normalizeCurrentIndex(index, courseLength) {
   if (!courseLength) return 0
   if (!Number.isFinite(index)) return 0
   return Math.min(Math.max(index, 0), courseLength - 1)
+}
+
+function getRestartTripDate(trip) {
+  if (trip?.originalDate) return trip.originalDate
+  if (trip?.date?.baseYmd) return trip.date
+  if (typeof trip?.date === 'string' && trip.date) return { baseYmd: trip.date }
+  return null
+}
+
+function makeTripProgressKey() {
+  return `trip-progress-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
 }

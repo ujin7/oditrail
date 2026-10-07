@@ -286,7 +286,7 @@ export default function SavedTripDetail() {
                   이 코스 다시 걷기
                 </button>
                 <p className="-mt-1 text-center text-xs font-semibold text-gray-400">
-                  저장된 코스를 마지막 진행 지점부터 다시 열어요.
+                  같은 코스를 처음부터 다시 걸어볼 수 있어요.
                 </p>
                 <button
                   onClick={handleShare}

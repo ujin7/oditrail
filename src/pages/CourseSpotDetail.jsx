@@ -1,27 +1,22 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import CourseMap, { RouteMapPanel } from '../components/CourseMap'
-import CourseCharacterGuide from '../components/course/CourseCharacterGuide'
 import CourseIntroCard from '../components/course/CourseIntroCard'
 import CourseNextActionCard from '../components/course/CourseNextActionCard'
 import CourseProgressCard from '../components/course/CourseProgressCard'
 import ExperienceStorySection from '../components/course/ExperienceStorySection'
 import LocalPlaceInfo from '../components/course/LocalPlaceInfo'
 import MissionSection from '../components/course/MissionSection'
-import OfficialAudioSection from '../components/course/OfficialAudioSection'
 import QuestionSection from '../components/course/QuestionSection'
 import { PageContent, PageHeader, PageShell } from '../components/layout'
 import { useCourseAnswer } from '../hooks/course/useCourseAnswer'
 import { useCourseExperience } from '../hooks/course/useCourseExperience'
 import { useMissionProgress } from '../hooks/course/useMissionProgress'
-import { useOfficialAudio } from '../hooks/course/useOfficialAudio'
 import { enrichCourseWithLocalPlaces, hasLocalPlaceItems } from '../utils/enrichCourseWithLocalPlaces'
 import { speakText, stopSpeaking } from '../utils/experience'
 import {
   completeCourseItem,
   getCourseCategoryLabel,
-  isMealItem,
-  isRestItem,
 } from '../utils/course'
 import { useTripStore } from '../stores/tripStore'
 import { getRegionCharacter } from '../data/regionCharacters'
@@ -50,49 +45,25 @@ export default function CourseSpotDetail() {
   const [isMapOpen, setIsMapOpen] = useState(false)
 
   const { content, details, loading } = useCourseExperience(item)
-  const mission = useMissionProgress(item, details.mission)
-  const courseAnswer = useCourseAnswer(item, selectedSpot, selectedDate)
+  const tripProgressKey = currentTrip?.progressKey || ''
+  const mission = useMissionProgress(item, details.mission, tripProgressKey)
+  const courseAnswer = useCourseAnswer(item, selectedSpot, selectedDate, tripProgressKey)
   const categoryLabel = content?.category || getCourseCategoryLabel(item?.rlteCtgryLclsNm)
   const displayRegion = content?.region || selectedSpot?.area || item?.rlteCtgryMclsNm
   const displayTitle = getDisplaySpotName(content?.title || item?.rlteTatsNm, selectedSpot?.area)
   const heroImageUrl = getCourseHeroImageUrl(content, item)
-  const introImageUrl = getCourseIntroImageUrl(content, item)
-  const canShowOfficialAudio = Boolean(item && !item.isScheduleSlot && !isMealItem(item) && !isRestItem(item))
   const isLocalPlace = Boolean(item?.isLocalPlace)
   const isLocalSearchFallback = Boolean(item?.isLocalSearchFallback)
   const character = getRegionCharacter(selectedSpot || item)
   const isLastItem = itemIndex >= course.length - 1
-  const spotKey = item?.experienceContent?.api_title ||
-    item?.api_title ||
-    item?.title ||
-    item?.name ||
-    item?.rlteTatsNm ||
-    ''
-  const officialAudio = useOfficialAudio({
-    item,
-    spotKey,
-    enabled: canShowOfficialAudio,
-    displayTitle,
-  })
   const hasExperienceStorySection = Boolean(details.story)
-  const hasOfficialAudioSection = Boolean(canShowOfficialAudio && (officialAudio.audioUrl || officialAudio.error))
   const hasMissionSection = Boolean(details.mission)
   const hasQuestionSection = Boolean(details.question)
   const sectionNumbers = getCourseSectionNumbers({
     story: hasExperienceStorySection,
-    officialAudio: hasOfficialAudioSection,
     mission: hasMissionSection,
     question: hasQuestionSection,
   })
-  const badges = [
-    isLocalSearchFallback
-      ? { label: '직접 확인 필요', tone: 'gray' }
-      : isLocalPlace ? { label: '카카오 로컬', tone: 'green' } : { label: '공공데이터', tone: 'gray' },
-    isLocalPlace && { label: getLocalPlaceTypeLabel(item), tone: 'gray' },
-    content && { label: '체험 콘텐츠 있음', tone: 'green' },
-    canShowOfficialAudio && officialAudio.audioUrl && { label: '공식 오디오', tone: 'gray' },
-  ].filter(Boolean)
-
   useEffect(() => {
     if (!item) {
       navigate(currentTrip ? '/journey' : '/result', { replace: true })
@@ -141,6 +112,8 @@ export default function CourseSpotDetail() {
     speakText(script, {
       rate: details.ttsRate,
       pitch: details.ttsPitch,
+      onEnd: () => setSpeaking(false),
+      onError: () => setSpeaking(false),
     })
     setSpeaking(true)
   }
@@ -151,7 +124,7 @@ export default function CourseSpotDetail() {
   }
 
   function handleComplete() {
-    completeCourseItem({ item, spot: selectedSpot, date: selectedDate })
+    completeCourseItem({ item, spot: selectedSpot, date: selectedDate, progressKey: tripProgressKey })
     stopSpeaking()
 
     if (currentTrip && itemIndex < course.length - 1) {
@@ -172,6 +145,11 @@ export default function CourseSpotDetail() {
     navigate('/result')
   }
 
+  function handlePrevious() {
+    if (!currentTrip || itemIndex <= 0) return
+    navigate(`/course-spot/${itemIndex - 1}`)
+  }
+
   if (!item || loading) {
     return (
       <div className="flex items-center justify-center h-screen">
@@ -189,6 +167,7 @@ export default function CourseSpotDetail() {
         onBack={() => navigate(currentTrip ? '/journey' : '/result')}
         backgroundImageUrl={heroImageUrl}
         variant="light"
+        className="rounded-[var(--radius-panel)]"
       >
         {currentTrip && (
           <p className="mt-3 text-sm font-bold text-[#075f5b]">현재 여행 {progressLabel}</p>
@@ -197,25 +176,10 @@ export default function CourseSpotDetail() {
 
       <PageContent>
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
-          <div>
-            {currentTrip && (
-              <div className="lg:hidden">
-                <CourseProgressCard item={item} progressLabel={progressLabel} isLast={isLastItem} />
-              </div>
-            )}
-
-            <CourseCharacterGuide
-              character={character}
-              item={item}
-              itemIndex={itemIndex}
-              courseLength={course.length}
-              isLocalPlace={isLocalPlace}
-              isLocalSearchFallback={isLocalSearchFallback}
-            />
-
+          <div className="min-w-0">
             {(isLocalPlace || isLocalSearchFallback) && <LocalPlaceInfo item={item} />}
 
-            <CourseIntroCard intro={details.intro} badges={badges} title={displayTitle} />
+            <CourseIntroCard intro={details.intro} />
 
             <ExperienceStorySection
               character={character}
@@ -228,20 +192,6 @@ export default function CourseSpotDetail() {
               onStop={handleStop}
               onToggleOpen={() => setIsStoryOpen(prev => !prev)}
             />
-
-            {hasOfficialAudioSection && (
-              <OfficialAudioSection
-                character={character}
-                error={officialAudio.error}
-                imageUrl={officialAudio.imageUrl || introImageUrl || heroImageUrl}
-                title={officialAudio.title}
-                displayTitle={displayTitle}
-                playableStories={officialAudio.playableStories}
-                audioUrl={officialAudio.audioUrl}
-                fallbackScript={officialAudio.officialStory?.script}
-                sectionNumber={sectionNumbers.officialAudio}
-              />
-            )}
 
             <MissionSection
               character={character}
@@ -270,9 +220,15 @@ export default function CourseSpotDetail() {
                   title="가볍게 보는 현재 경로"
                   variant="mini"
                   showLegend={false}
+                  mobileFlat
                   onExpand={() => setIsMapOpen(true)}
                 />
-                <CourseNextActionCard isLast={isLastItem} onComplete={handleComplete} />
+                <CourseNextActionCard
+                  isLast={isLastItem}
+                  showPrevious={itemIndex > 0}
+                  onComplete={handleComplete}
+                  onPrevious={handlePrevious}
+                />
               </div>
             )}
 
@@ -297,7 +253,12 @@ export default function CourseSpotDetail() {
                 showLegend={false}
                 onExpand={() => setIsMapOpen(true)}
               />
-              <CourseNextActionCard isLast={isLastItem} onComplete={handleComplete} />
+              <CourseNextActionCard
+                isLast={isLastItem}
+                showPrevious={itemIndex > 0}
+                onComplete={handleComplete}
+                onPrevious={handlePrevious}
+              />
             </aside>
           )}
         </div>
@@ -312,12 +273,6 @@ export default function CourseSpotDetail() {
       />
     </PageShell>
   )
-}
-
-function getLocalPlaceTypeLabel(item) {
-  if (isMealItem(item)) return '주변 식당'
-  if (isRestItem(item)) return '주변 카페'
-  return '주변 장소'
 }
 
 function hasCourseChanged(previousCourse = [], nextCourse = []) {
@@ -341,10 +296,8 @@ function getCourseSectionNumbers(sections) {
   }), {})
 }
 
-function makeDeviceTtsScript(title, story) {
-  return [title, story]
-    .filter(value => String(value || '').trim())
-    .join('\n\n')
+function makeDeviceTtsScript(_title, story) {
+  return String(story || '').trim()
 }
 
 function getCourseHeroImageUrl(content, item) {
@@ -354,24 +307,4 @@ function getCourseHeroImageUrl(content, item) {
     item?.experienceContent?.hero_url
 
   return normalizeImageUrl(heroUrl || '')
-}
-
-function getCourseIntroImageUrl(content, item) {
-  const heroImageUrl = getCourseHeroImageUrl(content, item)
-  const candidates = [
-    content?.image_url ||
-    item?.image_url ||
-    item?.imageUrl ||
-    item?.experienceContent?.image_url,
-    content?.thumbnail_url ||
-    item?.thumbnail_url ||
-    item?.thumbnailUrl ||
-    item?.experienceContent?.thumbnail_url ||
-    item?.firstimage ||
-    item?.firstImage,
-  ]
-
-  return candidates
-    .map(value => normalizeImageUrl(value || ''))
-    .find(value => value && value !== heroImageUrl) || ''
 }

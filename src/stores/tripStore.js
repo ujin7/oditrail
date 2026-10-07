@@ -3,7 +3,8 @@ import { SESSION_KEYS } from '../constants/sessionKeys'
 import { normalizeRegion } from '../data/regions'
 import {
   createInitialTripState,
-  getSavedTripResumeIndex,
+  createCurrentTrip,
+  createRestartedTripFromSavedTrip,
   normalizeSavedTrip,
   persistJsonValue,
   removeLocalKeys,
@@ -37,7 +38,7 @@ export const useTripStore = create((set, get) => ({
     set({ currentTrip })
   },
   startTrip: currentTrip => {
-    getTripState().setCurrentTrip(currentTrip)
+    getTripState().setCurrentTrip(createCurrentTrip(currentTrip))
     getTripState().setCurrentIndex(0)
   },
   setCurrentIndex: currentIndex => {
@@ -52,10 +53,10 @@ export const useTripStore = create((set, get) => ({
   reopenSavedTrip: trip => {
     if (!trip?.course?.length) return null
 
-    const currentIndex = getSavedTripResumeIndex(trip)
-    getTripState().setCurrentTrip(trip)
-    getTripState().setCurrentIndex(currentIndex)
-    return currentIndex
+    const nextTrip = createRestartedTripFromSavedTrip(trip)
+    getTripState().setCurrentTrip(nextTrip)
+    getTripState().setCurrentIndex(0)
+    return 0
   },
   clearCurrentTrip: () => {
     removeLocalKeys([SESSION_KEYS.currentTrip, SESSION_KEYS.currentIndex])

@@ -2,17 +2,17 @@ import { useEffect, useMemo, useState } from 'react'
 import { getCourseItemId } from '../../utils/course'
 import { getLocalStorage, readJsonStorage, writeJsonStorage } from '../../utils/storage'
 
-export function useMissionProgress(item, mission) {
-  const [progress, setProgress] = useState(() => readMissionProgress(item))
+export function useMissionProgress(item, mission, progressKey = '') {
+  const [progress, setProgress] = useState(() => readMissionProgress(item, progressKey))
   const steps = useMemo(() => parseMissionSteps(mission), [mission])
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      setProgress(readMissionProgress(item))
+      setProgress(readMissionProgress(item, progressKey))
     }, 0)
 
     return () => clearTimeout(timer)
-  }, [item])
+  }, [item, progressKey])
 
   function toggleStep(index) {
     const nextProgress = {
@@ -20,7 +20,7 @@ export function useMissionProgress(item, mission) {
       [index]: !progress[index],
     }
 
-    writeJsonStorage(getLocalStorage(), makeMissionProgressKey(item), nextProgress)
+    writeJsonStorage(getLocalStorage(), makeMissionProgressKey(item, progressKey), nextProgress)
     setProgress(nextProgress)
   }
 
@@ -43,11 +43,12 @@ function parseMissionSteps(mission = '') {
   return steps.length >= 2 ? steps : []
 }
 
-function makeMissionProgressKey(item) {
+function makeMissionProgressKey(item, progressKey = '') {
+  if (progressKey) return `mission-progress:${progressKey}:${getCourseItemId(item)}`
   return `mission-progress-${getCourseItemId(item)}`
 }
 
-function readMissionProgress(item) {
+function readMissionProgress(item, progressKey = '') {
   if (!item) return {}
-  return readJsonStorage(getLocalStorage(), makeMissionProgressKey(item), {})
+  return readJsonStorage(getLocalStorage(), makeMissionProgressKey(item, progressKey), {})
 }
