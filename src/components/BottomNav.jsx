@@ -11,7 +11,8 @@ export default function BottomNav() {
   const location = useLocation()
 
   return (
-    <nav className="fixed bottom-0 left-0 z-50 flex h-[calc(4rem+env(safe-area-inset-bottom))] w-full items-start justify-around border-t border-[#F4E8D9] bg-[#FFFAF5]/95 px-2 pt-2 backdrop-blur lg:hidden">
+    <nav className="fixed bottom-0 left-0 z-50 h-[calc(4.75rem+env(safe-area-inset-bottom))] w-full border-t border-[#F4E8D9] bg-[#FFFAF5]/96 px-3 pt-2 shadow-[0_-8px_24px_rgba(48,43,41,0.05)] backdrop-blur lg:hidden">
+      <div className="mx-auto grid max-w-md grid-cols-4 gap-2">
       {menus.map(({ path, label, icon: Icon, activePaths }) => {
         const isActive = activePaths.some(activePath =>
           activePath === '/' ? location.pathname === '/' : location.pathname.startsWith(activePath)
@@ -21,17 +22,18 @@ export default function BottomNav() {
           <Link
             key={path}
             to={path}
-            className={`relative flex min-w-16 flex-col items-center gap-1 rounded-2xl px-3 py-2 text-xs transition-colors ${
-              isActive ? 'bg-[#075f5b] font-black text-white shadow-sm' : 'font-bold text-[#88644F]'
+            className={`relative flex h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl text-xs transition-colors ${
+              isActive ? 'bg-[#e7f3ed] font-black text-[#075f5b]' : 'font-bold text-[#4b5563]'
             }`}
           >
             <span className="relative leading-none">
-              <Icon className="h-4 w-4" />
+              <Icon className={`h-6 w-6 ${isActive ? 'text-[#075f5b]' : 'text-[#4b5563]'}`} />
             </span>
             <span>{label}</span>
           </Link>
         )
       })}
+      </div>
     </nav>
   )
 }

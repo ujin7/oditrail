@@ -292,7 +292,7 @@ function Breadcrumb({ onBack }) {
 
 function HeroCopy() {
   return (
-    <div className="relative overflow-hidden rounded-[28px] bg-[#f9f4ed]/70 px-4 py-4 lg:rounded-none lg:bg-transparent lg:px-0 lg:pb-2 lg:pt-3">
+    <div className="relative overflow-hidden rounded-[28px] bg-[#f9f4ed]/70 px-5 pb-6 pt-9 lg:rounded-[32px] lg:bg-transparent lg:px-10 lg:pb-10 lg:pt-12">
       <div className="pointer-events-none absolute inset-y-0 right-0 w-36 bg-[radial-gradient(circle_at_60%_30%,rgba(7,95,91,0.14),transparent_12rem)] lg:hidden" />
       <p className="hidden text-xs font-black uppercase tracking-[0.28em] text-[#88644F] lg:block">Gyeongju</p>
       <h1 className="relative text-balance-ko text-3xl font-black leading-tight text-[#075f5b] lg:mt-3 lg:text-5xl">

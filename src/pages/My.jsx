@@ -1,300 +1,209 @@
 import { useNavigate } from 'react-router-dom'
-import { PageContent, PageHeader, PageShell } from '../components/layout'
+import packageJson from '../../package.json'
 import { getUserDisplayName, useKakaoAuth } from '../hooks/useKakaoAuth'
 import { useTripStore } from '../stores/tripStore'
 import { formatDateYmd } from '../utils/congestion'
+import { hasReflection } from '../utils/reflection'
 import { getDisplaySpotName } from '../utils/spotName'
 import { getTripDisplaySummary } from '../utils/tripSummary'
+import { getTripFallbackImage, getTripHeroImage } from '../utils/tripImages'
 
 export default function My() {
   const navigate = useNavigate()
   const savedTrips = useTripStore(state => state.savedTrips || [])
   const currentTrip = useTripStore(state => state.currentTrip)
   const currentIndex = useTripStore(state => state.currentIndex)
-  const clearJourney = useTripStore(state => state.clearJourney)
   const stats = getMyStats(savedTrips)
-  const profile = getTravelProfile(stats)
-  const currentCourse = currentTrip?.course || []
-  const progressCount = currentCourse.length ? Math.min(currentIndex + 1, currentCourse.length) : 0
-  const progressPercent = currentCourse.length ? Math.round((progressCount / currentCourse.length) * 100) : 0
-  const isCurrentTripComplete = Boolean(currentTrip?.completedAt)
   const { authError, isAuthLoading, loginWithKakao, logout, session, user } = useKakaoAuth('/my')
-  const currentTripTitle = getDisplaySpotName(
-    currentTrip?.spot?.name || currentCourse[currentIndex]?.rlteTatsNm || 'OdiTrail 여행',
-    currentTrip?.spot?.area
-  )
-
-  function handleCurrentTripAction() {
-    if (!currentCourse.length) return
-
-    if (isCurrentTripComplete) {
-      navigate('/journey-summary')
-      return
-    }
-
-    navigate(`/course-spot/${Math.min(currentIndex, currentCourse.length - 1)}`)
-  }
+  const backgroundImage = getTripHeroImage(savedTrips[0] || currentTrip) || getTripFallbackImage()
 
   return (
-    <PageShell>
-      <PageHeader
-        title="마이"
-        description="저장 목록이 아니라, 나의 여행 성향과 진행 상태를 모아두었어요."
-      />
-
-      <PageContent className="mt-6">
-        <section className="mb-5 rounded-3xl border border-yellow-100 bg-[#F4E8D9] px-5 py-5 shadow-sm lg:hidden">
-          <p className="text-sm font-black text-gray-950">카카오 계정</p>
-          {session ? (
-            <>
-              <p className="text-pretty-ko mt-2 text-sm font-semibold leading-relaxed text-gray-600">
-                {getUserDisplayName(user)}님으로 로그인했어요.
-              </p>
-              <button
-                onClick={logout}
-                disabled={isAuthLoading}
-                className="mt-4 w-full rounded-2xl border border-yellow-300 bg-white px-5 py-3 text-sm font-black text-gray-700 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                로그아웃
-              </button>
-            </>
-          ) : (
-            <>
-              <p className="text-pretty-ko mt-2 text-sm font-semibold leading-relaxed text-gray-600">
-                로그인하지 않아도 공개 기능은 이용할 수 있어요.
-              </p>
-              <button
-                onClick={loginWithKakao}
-                disabled={isAuthLoading}
-                className="mt-4 w-full rounded-2xl bg-[#fee500] px-5 py-3 text-sm font-black text-[#191919] disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {isAuthLoading ? '확인 중...' : '카카오로 시작하기'}
-              </button>
-            </>
-          )}
-          {authError && (
-            <p className="text-pretty-ko mt-3 text-xs font-bold leading-relaxed text-red-500">
-              {authError}
-            </p>
-          )}
-        </section>
-
-        <section className="rounded-3xl border border-emerald-100 bg-white px-5 py-5 shadow-sm lg:px-7 lg:py-7">
-          <p className="text-xs font-black text-emerald-700">나의 여행 프로필</p>
-          <h2 className="text-balance-ko mt-2 text-2xl font-black text-gray-950 lg:text-3xl">
-            {profile.title}
-          </h2>
-          <p className="text-pretty-ko mt-2 text-sm font-semibold leading-relaxed text-gray-500">
-            {profile.description}
+    <div className="min-h-dvh overflow-x-hidden bg-[#FFFAF5] pb-[calc(5.75rem+env(safe-area-inset-bottom))] lg:pb-12">
+      <header className="relative mx-auto min-h-[230px] w-full max-w-[1180px] overflow-hidden px-5 pb-10 pt-10 lg:mt-6 lg:rounded-[28px] lg:px-10">
+        <img src={backgroundImage} alt="" className="absolute inset-0 h-full w-full object-cover opacity-45" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#FFFAF5]/92 via-[#FFFAF5]/72 to-[#FFFAF5]" />
+        <div className="relative z-10 pt-8">
+          <h1 className="text-[34px] font-black leading-tight text-[#111111] lg:text-5xl">마이</h1>
+          <p className="mt-2 text-sm font-semibold leading-relaxed text-[#302B29]">
+            나의 경주 여행 기록을 모아보세요.
           </p>
-        </section>
-
-        <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
-          <div className="flex flex-col gap-4">
-            {currentTrip && currentCourse.length > 0 && (
-              <section className="rounded-3xl border border-gray-100 bg-white px-5 py-5 shadow-sm">
-                <p className="text-xs font-black text-emerald-700">
-                  {isCurrentTripComplete ? '완료한 여행' : '진행 중인 여행'}
-                </p>
-                <h3 className="mt-2 text-xl font-black text-gray-950">
-                  {currentTripTitle}
-                </h3>
-                <p className="mt-1 text-sm font-semibold text-gray-400">
-                  {getCurrentTripMeta(currentTrip)}
-                </p>
-                <div className="mt-4">
-                  <div className="mb-2 flex items-center justify-between text-xs font-bold text-gray-400">
-                    <span>
-                      {progressCount} / {currentCourse.length} {isCurrentTripComplete ? '완료' : '진행 중'}
-                    </span>
-                    <span>{progressPercent}%</span>
-                  </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-gray-100">
-                    <div
-                      className="h-full rounded-full bg-emerald-600"
-                      style={{ width: `${progressPercent}%` }}
-                    />
-                  </div>
-                </div>
-                <button
-                  onClick={handleCurrentTripAction}
-                  className="mt-5 w-full rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-black text-white"
-                >
-                  {isCurrentTripComplete ? '여행 완료 기록하기' : '이어서 여행하기'}
-                </button>
-                {isCurrentTripComplete && (
-                  <p className="text-pretty-ko mt-2 text-xs font-semibold text-gray-400">
-                    완료 화면에서 오늘의 감정과 기억에 남은 장소를 저장할 수 있어요.
-                  </p>
-                )}
-              </section>
-            )}
-
-            <section className="rounded-3xl border border-gray-100 bg-white px-5 py-5 shadow-sm">
-              <p className="text-sm font-black text-gray-900">내 여행 한눈에 보기</p>
-              <div className="mt-4 grid grid-cols-2 gap-3">
-                <MyStat label="저장한 여행" value={`${stats.tripCount}개`} />
-                <MyStat label="방문 장소" value={`${stats.totalSpots}곳`} />
-                <MyStat label="들은 오디오" value={`${stats.audioCount}개`} />
-                <MyStat label="감정 기록" value={`${stats.reflectionCount}개`} />
-              </div>
-            </section>
-
-            <section className="rounded-3xl border border-gray-100 bg-white px-5 py-5 shadow-sm">
-              <p className="text-sm font-black text-gray-900">나의 여행 취향</p>
-              <div className="mt-4 flex flex-col gap-3">
-                <PreferenceRow label="자주 남긴 감정" value={stats.favoriteMood || '아직 기록이 없어요'} />
-                <PreferenceRow label="많이 걸은 경주 코스" value={stats.favoriteRegion || '여행을 저장하면 보여드려요'} />
-                <PreferenceRow label="기억에 남긴 장소" value={stats.favoriteSpot || '감정 기록에서 남길 수 있어요'} />
-              </div>
-            </section>
-          </div>
-
-          <aside className="flex flex-col gap-4 lg:sticky lg:top-28">
-            <section className="hidden rounded-3xl border border-yellow-100 bg-[#F4E8D9] px-5 py-5 shadow-sm lg:block">
-              <p className="text-sm font-black text-gray-950">카카오 계정</p>
-              {session ? (
-                <>
-                  <p className="text-pretty-ko mt-2 text-sm font-semibold leading-relaxed text-gray-600">
-                    {getUserDisplayName(session.user)}님으로 로그인했어요.
-                  </p>
-                  <button
-                    onClick={logout}
-                    disabled={isAuthLoading}
-                    className="mt-4 w-full rounded-2xl border border-yellow-300 bg-white px-5 py-3 text-sm font-black text-gray-700 disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    로그아웃
-                  </button>
-                </>
-              ) : (
-                <>
-                  <p className="text-pretty-ko mt-2 text-sm font-semibold leading-relaxed text-gray-600">
-                    카카오로 로그인하면 내 여행 기록을 더 안전하게 이어갈 수 있어요.
-                  </p>
-                  <button
-                    onClick={loginWithKakao}
-                    disabled={isAuthLoading}
-                    className="mt-4 w-full rounded-2xl bg-[#fee500] px-5 py-3 text-sm font-black text-[#191919] disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    {isAuthLoading ? '확인 중...' : '카카오로 로그인'}
-                  </button>
-                </>
-              )}
-              {authError && (
-                <p className="text-pretty-ko mt-3 text-xs font-bold leading-relaxed text-red-500">
-                  {authError}
-                </p>
-              )}
-            </section>
-
-            <section className="rounded-3xl border border-gray-100 bg-white px-5 py-5 shadow-sm">
-              <p className="text-sm font-black text-gray-900">기록은 저장 탭에서 관리해요</p>
-              <p className="text-pretty-ko mt-2 text-sm font-semibold leading-relaxed text-gray-500">
-                마이에서는 내 여행 성향만 보고, 여행 기록 보기/삭제/다시 걷기는 저장 탭에서 이어가요.
-              </p>
-              <button
-                onClick={() => navigate('/saved')}
-                className="mt-4 w-full rounded-2xl border border-gray-200 bg-white px-5 py-3 text-sm font-black text-gray-600"
-              >
-                저장된 여행 보러가기
-              </button>
-            </section>
-
-            <section className="rounded-3xl border border-gray-100 bg-white px-5 py-5 shadow-sm">
-              <p className="text-sm font-black text-gray-900">설정</p>
-              <div className="mt-4 flex flex-col gap-2">
-                <button
-                  onClick={clearJourney}
-                  className="w-full rounded-2xl border border-gray-200 bg-white px-5 py-3 text-sm font-black text-gray-500"
-                >
-                  진행 중인 여행 초기화
-                </button>
-                <div className="rounded-2xl bg-gray-50 px-4 py-3">
-                  <p className="text-xs font-bold text-gray-400">OdiTrail</p>
-                  <p className="mt-1 text-sm font-black text-gray-800">라온과 함께 걷는 경주 오디오 여행</p>
-                </div>
-              </div>
-            </section>
-          </aside>
         </div>
-      </PageContent>
-    </PageShell>
-  )
-}
+      </header>
 
-function MyStat({ label, value }) {
-  return (
-    <div className="rounded-2xl bg-gray-50 px-4 py-4">
-      <p className="text-xs font-bold text-gray-400">{label}</p>
-      <p className="mt-1 text-2xl font-black text-gray-950">{value}</p>
+      <main className="relative z-10 mx-auto -mt-4 flex w-full max-w-[1180px] flex-col gap-4 px-4 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:px-10">
+        <div className="flex flex-col gap-4">
+          <AccountCard
+            authError={authError}
+            isAuthLoading={isAuthLoading}
+            loginWithKakao={loginWithKakao}
+            logout={logout}
+            session={session}
+            user={user}
+          />
+
+          <TravelStatsCard stats={stats} />
+
+          {currentTrip?.course?.length > 0 && (
+            <CurrentTripCard
+              currentIndex={currentIndex}
+              onOpen={() => navigate(currentTrip.completedAt ? '/journey-summary' : `/course-spot/${Math.min(currentIndex, currentTrip.course.length - 1)}`)}
+              trip={currentTrip}
+            />
+          )}
+        </div>
+
+        <OdiTrailInfoList onGoHome={() => navigate('/')} />
+      </main>
     </div>
   )
 }
 
-function PreferenceRow({ label, value }) {
+function AccountCard({ authError, isAuthLoading, loginWithKakao, logout, session, user }) {
   return (
-    <div className="rounded-2xl bg-gray-50 px-4 py-3">
-      <p className="text-xs font-bold text-gray-400">{label}</p>
-      <p className="text-pretty-ko mt-1 text-sm font-black text-gray-800">{value}</p>
+    <section className="rounded-[18px] border border-[#F4E8D9] bg-white/92 px-4 py-4 shadow-[0_10px_22px_rgba(48,43,41,0.06)]">
+      <div className="grid grid-cols-[3.75rem_minmax(0,1fr)_auto] items-center gap-3">
+        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#e5e5e5] text-white">
+          <UserIcon className="h-8 w-8" />
+        </div>
+        {session ? (
+          <div className="min-w-0">
+            <p className="truncate text-base font-black text-[#302B29]">{getUserDisplayName(user)}님</p>
+            <p className="mt-1 text-xs font-semibold text-[#6f6259]">카카오 계정으로 연결되어 있어요.</p>
+          </div>
+        ) : (
+          <div className="min-w-0">
+            <p className="text-base font-black text-[#302B29]">여행 기록을 안전하게 보관하세요</p>
+            <p className="mt-1 text-xs font-semibold text-[#6f6259]">카카오 계정으로 저장한 여행을 이어볼 수 있어요.</p>
+          </div>
+        )}
+        {session ? (
+          <button
+            onClick={logout}
+            disabled={isAuthLoading}
+            className="rounded-xl border border-[#F4E8D9] bg-white px-4 py-3 text-xs font-black text-[#6f6259] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            로그아웃
+          </button>
+        ) : (
+          <button
+            onClick={loginWithKakao}
+            disabled={isAuthLoading}
+            className="rounded-xl bg-[#fee500] px-4 py-3 text-xs font-black text-[#191919] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {isAuthLoading ? '확인 중' : '카카오로 시작하기'}
+          </button>
+        )}
+      </div>
+      {authError && (
+        <p className="text-pretty-ko mt-3 text-xs font-bold leading-relaxed text-red-500">
+          {authError}
+        </p>
+      )}
+    </section>
+  )
+}
+
+function TravelStatsCard({ stats }) {
+  const items = [
+    { icon: <BookIcon className="h-7 w-7" />, label: '저장한 여행', value: stats.tripCount },
+    { icon: <PinIcon className="h-7 w-7" />, label: '관광지', value: stats.totalSpots },
+    { icon: <AudioIcon className="h-7 w-7" />, label: '오디오 해설', value: stats.audioCount },
+    { icon: <NoteIcon className="h-7 w-7" />, label: '감정 메모', value: stats.reflectionCount },
+  ]
+
+  return (
+    <section>
+      <h2 className="mb-3 text-lg font-black text-[#302B29]">나의 여행 기록</h2>
+      <div className="grid grid-cols-4 divide-x divide-[#F4E8D9] rounded-[18px] border border-[#F4E8D9] bg-white/92 px-2 py-4 shadow-[0_10px_22px_rgba(48,43,41,0.06)]">
+        {items.map(item => (
+          <div key={item.label} className="flex min-w-0 flex-col items-center px-2 text-center">
+            <div className="text-[#075f5b]">{item.icon}</div>
+            <p className="mt-2 text-xl font-black text-[#111111]">{item.value}</p>
+            <p className="mt-1 text-[11px] font-semibold leading-tight text-[#6f6259]">{item.label}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function CurrentTripCard({ currentIndex, onOpen, trip }) {
+  const course = trip.course || []
+  const progressCount = trip.completedAt ? course.length : Math.min(currentIndex + 1, course.length)
+  const progressPercent = course.length ? Math.round((progressCount / course.length) * 100) : 0
+  const title = getDisplaySpotName(
+    trip?.spot?.name || course[currentIndex]?.rlteTatsNm || 'OdiTrail 여행',
+    trip?.spot?.area
+  )
+
+  return (
+    <section className="rounded-[18px] border border-[#F4E8D9] bg-white/92 px-4 py-4 shadow-sm">
+      <p className="text-xs font-black text-[#075f5b]">{trip.completedAt ? '완료한 여행' : '진행 중인 여행'}</p>
+      <h2 className="mt-1 text-lg font-black text-[#302B29]">{title}</h2>
+      <p className="mt-1 text-xs font-semibold text-[#6f6259]">{getCurrentTripMeta(trip)}</p>
+      <div className="mt-4">
+        <div className="mb-2 flex items-center justify-between text-xs font-bold text-[#8a817a]">
+          <span>{progressCount} / {course.length}</span>
+          <span>{progressPercent}%</span>
+        </div>
+        <div className="h-2 overflow-hidden rounded-full bg-[#f3f0ec]">
+          <div className="h-full rounded-full bg-[#075f5b]" style={{ width: `${progressPercent}%` }} />
+        </div>
+      </div>
+      <button onClick={onOpen} className="mt-4 w-full rounded-2xl bg-[#075f5b] px-5 py-3 text-sm font-black text-white">
+        {trip.completedAt ? '여행 완료 기록하기' : '이어서 여행하기'}
+      </button>
+    </section>
+  )
+}
+
+function OdiTrailInfoList({ onGoHome }) {
+  return (
+    <section id="oditrail-info" className="rounded-[18px] border border-[#F4E8D9] bg-white/70 px-4 py-4 shadow-sm lg:sticky lg:top-28">
+      <h2 className="text-lg font-black text-[#302B29]">OdiTrail</h2>
+      <div className="mt-3 divide-y divide-[#F4E8D9]">
+        <InfoButton icon={<CloudIcon className="h-5 w-5" />} label="서비스 소개" onClick={onGoHome} />
+        <InfoRow icon={<InfoIcon className="h-5 w-5" />} label="앱 버전" value={`v${packageJson.version}`} />
+      </div>
+    </section>
+  )
+}
+
+function InfoButton({ icon, label, onClick }) {
+  return (
+    <button onClick={onClick} className="flex w-full items-center gap-3 py-4 text-left">
+      <span className="text-[#4b5563]">{icon}</span>
+      <span className="min-w-0 flex-1 text-sm font-semibold text-[#302B29]">{label}</span>
+      <ChevronIcon className="h-5 w-5 text-[#8a817a]" />
+    </button>
+  )
+}
+
+function InfoRow({ icon, label, value }) {
+  return (
+    <div className="flex items-center gap-3 py-4">
+      <span className="text-[#4b5563]">{icon}</span>
+      <span className="min-w-0 flex-1 text-sm font-semibold text-[#302B29]">{label}</span>
+      <span className="text-sm font-semibold text-[#8a817a]">{value}</span>
     </div>
   )
 }
 
 function getMyStats(savedTrips) {
   const summaries = savedTrips.map(getTripDisplaySummary)
-  const reflections = savedTrips.map(trip => trip.reflection).filter(reflection =>
-    reflection?.mood || reflection?.favoriteSpotName || reflection?.note
-  )
-  const regions = savedTrips.map(trip => trip?.spot?.area || trip?.spot?.region || '').filter(Boolean)
-  const favoriteSpots = reflections.map(reflection => reflection.favoriteSpotName).filter(Boolean)
+  const reflections = savedTrips.map(trip => trip.reflection).filter(hasReflection)
 
   return {
     tripCount: savedTrips.length,
     totalSpots: summaries.reduce((sum, summary) => sum + summary.tourSpotCount, 0),
     audioCount: summaries.reduce((sum, summary) => sum + summary.audioCount, 0),
-    reflectionCount: reflections.length,
-    favoriteMood: getMostFrequent(reflections.map(reflection => reflection.mood).filter(Boolean)),
-    favoriteRegion: getMostFrequent(regions),
-    favoriteSpot: favoriteSpots[0] || '',
+    reflectionCount: reflections.reduce((sum, reflection) => sum + countReflectionItems(reflection), 0),
   }
 }
 
-function getTravelProfile(stats) {
-  if (stats.tripCount === 0) {
-    return {
-      title: '첫 여행을 기다리는 탐험가',
-      description: '여행을 완료하고 저장하면 나의 취향과 발자취가 이곳에 쌓여요.',
-    }
-  }
-
-  if (stats.audioCount >= stats.totalSpots / 2) {
-    return {
-      title: '이야기를 들으며 걷는 오디오 산책러',
-      description: '장소를 빠르게 소비하기보다, 해설과 분위기를 함께 기억하는 여행을 좋아해요.',
-    }
-  }
-
-  if (stats.reflectionCount > 0) {
-    return {
-      title: '순간을 기록하는 감성 여행자',
-      description: '다녀온 장소뿐 아니라 그날의 기분과 기억도 함께 남기고 있어요.',
-    }
-  }
-
-  return {
-    title: '천천히 코스를 쌓아가는 여행자',
-    description: '저장한 여행이 늘어날수록 나에게 맞는 여행 성향을 더 잘 보여드릴게요.',
-  }
-}
-
-function getMostFrequent(values) {
-  const counts = new Map()
-
-  values.forEach(value => {
-    counts.set(value, (counts.get(value) || 0) + 1)
-  })
-
-  return [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || ''
+function countReflectionItems(reflection) {
+  if (!hasReflection(reflection)) return 0
+  return [reflection?.mood, reflection?.favoriteSpotName, reflection?.note].filter(Boolean).length
 }
 
 function getCurrentTripMeta(trip) {
@@ -304,4 +213,75 @@ function getCurrentTripMeta(trip) {
   ].filter(Boolean)
 
   return parts.length ? parts.join(' · ') : '현재 진행 중'
+}
+
+function UserIcon({ className = '' }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="currentColor">
+      <path d="M12 12a4.2 4.2 0 1 0 0-8.4 4.2 4.2 0 0 0 0 8.4Zm0 2c-4 0-7 2.35-7 5.25 0 .63.5 1.15 1.13 1.15h11.74c.63 0 1.13-.52 1.13-1.15C19 16.35 16 14 12 14Z" />
+    </svg>
+  )
+}
+
+function BookIcon({ className = '' }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+      <path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5Z" />
+    </svg>
+  )
+}
+
+function PinIcon({ className = '' }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 21s6-5.4 6-11a6 6 0 0 0-12 0c0 5.6 6 11 6 11Z" />
+      <circle cx="12" cy="10" r="2" />
+    </svg>
+  )
+}
+
+function AudioIcon({ className = '' }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 14a8 8 0 0 1 16 0" />
+      <path d="M4 14v3a2 2 0 0 0 2 2h1v-7H6a2 2 0 0 0-2 2Z" />
+      <path d="M20 14v3a2 2 0 0 1-2 2h-1v-7h1a2 2 0 0 1 2 2Z" />
+    </svg>
+  )
+}
+
+function NoteIcon({ className = '' }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />
+    </svg>
+  )
+}
+
+function CloudIcon({ className = '' }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M17.5 19H8a5 5 0 1 1 .9-9.9A6 6 0 0 1 20 12.5 3.5 3.5 0 0 1 17.5 19Z" />
+    </svg>
+  )
+}
+
+function InfoIcon({ className = '' }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 17v-5" />
+      <path d="M12 8h.01" />
+    </svg>
+  )
+}
+
+function ChevronIcon({ className = '' }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="m9 18 6-6-6-6" />
+    </svg>
+  )
 }

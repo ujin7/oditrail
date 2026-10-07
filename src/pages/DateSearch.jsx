@@ -101,6 +101,7 @@ export default function DateSearch() {
         description="선택한 날짜에 걷기 좋은 경주 관광지를 추천합니다."
         backLabel="홈으로"
         onBack={() => navigate('/')}
+        className="rounded-[28px] lg:rounded-[32px]"
       />
 
       <div className="ot-container mt-5">

@@ -104,7 +104,7 @@ export default function SpotDateSelect() {
         description="선택한 관광지들의 날짜별 혼잡도를 함께 확인합니다."
         backLabel="관광지 다시 선택"
         onBack={() => navigate('/spot-select')}
-        className="rounded-[28px]"
+        className="rounded-[28px] lg:rounded-[32px]"
       />
 
       <div className="ot-container mt-5">

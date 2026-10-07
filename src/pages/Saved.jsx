@@ -1,122 +1,138 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { PageContent, PageHeader, PageShell } from '../components/layout'
 import { getUserDisplayName, useKakaoAuth } from '../hooks/useKakaoAuth'
 import { useTripStore } from '../stores/tripStore'
-import { logHandledError } from '../utils/errors'
-import { shareTripToKakao } from '../utils/kakaoShare'
 import { hasReflection } from '../utils/reflection'
-import { getShareTripErrorMessage, makeSharedTripUrl } from '../utils/shareTrip'
-import { createSharedTrip } from '../utils/sharedTrips'
 import { getDisplayCourseItemName } from '../utils/spotName'
-import { getCourseItemTone, getSummaryItemLabel, getTripDisplaySummary, getTripSpots } from '../utils/tripSummary'
+import { getTripDisplaySummary } from '../utils/tripSummary'
+import { getTripFallbackImage, getTripHeroImage } from '../utils/tripImages'
+
+const SORT_OPTIONS = [
+  { id: 'all', label: '전체' },
+  { id: 'recent', label: '최근 저장순' },
+  { id: 'name', label: '이름순' },
+]
 
 export default function Saved() {
   const navigate = useNavigate()
+  const [sortMode, setSortMode] = useState('all')
   const savedTrips = useTripStore(state => state.savedTrips || [])
-  const getSavedTrip = useTripStore(state => state.getSavedTrip)
-  const removeSavedTrip = useTripStore(state => state.removeSavedTrip)
-  const reopenSavedTrip = useTripStore(state => state.reopenSavedTrip)
   const { authError, isAuthLoading, loginWithKakao, session, user } = useKakaoAuth('/saved')
-  const stats = getSavedStats(savedTrips)
-
-  function handleOpenTrip(id) {
-    if (!getSavedTrip(id)) return
-    navigate(`/saved/${id}`)
-  }
-
-  function handleReopenTrip(id) {
-    const savedTrip = getSavedTrip(id)
-    const nextIndex = reopenSavedTrip(savedTrip)
-    if (nextIndex === null) return
-    navigate(`/course-spot/${nextIndex}`)
-  }
-
-  async function handleShareTrip(trip) {
-    const sharedId = await createSharedTrip(trip)
-    return shareTripToKakao(trip, makeSharedTripUrl(sharedId))
-  }
+  const sortedTrips = useMemo(() => sortTrips(savedTrips, sortMode), [savedTrips, sortMode])
+  const backgroundImage = getTripHeroImage(savedTrips[0]) || getTripFallbackImage()
+  const showSortFilters = savedTrips.length >= 2
 
   return (
-    <PageShell>
-      <PageHeader title="저장된 여행" description="여행명, 감정, 메모, 코스를 한곳에 모아두었어요." />
-      <PageContent className="mt-6">
-        <SavedAuthBanner
-          authError={authError}
-          isAuthLoading={isAuthLoading}
-          onLogin={loginWithKakao}
-          session={session}
-          user={user}
-        />
+    <div className="min-h-dvh overflow-x-hidden bg-[#FFFAF5] pb-[calc(5.75rem+env(safe-area-inset-bottom))] lg:pb-12">
+      <header className="relative mx-auto min-h-[245px] w-full max-w-[1180px] overflow-hidden px-5 pb-10 pt-10 lg:mt-6 lg:rounded-[28px] lg:px-10">
+        <img src={backgroundImage} alt="" className="absolute inset-0 h-full w-full object-cover opacity-55" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#FFFAF5]/88 via-[#FFFAF5]/70 to-[#FFFAF5]" />
+        <div className="relative z-10 pt-6">
+          <p className="text-sm font-black text-[#075f5b]">나의 여행 기록</p>
+          <h1 className="mt-2 text-[34px] font-black leading-tight text-[#111111] lg:text-5xl">저장한 여행</h1>
+          <p className="mt-2 text-sm font-semibold leading-relaxed text-[#302B29]">
+            다시 걷고 싶은 경주의 여행을 모아두었어요.
+          </p>
+        </div>
+      </header>
 
-        {savedTrips.length > 0 && (
-          <section className="mt-4 grid grid-cols-3 gap-2">
-            <SavedStat label="여행 기록" value={`${stats.tripCount}개`} />
-            <SavedStat label="방문 장소" value={`${stats.spotCount}곳`} />
-            <SavedStat label="감정 메모" value={`${stats.reflectionCount}개`} />
-          </section>
-        )}
-
-        {savedTrips.length === 0 ? (
-          <div className="mt-4 border border-gray-100 rounded-2xl px-5 py-8 text-center">
-            <p className="font-semibold text-gray-700">아직 저장된 여행 기록이 없습니다</p>
-            <p className="text-sm text-gray-400 mt-2">여행을 완료한 뒤 기록으로 저장해보세요.</p>
-          </div>
-        ) : (
-          <div className="mt-4 grid gap-3 lg:grid-cols-2">
-            {savedTrips.map(trip => (
-              <SavedTripCard
-                key={trip.id}
-                trip={trip}
-                onOpen={() => handleOpenTrip(trip.id)}
-                onReopen={() => handleReopenTrip(trip.id)}
-                onRemove={() => removeSavedTrip(trip.id)}
-                onShare={() => handleShareTrip(trip)}
-              />
+      <main className="relative z-10 mx-auto -mt-3 w-full max-w-[1180px] px-4 lg:px-10">
+        {showSortFilters && (
+          <div className="scrollbar-hide flex gap-2 overflow-x-auto pb-2">
+            {SORT_OPTIONS.map(option => (
+              <button
+                key={option.id}
+                onClick={() => setSortMode(option.id)}
+                className={`h-12 shrink-0 rounded-full px-6 text-sm font-black shadow-sm transition-colors ${
+                  sortMode === option.id
+                    ? 'bg-[#075f5b] text-white'
+                    : 'border border-[#F4E8D9] bg-white/88 text-[#302B29]'
+                }`}
+              >
+                {option.id === 'all' ? `${option.label} ${savedTrips.length}` : option.label}
+              </button>
             ))}
           </div>
         )}
-      </PageContent>
-    </PageShell>
-  )
-}
 
-function SavedStat({ label, value }) {
-  return (
-    <div className="rounded-2xl bg-gray-50 px-4 py-3">
-      <p className="text-[11px] font-bold text-gray-400">{label}</p>
-      <p className="mt-1 text-lg font-black text-gray-900">{value}</p>
+        {savedTrips.length === 0 ? (
+          <EmptySaved onStart={() => navigate('/region-select')} />
+        ) : (
+          <section className={`${showSortFilters ? 'mt-3' : 'mt-0'} grid gap-3 lg:grid-cols-2`}>
+            {sortedTrips.map(trip => (
+              <SavedTripCard
+                key={trip.id}
+                trip={trip}
+                onOpen={() => navigate(`/saved/${trip.id}`)}
+              />
+            ))}
+          </section>
+        )}
+
+        {!session && savedTrips.length > 0 && (
+          <SavedAuthBanner
+            authError={authError}
+            isAuthLoading={isAuthLoading}
+            onLogin={loginWithKakao}
+          />
+        )}
+
+        {session && (
+          <p className="mt-4 rounded-2xl border border-[#F4E8D9] bg-white/80 px-4 py-3 text-xs font-bold text-[#6f6259]">
+            {getUserDisplayName(user)}님의 여행 기록을 보고 있어요.
+          </p>
+        )}
+      </main>
     </div>
   )
 }
 
-function SavedAuthBanner({ authError, isAuthLoading, onLogin, session, user }) {
-  if (session) {
-    return (
-      <section className="rounded-2xl border border-emerald-100 bg-emerald-50 px-5 py-4">
-        <p className="text-sm font-black text-emerald-800">
-          {getUserDisplayName(user)}님의 여행 기록
-        </p>
-        <p className="text-pretty-ko mt-1 text-xs font-semibold leading-relaxed text-emerald-700">
-          저장한 여행을 이곳에서 다시 열어볼 수 있어요.
-        </p>
-      </section>
-    )
-  }
+function SavedTripCard({ onOpen, trip }) {
+  const summary = getTripDisplaySummary(trip)
+  const imageUrl = getTripHeroImage(trip) || getTripFallbackImage()
+  const note = getReflectionPreview(trip)
 
   return (
-    <section className="rounded-2xl border border-yellow-100 bg-[#F4E8D9] px-5 py-4">
-      <p className="text-sm font-black text-gray-950">여행 기록을 계정과 함께 보관해요</p>
-      <p className="text-pretty-ko mt-1 text-xs font-semibold leading-relaxed text-gray-600">
-        카카오로 로그인하면 저장한 여행을 더 안전하게 이어갈 수 있어요.
-      </p>
-      <button
-        onClick={onLogin}
-        disabled={isAuthLoading}
-        className="mt-3 w-full rounded-2xl bg-[#fee500] px-5 py-3 text-sm font-black text-[#191919] disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        {isAuthLoading ? '확인 중...' : '카카오로 로그인'}
-      </button>
+    <button
+      onClick={onOpen}
+      className="grid min-h-[158px] grid-cols-[9rem_minmax(0,1fr)] gap-4 rounded-[18px] border border-[#F4E8D9] bg-white/92 p-3 text-left shadow-[0_10px_22px_rgba(48,43,41,0.06)] transition-colors hover:border-[#cfe3d9] hover:bg-white max-[420px]:grid-cols-[8rem_minmax(0,1fr)]"
+    >
+      <img src={imageUrl} alt="" className="h-full min-h-[132px] w-full rounded-xl object-cover" loading="lazy" />
+      <div className="flex min-w-0 flex-col py-1">
+        <h2 className="line-clamp-2 text-lg font-black leading-snug text-[#302B29]">{summary.title}</h2>
+        <p className="mt-1 text-sm font-semibold text-[#6f6259]">
+          {[summary.dateLabel, '경주'].filter(Boolean).join(' · ')}
+        </p>
+        <p className="mt-2 line-clamp-2 text-sm font-semibold leading-relaxed text-[#6f6259]">
+          “{note}”
+        </p>
+        <p className="mt-auto truncate pt-3 text-xs font-black text-[#075f5b]">
+          코스 {summary.totalCount}곳 · 오디오 {summary.audioCount}개 · 기록 {countReflectionItems(trip.reflection)}개
+        </p>
+      </div>
+    </button>
+  )
+}
+
+function SavedAuthBanner({ authError, isAuthLoading, onLogin }) {
+  return (
+    <section className="mt-5 rounded-[18px] border border-[#d8eee5] bg-[#e7f3ed]/92 px-4 py-4 shadow-sm">
+      <div className="grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-3">
+        <BookmarkIcon className="h-7 w-7 text-[#075f5b]" />
+        <div>
+          <p className="text-sm font-black text-[#302B29]">여행을 안전하게 보관하세요</p>
+          <p className="mt-1 text-xs font-semibold leading-relaxed text-[#6f6259]">
+            카카오로 로그인하면 다른 기기에서도 저장한 여행을 이어볼 수 있어요.
+          </p>
+        </div>
+        <button
+          onClick={onLogin}
+          disabled={isAuthLoading}
+          className="rounded-xl bg-[#fee500] px-4 py-3 text-xs font-black text-[#191919] disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {isAuthLoading ? '확인 중' : '카카오 로그인'}
+        </button>
+      </div>
       {authError && (
         <p className="text-pretty-ko mt-3 text-xs font-bold leading-relaxed text-red-500">
           {authError}
@@ -126,209 +142,52 @@ function SavedAuthBanner({ authError, isAuthLoading, onLogin, session, user }) {
   )
 }
 
-function SavedTripCard({ trip, onOpen, onReopen, onRemove, onShare }) {
-  const [confirmingDelete, setConfirmingDelete] = useState(false)
-  const [sharing, setSharing] = useState(false)
-  const [shareStatus, setShareStatus] = useState('')
-  const summary = getTripDisplaySummary(trip)
-  const courseItems = trip?.course?.length ? trip.course : getTripSpots(trip)
-  const canReopen = Boolean(trip?.course?.length)
-  const reflection = trip.reflection || null
-  const hasJournal = hasReflection(reflection)
-
-  function handleRemove() {
-    onRemove()
-    setConfirmingDelete(false)
-  }
-
-  async function handleShare() {
-    if (sharing) return
-
-    try {
-      setSharing(true)
-      setShareStatus('공유 링크를 만들고 있어요.')
-      const result = await onShare()
-      setShareStatus(result?.fallback ? '공유 링크를 복사했어요.' : '')
-    } catch (error) {
-      logHandledError('저장 목록 여행 공유 실패:', error)
-      setShareStatus(getShareTripErrorMessage(error))
-    } finally {
-      setSharing(false)
-    }
-  }
-
+function EmptySaved({ onStart }) {
   return (
-    <article className="rounded-3xl border border-gray-100 bg-white px-4 py-4 shadow-sm">
-      <div className="flex items-start justify-between gap-3">
-        <button onClick={onOpen} className="min-w-0 flex-1 text-left">
-          <p className="text-xs font-black text-emerald-700">여행 기록</p>
-          <h2 className="mt-1 line-clamp-2 text-lg font-black leading-snug text-gray-950">{summary.title}</h2>
-          <div className="mt-2 flex flex-wrap gap-2 text-[11px] font-bold text-gray-400">
-            {summary.dateLabel && <span>{summary.dateLabel}</span>}
-            <span>{summary.totalCount}곳 방문</span>
-            {summary.audioCount > 0 && <span>오디오 {summary.audioCount}개</span>}
-          </div>
-        </button>
-        <div className="flex shrink-0 flex-col items-end gap-2">
-          {reflection?.mood && (
-            <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-black text-emerald-700">
-              {reflection.mood}
-            </span>
-          )}
-          <button
-            onClick={() => setConfirmingDelete(true)}
-            className="rounded-full px-2 py-1 text-[11px] font-black text-red-300 transition-colors hover:bg-red-50 hover:text-red-500"
-          >
-            삭제
-          </button>
-        </div>
-      </div>
-
-      <button onClick={onOpen} className="mt-3 w-full text-left">
-        <SavedReflectionPreview reflection={reflection} />
-        <SavedCoursePreview items={courseItems} />
-
-        <div className="grid grid-cols-3 gap-2 mt-4">
-          <MiniStat label="관광지" value={`${summary.tourSpotCount}곳`} />
-          <MiniStat label="오디오" value={`${summary.audioCount}개`} />
-          <MiniStat label="일정" value={`${summary.scheduleCount}개`} />
-        </div>
+    <section className="mt-8 rounded-[20px] border border-[#F4E8D9] bg-white/92 px-5 py-9 text-center shadow-sm">
+      <p className="text-lg font-black text-[#302B29]">아직 저장한 여행이 없어요.</p>
+      <p className="mt-2 text-sm font-semibold leading-relaxed text-[#6f6259]">
+        경주 여행을 완료하고 오늘의 기록을 남겨보세요.
+      </p>
+      <button
+        onClick={onStart}
+        className="mt-5 rounded-2xl bg-[#075f5b] px-5 py-3 text-sm font-black text-white shadow-lg shadow-[#075f5b]/15"
+      >
+        경주 여행 시작하기
       </button>
-
-      {confirmingDelete ? (
-        <div className="mt-4 rounded-2xl border border-red-100 bg-red-50 px-4 py-3">
-          <p className="text-sm font-black text-red-500">이 여행 기록을 삭제할까요?</p>
-          <p className="mt-1 text-xs font-semibold text-red-400">삭제한 기록은 다시 불러올 수 없어요.</p>
-          <div className="mt-3 flex gap-2">
-            <button
-              onClick={() => setConfirmingDelete(false)}
-              className="flex-1 rounded-xl border border-red-100 bg-white py-2.5 text-xs font-black text-gray-500"
-            >
-              취소
-            </button>
-            <button
-              onClick={handleRemove}
-              className="flex-1 rounded-xl bg-red-500 py-2.5 text-xs font-black text-white"
-            >
-              삭제하기
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="mt-4 grid grid-cols-3 gap-2">
-          <button
-            onClick={onOpen}
-            className="rounded-xl border border-gray-200 bg-white py-3 text-xs font-black text-gray-600"
-          >
-            기록 보기
-          </button>
-          <button
-            onClick={handleShare}
-            disabled={sharing}
-            className="rounded-xl border border-gray-200 bg-white py-3 text-xs font-black text-gray-600 disabled:opacity-40"
-          >
-            {sharing ? '준비 중' : '공유'}
-          </button>
-          <button
-            onClick={onReopen}
-            disabled={!canReopen}
-            className="rounded-xl bg-emerald-600 py-3 text-xs font-black text-white disabled:opacity-40"
-            title="마지막 진행 지점부터 다시 열어요"
-          >
-            다시 걷기
-          </button>
-          {shareStatus && (
-            <p className="col-span-3 text-center text-[11px] font-semibold text-gray-400">{shareStatus}</p>
-          )}
-          {!hasJournal && (
-            <p className="col-span-3 text-center text-[11px] font-semibold text-gray-400">
-              기록 보기에서 감정과 한 줄 메모를 추가할 수 있어요.
-            </p>
-          )}
-        </div>
-      )}
-    </article>
+    </section>
   )
 }
 
-function SavedReflectionPreview({ reflection }) {
-  if (!hasReflection(reflection)) {
-    return (
-      <div className="rounded-2xl bg-gray-50 px-4 py-3">
-        <p className="text-xs font-bold text-gray-400">아직 남긴 감정 기록이 없어요.</p>
-      </div>
-    )
+function sortTrips(trips, sortMode) {
+  const copied = [...trips]
+
+  if (sortMode === 'name') {
+    return copied.sort((a, b) => getTripDisplaySummary(a).title.localeCompare(getTripDisplaySummary(b).title, 'ko'))
   }
 
+  return copied.sort((a, b) => new Date(b.createdAt || b.completedAt || 0) - new Date(a.createdAt || a.completedAt || 0))
+}
+
+function getReflectionPreview(trip) {
+  const reflection = trip?.reflection
+  if (reflection?.note) return reflection.note
+  if (reflection?.favoriteSpotName) return `${reflection.favoriteSpotName}이 가장 기억에 남았어요.`
+  if (reflection?.mood) return reflection.mood
+
+  const firstSpotName = getDisplayCourseItemName(trip?.course?.[0] || trip?.spots?.[0])
+  return firstSpotName ? `${firstSpotName}에서 시작한 여행이에요.` : '저장한 경주 여행이에요.'
+}
+
+function countReflectionItems(reflection) {
+  if (!hasReflection(reflection)) return 0
+  return [reflection?.mood, reflection?.favoriteSpotName, reflection?.note].filter(Boolean).length
+}
+
+function BookmarkIcon({ className = '' }) {
   return (
-    <div className="rounded-2xl bg-emerald-50 px-4 py-3">
-      {reflection.favoriteSpotName && (
-        <p className="text-xs font-black text-emerald-700">기억에 남은 곳 · {reflection.favoriteSpotName}</p>
-      )}
-      {reflection.note ? (
-        <p className="text-pretty-ko mt-1 line-clamp-2 text-sm font-semibold leading-relaxed text-gray-700">
-          {reflection.note}
-        </p>
-      ) : (
-        <p className="mt-1 text-sm font-semibold text-gray-500">감정만 기록해두었어요.</p>
-      )}
-    </div>
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M7 5.5A2.5 2.5 0 0 1 9.5 3h5A2.5 2.5 0 0 1 17 5.5V21l-5-3-5 3z" />
+    </svg>
   )
-}
-
-function SavedCoursePreview({ items }) {
-  if (!items.length) {
-    return <p className="mt-3 text-sm text-gray-400">저장된 코스가 없습니다.</p>
-  }
-
-  return (
-    <ol className="mt-3 flex flex-col gap-2">
-      {items.slice(0, 3).map((item, index) => (
-        <li key={getSavedCourseItemKey(item, index)} className="flex items-center gap-2 text-sm text-gray-600">
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-[11px] font-black text-emerald-600">
-            {index + 1}
-          </span>
-          <span className="min-w-0 flex-1 truncate font-semibold">{getSavedCourseItemName(item)}</span>
-          <span className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-bold ${getCourseItemTone(item)}`}>
-            {getSummaryItemLabel(item)}
-          </span>
-        </li>
-      ))}
-      {items.length > 3 && (
-        <li className="pl-8 text-xs font-bold text-gray-400">외 {items.length - 3}곳 더 보기</li>
-      )}
-    </ol>
-  )
-}
-
-function getSavedCourseItemKey(item, index) {
-  return item?.id || item?.rlteTatsCd || item?.name || item?.rlteTatsNm || index
-}
-
-function getSavedCourseItemName(item) {
-  return getDisplayCourseItemName(item) || '이름 없는 장소'
-}
-function MiniStat({ label, value }) {
-  return (
-    <div className="bg-gray-50 rounded-xl px-3 py-2">
-      <p className="text-[11px] text-gray-400">{label}</p>
-      <p className="text-sm font-bold text-gray-800 mt-0.5">{value}</p>
-    </div>
-  )
-}
-
-function getSavedStats(savedTrips) {
-  return savedTrips.reduce((stats, trip) => {
-    const summary = getTripDisplaySummary(trip)
-
-    return {
-      tripCount: stats.tripCount + 1,
-      spotCount: stats.spotCount + summary.totalCount,
-      reflectionCount: stats.reflectionCount + (hasReflection(trip.reflection) ? 1 : 0),
-    }
-  }, {
-    tripCount: 0,
-    spotCount: 0,
-    reflectionCount: 0,
-  })
 }

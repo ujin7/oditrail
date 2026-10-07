@@ -14,7 +14,7 @@ import { generateCourse } from '../utils/generateCourse'
 import { useTripStore } from '../stores/tripStore'
 import { getErrorMessage } from '../utils/errors'
 import { getExperienceContentsByRegionFromDB } from '../utils/experience'
-import { formatCongestionRate, formatDateYmd, getCongestionLabel } from '../utils/congestion'
+import { formatCongestionRate, formatDateYmd, getCongestionLabel, parseCongestionRate } from '../utils/congestion'
 import raonHappyImage from '../assets/characters/raon/happy.webp'
 
 export default function Result() {
@@ -265,7 +265,8 @@ export default function Result() {
 
 function ResultHero({ courseCount, date, heroUrl, insight, regionName }) {
   const currentRate = insight?.currentRate ?? date?.cnctrRate
-  const congestionLabel = getCongestionLabel(currentRate)
+  const hasCurrentRate = parseCongestionRate(currentRate) !== null
+  const congestionLabel = hasCurrentRate ? getCongestionLabel(currentRate) : ''
   const averageComparison = getAverageComparisonText(insight)
 
   return (
@@ -323,11 +324,13 @@ function ResultHero({ courseCount, date, heroUrl, insight, regionName }) {
               value={formatCongestionRate(currentRate)}
               badge={congestionLabel}
             />
-            <HeroSummaryItem
-              label="평균과 비교"
-              value={averageComparison}
-              helper={insight ? `평균 ${formatCongestionRate(insight.averageRate)}` : ''}
-            />
+            {averageComparison && (
+              <HeroSummaryItem
+                label="평균과 비교"
+                value={averageComparison}
+                helper={`평균 ${formatCongestionRate(insight.averageRate)}`}
+              />
+            )}
           </div>
         </div>
       </div>
@@ -336,18 +339,30 @@ function ResultHero({ courseCount, date, heroUrl, insight, regionName }) {
 }
 
 function MobileHeroSummary({ averageComparison, congestionLabel, courseCount, currentRate }) {
+  const hasCurrentRate = parseCongestionRate(currentRate) !== null
+
   return (
     <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-black text-white/94 lg:hidden">
       <span>{courseCount}곳</span>
       <span className="text-white/55">|</span>
-      <span>{formatCongestionRate(currentRate)}</span>
-      {congestionLabel && (
-        <span className="rounded-full bg-white/90 px-1.5 py-0.5 text-[10px] text-red-500">
-          {congestionLabel}
-        </span>
+      {hasCurrentRate ? (
+        <>
+          <span>{formatCongestionRate(currentRate)}</span>
+          {congestionLabel && (
+            <span className="rounded-full bg-white/90 px-1.5 py-0.5 text-[10px] text-red-500">
+              {congestionLabel}
+            </span>
+          )}
+          {averageComparison && (
+            <>
+              <span className="text-white/55">|</span>
+              <span>평균보다 {averageComparison}</span>
+            </>
+          )}
+        </>
+      ) : (
+        <span>혼잡도 정보 없음</span>
       )}
-      <span className="text-white/55">|</span>
-      <span>평균보다 {averageComparison}</span>
     </div>
   )
 }
@@ -533,7 +548,8 @@ function getHeroImageUrl(spot = {}, course = []) {
 }
 
 function getAverageComparisonText(insight) {
-  if (!insight) return '-'
+  if (!insight) return ''
+  if (parseCongestionRate(insight.currentRate) === null || parseCongestionRate(insight.averageRate) === null) return ''
 
   const diff = Math.round((insight.currentRate - insight.averageRate) * 10) / 10
   if (diff === 0) return '0.0%p'
