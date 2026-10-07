@@ -414,6 +414,8 @@ export function speakText(text, options = {}) {
   utterance.lang = 'ko-KR'
   utterance.rate = normalizeSpeechNumber(options.rate, 0.9, 0.1, 10)
   utterance.pitch = normalizeSpeechNumber(options.pitch, 1, 0, 2)
+  utterance.onend = options.onEnd
+  utterance.onerror = options.onError
   window.speechSynthesis.speak(utterance)
 }
 

@@ -1,20 +1,11 @@
-export default function CourseIntroCard({ intro, badges = [], imageUrl, title }) {
-  if (!intro && badges.length === 0 && !imageUrl) return null
+export default function CourseIntroCard({ intro, badges = [] }) {
+  if (!intro && badges.length === 0) return null
 
   return (
-    <section className="mb-4 rounded-2xl border border-[#F4E8D9] bg-white/88 px-5 py-4 shadow-[0_10px_22px_rgba(48,43,41,0.06)]">
-      {imageUrl && (
-        <div className="mb-4 aspect-[16/10] w-full overflow-hidden rounded-xl bg-[#eef6f1] sm:aspect-[16/9]">
-          <img
-            src={imageUrl}
-            alt={title || ''}
-            className="h-full w-full object-cover"
-          />
-        </div>
-      )}
-      {intro && <p className="text-pretty-ko mb-3 text-sm font-semibold leading-relaxed text-[#3f342c]">{intro}</p>}
+    <section className="mb-5 border-b border-[#d8d0c8] pb-5 lg:mb-4 lg:rounded-[1.25rem] lg:border lg:border-[#F4E8D9] lg:bg-white/88 lg:px-5 lg:py-4 lg:shadow-[0_10px_22px_rgba(48,43,41,0.05)]">
+      {intro && <p className="text-pretty-ko text-[15px] font-semibold leading-7 text-[#3f342c] lg:text-sm">{intro}</p>}
       {badges.length > 0 && (
-        <div className="flex flex-wrap gap-1">
+        <div className="mt-3 flex flex-wrap gap-1">
           {badges.map(badge => (
             <span
               key={badge.label}

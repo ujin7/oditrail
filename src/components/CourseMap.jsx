@@ -43,6 +43,7 @@ export default function CourseMap({
   showSpotSummary = true,
   onExpand,
   className = '',
+  mobileFlat = false,
 }) {
   const containerRef = useRef(null)
   const [error, setError] = useState('')
@@ -53,6 +54,11 @@ export default function CourseMap({
   const styles = VARIANT_STYLES[variant] || VARIANT_STYLES.expanded
   const shouldShowLegend = showLegend ?? variant === 'expanded'
   const shouldShowOpenMapButton = showOpenMapButton ?? variant !== 'expanded'
+  const sectionClassName = `${styles.section} ${
+    mobileFlat
+      ? 'max-lg:mb-5 max-lg:border-x-0 max-lg:border-b max-lg:border-t-0 max-lg:border-[#d8d0c8] max-lg:bg-transparent max-lg:px-0 max-lg:pb-5 max-lg:pt-0 max-lg:shadow-none'
+      : ''
+  } ${className}`
 
   useEffect(() => {
     let cancelled = false
@@ -126,7 +132,7 @@ export default function CourseMap({
 
   if (spots.length === 0) {
     return (
-      <section className={`${styles.section} ${className}`}>
+      <section className={sectionClassName}>
         <p className={`${styles.title} font-black text-[#302B29]`}>{title}</p>
         <p className="mt-1 text-xs font-semibold text-[#8a817a]">좌표가 있는 코스 장소가 아직 없습니다.</p>
       </section>
@@ -134,7 +140,7 @@ export default function CourseMap({
   }
 
   return (
-    <section className={`${styles.section} ${className}`}>
+    <section className={sectionClassName}>
       <div className="mb-3 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className={`${styles.title} font-black text-[#302B29]`}>{title}</p>
