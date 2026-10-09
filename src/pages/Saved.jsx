@@ -2,9 +2,8 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getUserDisplayName, useKakaoAuth } from '../hooks/useKakaoAuth'
 import { useTripStore } from '../stores/tripStore'
-import { hasReflection } from '../utils/reflection'
 import { getDisplayCourseItemName } from '../utils/spotName'
-import { getTripDisplaySummary } from '../utils/tripSummary'
+import { countReflectionItems, getTripDisplaySummary } from '../utils/tripSummary'
 import { getTripFallbackImage, getTripHeroImage } from '../utils/tripImages'
 
 const SORT_OPTIONS = [
@@ -177,11 +176,6 @@ function getReflectionPreview(trip) {
 
   const firstSpotName = getDisplayCourseItemName(trip?.course?.[0] || trip?.spots?.[0])
   return firstSpotName ? `${firstSpotName}에서 시작한 여행이에요.` : '저장한 경주 여행이에요.'
-}
-
-function countReflectionItems(reflection) {
-  if (!hasReflection(reflection)) return 0
-  return [reflection?.mood, reflection?.favoriteSpotName, reflection?.note].filter(Boolean).length
 }
 
 function BookmarkIcon({ className = '' }) {

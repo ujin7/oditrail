@@ -1,12 +1,11 @@
 import { useNavigate } from 'react-router-dom'
-import { PageContent, PageHeader, PageShell } from '../components/layout'
+import { PageContent, PageShell } from '../components/layout'
 import { useTripStore } from '../stores/tripStore'
-import { findPlayableAudioSpot } from '../api/audioSpots'
 import { formatDateYmd } from '../utils/congestion'
 import { getCourseCategoryLabel } from '../utils/course'
-import { hasReflection } from '../utils/reflection'
 import { getDisplayCourseItemName, getDisplaySpotName } from '../utils/spotName'
-import { getCourseItemImage, getTripFallbackImage, getTripHeroImage } from '../utils/tripImages'
+import { countReflectionItems, getTripDisplaySummary } from '../utils/tripSummary'
+import { getCourseItemThumbnailInfo, getTripFallbackImage, getTripHeroImage } from '../utils/tripImages'
 
 export default function Journey() {
   const navigate = useNavigate()
@@ -45,26 +44,25 @@ export default function Journey() {
 
   return (
     <PageShell>
-      <PageHeader
-        title="여행"
-        description={hasActiveTrip ? '진행 중인 코스를 이어갈 수 있어요.' : '오늘의 경주 여행을 시작해보세요.'}
-        backLabel="홈으로"
+      <JourneyPageHero
+        active={hasActiveTrip}
+        backgroundImage={getTripHeroImage(currentTrip) || getTripFallbackImage()}
         onBack={() => navigate('/')}
       />
 
-      <PageContent className="mt-6">
+      <PageContent className="-mt-3 lg:mt-5">
         {currentTrip && course.length > 0 ? (
           <>
-            <section className="rounded-[28px] border border-[#F4E8D9] bg-white/88 px-5 py-5 shadow-[0_10px_22px_rgba(48,43,41,0.06)]">
+            <section className="ot-card px-4 py-4 lg:px-5">
               <p className="text-xs font-black text-[#075f5b]">진행 중인 여행</p>
-              <h2 className="mt-1 text-xl font-black text-[#302B29]">
+              <h2 className="mt-1 text-lg font-black leading-snug text-[#302B29] lg:text-xl">
                 {currentTripTitle}
               </h2>
-              <p className="mt-1 text-sm font-semibold text-[#6f6259]">
+              <p className="mt-1 text-xs font-semibold text-[#6f6259] lg:text-sm">
                 {getTripMeta(currentTrip)}
               </p>
 
-              <div className="mt-5">
+              <div className="mt-4">
                 <div className="mb-2 flex items-center justify-between text-xs font-bold text-[#8a817a]">
                   <span>{progressCount} / {course.length} 진행 중</span>
                   <span>{progressPercent}%</span>
@@ -79,25 +77,25 @@ export default function Journey() {
 
               <button
                 onClick={handleTripAction}
-                className="mt-5 flex h-14 w-full items-center justify-center rounded-2xl bg-[#075f5b] px-5 py-3 text-sm font-black text-white shadow-lg shadow-[#075f5b]/15 transition-colors hover:bg-[#044744]"
+                className="ot-btn ot-btn-primary mt-4 w-full"
               >
                 이어서 여행하기
               </button>
             </section>
 
-            <div className="mt-5 grid grid-cols-1 gap-3">
+            <div className="mt-3 grid grid-cols-1 gap-2.5 lg:grid-cols-2">
               <JourneyFocusCard label="현재 장소" item={currentItem} tone="current" />
               <JourneyFocusCard label="다음 장소" item={nextItem} tone="next" />
             </div>
 
-            <section className="mt-6">
+            <section className="mt-5">
               <p className="mb-3 text-sm font-black text-[#075f5b]">코스 전체 보기</p>
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col divide-y divide-[#F4E8D9] overflow-hidden rounded-[20px] border border-[#F4E8D9] bg-white/78 shadow-[0_10px_22px_rgba(48,43,41,0.04)]">
                 {course.map((item, index) => (
                   <button
                     key={item.rlteTatsCd || `${item.rlteTatsNm}-${index}`}
                     onClick={() => navigate(`/course-spot/${index}`)}
-                    className="rounded-2xl border border-[#F4E8D9] bg-white px-4 py-3 text-left shadow-[0_10px_22px_rgba(48,43,41,0.04)] transition-colors hover:border-[#cfe3d9] hover:bg-[#eef6f1]"
+                    className="bg-white/0 px-4 py-3 text-left transition-colors hover:bg-[#eef6f1]"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
@@ -128,7 +126,8 @@ export default function Journey() {
 function CompletedJourney({ course, onBack, onRecord, progressCount, progressPercent, title, trip }) {
   const heroImage = getTripHeroImage(trip) || getTripFallbackImage()
   const meta = getTripMeta(trip)
-  const audioCount = course.filter(item => findPlayableAudioSpot(getDisplayCourseItemName(item) || item?.rlteTatsNm)).length
+  const summary = getTripDisplaySummary(trip)
+  const audioCount = summary.audioCount
   const reflectionCount = countReflectionItems(trip?.reflection)
 
   return (
@@ -214,7 +213,8 @@ function CompletedStat({ icon, label, value }) {
 }
 
 function JourneyRouteRow({ index, item }) {
-  const imageUrl = getCourseItemImage(item) || getTripFallbackImage()
+  const thumbnail = getCourseItemThumbnailInfo(item)
+  const imageUrl = thumbnail.url || getTripFallbackImage()
   const name = getDisplayCourseItemName(item)
 
   return (
@@ -222,7 +222,12 @@ function JourneyRouteRow({ index, item }) {
       <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#e7f3ed] text-sm font-black text-[#302B29]">
         {index + 1}
       </span>
-      <img src={imageUrl} alt="" className="h-9 w-14 rounded-lg object-cover" loading="lazy" />
+      <img
+        src={imageUrl}
+        alt=""
+        className={`h-9 w-14 rounded-lg ${thumbnail.isFallback ? 'object-contain' : 'object-cover'}`}
+        loading="lazy"
+      />
       <span className="min-w-0 truncate text-sm font-bold text-[#302B29]">{name}</span>
       <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#dcefe7] text-[#075f5b]">
         <CheckIcon className="h-4 w-4" />
@@ -234,7 +239,7 @@ function JourneyRouteRow({ index, item }) {
 function JourneyFocusCard({ label, item, tone }) {
   if (!item) {
     return (
-      <section className="rounded-2xl border border-dashed border-[#cfe3d9] bg-white/70 px-5 py-4">
+      <section className="rounded-2xl border border-dashed border-[#cfe3d9] bg-white/70 px-4 py-3">
         <p className="text-xs font-bold text-[#8a817a]">{label}</p>
         <p className="mt-1 text-sm font-semibold text-[#6f6259]">남은 장소가 없습니다.</p>
       </section>
@@ -247,7 +252,7 @@ function JourneyFocusCard({ label, item, tone }) {
   const displayName = getDisplayCourseItemName(item)
 
   return (
-    <section className="rounded-2xl border border-[#F4E8D9] bg-white/88 px-5 py-4 shadow-[0_10px_22px_rgba(48,43,41,0.06)]">
+    <section className="rounded-2xl border border-[#F4E8D9] bg-white/82 px-4 py-3 shadow-[0_8px_18px_rgba(48,43,41,0.04)]">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs font-bold text-[#8a817a]">{label}</p>
@@ -264,26 +269,50 @@ function JourneyFocusCard({ label, item, tone }) {
   )
 }
 
+function JourneyPageHero({ active, backgroundImage, onBack }) {
+  return (
+    <header className="relative -mx-4 -mt-4 min-h-[218px] overflow-hidden px-5 pb-9 pt-10 lg:mx-0 lg:mt-0 lg:min-h-[230px] lg:rounded-[28px] lg:px-10 lg:pt-10">
+      <img src={backgroundImage} alt="" className="absolute inset-0 h-full w-full object-cover opacity-42" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#FFFAF5]/90 via-[#FFFAF5]/62 to-[#FFFAF5]" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#075f5b]/14 via-transparent to-transparent" />
+      <div className="relative z-10 pt-5 lg:pt-8">
+        <button
+          type="button"
+          onClick={onBack}
+          className="mb-4 rounded-full bg-white/72 px-3 py-2 text-xs font-black text-[#075f5b] shadow-sm backdrop-blur"
+        >
+          홈으로
+        </button>
+        <p className="text-sm font-black text-[#075f5b]">Gyeongju Audio Trail</p>
+        <h1 className="mt-2 text-[34px] font-black leading-tight text-[#111111] lg:text-5xl">여행</h1>
+        <p className="mt-2 max-w-xl text-sm font-semibold leading-relaxed text-[#302B29]">
+          {active ? '진행 중인 코스를 이어갈 수 있어요.' : '오늘의 경주 여행을 시작해보세요.'}
+        </p>
+      </div>
+    </header>
+  )
+}
+
 function EmptyJourney({ onDateSearch, onRegionSelect }) {
   const imageUrl = getTripFallbackImage()
 
   return (
-    <section className="relative overflow-hidden rounded-[28px] border border-[#F4E8D9] bg-white/90 px-5 pb-6 pt-5 text-center shadow-[0_18px_44px_rgba(48,43,41,0.08)]">
-      <div className="relative mx-auto h-40 overflow-hidden rounded-[22px] bg-[#e7f3ed]">
+    <section className="relative overflow-hidden rounded-[20px] border border-[#F4E8D9] bg-white/90 px-4 py-4 text-center shadow-[0_10px_22px_rgba(48,43,41,0.06)]">
+      <div className="relative mx-auto h-24 overflow-hidden rounded-2xl bg-[#e7f3ed] sm:h-32">
         <img src={imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover opacity-55" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#075f5b]/45 via-[#FFFAF5]/18 to-[#FFFAF5]/35" />
-        <MapPinIcon className="absolute left-1/2 top-12 h-10 w-10 -translate-x-1/2 text-white drop-shadow-[0_8px_12px_rgba(48,43,41,0.25)]" />
+        <MapPinIcon className="absolute left-1/2 top-1/2 h-9 w-9 -translate-x-1/2 -translate-y-1/2 text-white drop-shadow-[0_8px_12px_rgba(48,43,41,0.25)]" />
       </div>
 
-      <div className="mx-auto mt-6 max-w-sm">
-        <h2 className="text-xl font-black text-[#302B29]">진행 중인 여행이 없어요</h2>
+      <div className="mx-auto mt-4 max-w-sm">
+        <h2 className="text-lg font-black text-[#302B29]">진행 중인 여행이 없어요</h2>
         <p className="mt-2 text-sm font-semibold leading-relaxed text-[#6f6259]">
           아직 시작한 코스가 없어요.<br />
           오늘의 경주를 새롭게 시작해보세요.
         </p>
       </div>
 
-      <div className="mt-6 flex flex-col gap-2">
+      <div className="mt-4 flex flex-col gap-2">
         <button
           onClick={onRegionSelect}
           className="w-full rounded-2xl bg-[#075f5b] px-5 py-3 text-sm font-black text-white shadow-lg shadow-[#075f5b]/15 transition-colors hover:bg-[#044744]"
@@ -305,11 +334,6 @@ function getTripMeta(trip) {
   const region = trip?.spot?.area || trip?.spot?.region || '경주'
   const date = trip?.date?.baseYmd ? formatDateYmd(trip.date.baseYmd) : ''
   return [region, date].filter(Boolean).join(' · ') || '경주 여행'
-}
-
-function countReflectionItems(reflection) {
-  if (!hasReflection(reflection)) return 0
-  return [reflection?.mood, reflection?.favoriteSpotName, reflection?.note].filter(Boolean).length
 }
 
 function clampIndex(index, length) {

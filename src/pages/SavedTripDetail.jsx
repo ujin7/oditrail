@@ -253,7 +253,7 @@ export default function SavedTripDetail() {
             </section>
 
             <TripFootprintList
-              items={spots}
+              items={trip.course?.length ? trip.course : spots}
               className="mt-5 rounded-3xl border border-gray-100 bg-white px-5 py-5 shadow-sm"
             />
           </div>

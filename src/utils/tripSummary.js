@@ -1,6 +1,8 @@
-import { findPlayableAudioSpot } from '../api/audioSpots'
+import { findPlayableAudioSpot, hasPlayableAudioUrl } from '../api/audioSpots'
 import { formatDateYmd } from './congestion'
 import { getCourseCategoryLabel, isMealItem, isRestItem } from './course'
+import { getAudioUrl } from './audioUrl'
+import { hasReflection } from './reflection'
 import { getDisplayCourseItemName, getDisplaySpotName } from './spotName'
 
 export function getTripDisplaySummary(trip) {
@@ -9,7 +11,7 @@ export function getTripDisplaySummary(trip) {
   const summaryItems = course.length > 0 ? course : spots
   const scheduleCount = summaryItems.filter(item => isScheduleItem(item)).length
   const totalCount = summaryItems.length
-  const audioCount = summaryItems.filter(item => findPlayableAudioSpot(getItemName(item))).length
+  const audioCount = summaryItems.filter(hasCourseItemAudioGuide).length
 
   return {
     title: getTripTitleDisplay(trip, spots),
@@ -29,16 +31,48 @@ export function getTripSpots(trip) {
     id: item.rlteTatsCd || item.rlteTatsNm,
     name: item.rlteTatsNm,
     category: item.rlteCtgryLclsNm,
+    categoryGroupCode: item.categoryGroupCode,
+    detail_image_urls: item.detail_image_urls,
+    detail_images: item.detail_images,
+    experienceContent: item.experienceContent,
+    firstimage: item.firstimage,
+    firstImage: item.firstImage,
+    hero_url: item.hero_url,
+    heroUrl: item.heroUrl,
+    image_url: item.image_url,
+    imageUrl: item.imageUrl,
+    kakaoCategoryGroupCode: item.kakaoCategoryGroupCode,
+    kakaoCategoryName: item.kakaoCategoryName,
+    rlteCtgryLclsNm: item.rlteCtgryLclsNm,
+    rlteCtgryMclsNm: item.rlteCtgryMclsNm,
+    rlteTatsCd: item.rlteTatsCd,
+    rlteTatsNm: item.rlteTatsNm,
+    thumbnail_url: item.thumbnail_url,
+    thumbnailUrl: item.thumbnailUrl,
     timeLabel: item.timeLabel,
     isScheduleSlot: item.isScheduleSlot,
+    tourist_spot_images: item.tourist_spot_images,
   }))
+}
+
+export function countReflectionItems(reflection) {
+  if (!hasReflection(reflection)) return 0
+  return [reflection?.mood, reflection?.favoriteSpotName, reflection?.note].filter(Boolean).length
+}
+
+export function hasCourseItemAudioGuide(item) {
+  return Boolean(
+    getAudioUrl(item) ||
+    hasPlayableAudioUrl(item?.audioSpot) ||
+    findPlayableAudioSpot(item)
+  )
 }
 
 export function getSummaryItemLabel(item) {
   if (isMealLikeItem(item)) return '식사'
   if (isRestLikeItem(item)) return '휴식'
   if (item?.isScheduleSlot) return '일정'
-  if (findPlayableAudioSpot(getItemName(item))) return '오디오'
+  if (hasCourseItemAudioGuide(item)) return '오디오'
   return getCourseCategoryLabel(getItemCategory(item)) || '관광'
 }
 
@@ -46,7 +80,7 @@ export function getCourseItemTone(item) {
   if (isMealLikeItem(item)) return 'bg-orange-50 text-orange-600'
   if (isRestLikeItem(item)) return 'bg-sky-50 text-sky-600'
   if (isScheduleItem(item)) return 'bg-gray-100 text-gray-500'
-  if (findPlayableAudioSpot(getItemName(item))) return 'bg-emerald-50 text-emerald-600'
+  if (hasCourseItemAudioGuide(item)) return 'bg-emerald-50 text-emerald-600'
   return 'bg-gray-100 text-gray-500'
 }
 

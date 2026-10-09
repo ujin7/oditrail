@@ -1,5 +1,6 @@
 import { getCourseItemTone, getSummaryItemLabel } from '../../utils/tripSummary'
 import { getDisplayCourseItemName } from '../../utils/spotName'
+import { getCourseItemThumbnailInfo } from '../../utils/tripImages'
 
 export default function TripFootprintList({
   title = '함께 걸은 발자취',
@@ -18,7 +19,7 @@ export default function TripFootprintList({
           <p className="text-xs font-bold text-gray-400">{items.length}개의 순간</p>
         )}
       </div>
-      <div className={isTimeline ? 'relative mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(122px,1fr))]' : 'mt-4 flex flex-col gap-2'}>
+      <div className={isTimeline ? 'relative mt-3 flex flex-col sm:mt-4 sm:grid sm:gap-2.5 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(122px,1fr))]' : 'mt-4 flex flex-col gap-2'}>
         {items.map((item, index) => (
           <TripFootprintItem key={getItemKey(item, index)} item={item} index={index} compact={isTimeline} />
         ))}
@@ -31,13 +32,24 @@ export default function TripFootprintList({
 }
 
 function TripFootprintItem({ item, index, compact = false }) {
+  const thumbnail = getCourseItemThumbnailInfo(item)
+
   if (compact) {
     return (
-      <div className="relative min-w-0 rounded-2xl border border-[#F4E8D9] bg-white/70 px-3 py-2.5 shadow-[0_8px_18px_rgba(48,43,41,0.04)]">
+      <div className="relative min-w-0 py-2 pl-9 before:absolute before:left-3 before:top-0 before:h-full before:w-px before:bg-[#F4E8D9] first:before:top-3 last:before:h-3 sm:rounded-2xl sm:border sm:border-[#F4E8D9] sm:bg-white/70 sm:px-3 sm:py-2.5 sm:pl-3 sm:shadow-[0_8px_18px_rgba(48,43,41,0.04)] sm:before:hidden">
         <div className="flex items-start gap-2">
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-[11px] font-black text-emerald-600">
+          <span className="absolute left-0 top-2 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#d8eee5] bg-[#FFFAF5] text-[11px] font-black text-emerald-600 sm:static sm:border-0 sm:bg-emerald-50">
             {index + 1}
           </span>
+          {thumbnail.url && (
+            <img
+              src={thumbnail.url}
+              alt=""
+              className={`h-12 w-14 shrink-0 rounded-xl bg-[#eef6f1] ${thumbnail.isFallback ? 'object-contain' : 'object-cover'}`}
+              loading="lazy"
+              decoding="async"
+            />
+          )}
           <div className="min-w-0 flex-1">
             <div className="mb-1.5 flex min-w-0 flex-wrap items-center gap-1.5">
               {item.timeLabel && <p className="shrink-0 text-[11px] font-black text-gray-400">{item.timeLabel}</p>}
@@ -57,6 +69,15 @@ function TripFootprintItem({ item, index, compact = false }) {
       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-xs font-black text-emerald-600">
         {index + 1}
       </span>
+      {thumbnail.url && (
+        <img
+          src={thumbnail.url}
+          alt=""
+          className={`h-12 w-16 shrink-0 rounded-xl bg-[#eef6f1] ${thumbnail.isFallback ? 'object-contain' : 'object-cover'}`}
+          loading="lazy"
+          decoding="async"
+        />
+      )}
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-3">
           <div>

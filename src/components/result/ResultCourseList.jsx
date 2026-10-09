@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { findPlayableAudioSpot } from '../../api/audioSpots'
 import { getCourseCategoryLabel, isMealItem, isRestItem } from '../../utils/course'
+import { getCourseItemThumbnailInfo } from '../../utils/tripImages'
 import { getDisplayCourseItemName } from '../../utils/spotName'
 
 export default function ResultCourseList({ course = [], onMoveItem, onOpenDetail, onRemoveItem }) {
@@ -15,11 +16,12 @@ export default function ResultCourseList({ course = [], onMoveItem, onOpenDetail
   }
 
   return (
-    <ol className="relative flex flex-col gap-2 before:absolute before:left-4 before:top-8 before:bottom-8 before:w-0.5 before:bg-[#cfe3d9] sm:before:left-5 lg:gap-3">
+    <ol className="relative flex flex-col gap-2.5 before:absolute before:left-4 before:top-8 before:bottom-8 before:w-0.5 before:bg-[#cfe3d9] sm:before:left-5 lg:gap-3">
       {course.map((item, idx) => {
         const hasAudio = Boolean(findPlayableAudioSpot(item.rlteTatsNm))
         const displayName = getDisplayCourseItemName(item)
-        const imageUrl = getCourseItemImageUrl(item)
+        const thumbnail = getCourseItemThumbnailInfo(item)
+        const imageUrl = thumbnail.url
         const description = getCourseItemDescription(item, { hasAudio })
         const menuId = item.rlteTatsCd || `${item.rlteTatsNm}-${idx}`
         const isMenuOpen = openMenuId === menuId
@@ -30,7 +32,7 @@ export default function ResultCourseList({ course = [], onMoveItem, onOpenDetail
               {item.order || idx + 1}
             </div>
 
-            <article className="ot-card-interactive relative min-w-0 p-1.5 lg:p-2.5">
+            <article className="relative min-w-0 rounded-[var(--radius-card)] border border-[#F4E8D9] bg-white/82 p-1.5 shadow-[0_8px_18px_rgba(48,43,41,0.04)] transition-colors hover:border-[#cfe3d9] hover:bg-white/96 lg:p-2.5">
               <div className="grid min-w-0 grid-cols-[3.75rem_minmax(0,1fr)] items-center gap-2 sm:grid-cols-[4.25rem_minmax(0,1fr)_auto] lg:grid-cols-[5.35rem_minmax(0,1fr)_auto] lg:gap-3">
                 <button
                   type="button"
@@ -42,7 +44,7 @@ export default function ResultCourseList({ course = [], onMoveItem, onOpenDetail
                     <img
                       src={imageUrl}
                       alt=""
-                      className="h-full w-full object-cover"
+                      className={`h-full w-full ${thumbnail.isFallback ? 'object-contain' : 'object-cover'}`}
                       loading="lazy"
                       decoding="async"
                     />
@@ -267,16 +269,6 @@ function getMetaLabel(item) {
     getCourseCategoryLabel(item.rlteCtgryLclsNm),
     item.rlteCtgryMclsNm,
   ].filter(Boolean).join(' · ')
-}
-
-function getCourseItemImageUrl(item = {}) {
-  return item.thumbnailUrl ||
-    item.thumbnail_url ||
-    item.imageUrl ||
-    item.firstimage ||
-    item.experienceContent?.thumbnail_url ||
-    item.experienceContent?.image_url ||
-    ''
 }
 
 function getCourseItemDescription(item, { hasAudio }) {

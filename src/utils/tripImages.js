@@ -1,5 +1,8 @@
 import fallbackGyeongjuImage from '../assets/home/hero-gyeongju.webp'
+import fallbackCafeImage from '../assets/fallback/oditrail_cafe_fallback.webp'
+import fallbackRestaurantImage from '../assets/fallback/oditrail_restaurant_fallback.webp'
 import { getImageUrl } from './audioUrl'
+import { isMealItem, isRestItem } from './course'
 
 export function getTripHeroImage(trip) {
   return getBestImageUrl([
@@ -37,6 +40,32 @@ export function getCourseItemImage(item) {
   ])
 }
 
+export function getCourseItemThumbnail(item) {
+  return getCourseItemThumbnailInfo(item).url
+}
+
+export function getCourseItemThumbnailInfo(item) {
+  const realImageUrl = getCourseItemImage(item)
+  if (realImageUrl) {
+    return {
+      url: realImageUrl,
+      isFallback: false,
+    }
+  }
+
+  const fallbackImageUrl = getCourseItemFallbackThumbnail(item)
+  return {
+    url: fallbackImageUrl,
+    isFallback: Boolean(fallbackImageUrl),
+  }
+}
+
+export function getCourseItemFallbackThumbnail(item) {
+  if (isCafeLikeItem(item)) return fallbackCafeImage
+  if (isMealLikeItem(item)) return fallbackRestaurantImage
+  return ''
+}
+
 export function getTripFallbackImage() {
   return fallbackGyeongjuImage
 }
@@ -48,4 +77,32 @@ function getBestImageUrl(candidates) {
   }
 
   return ''
+}
+
+function isMealLikeItem(item = {}) {
+  const groupCode = item.kakaoCategoryGroupCode || item.categoryGroupCode
+  if (groupCode === 'FD6' || isMealItem(item)) return true
+
+  return /\uC2DD\uB2F9|\uC2DD\uC0AC|\uD55C\uC2DD|\uC911\uC2DD|\uC77C\uC2DD|\uC591\uC2DD|\uBD84\uC2DD|\uB9DB\uC9D1|restaurant|food|dining/i.test(getCategoryText(item))
+}
+
+function isCafeLikeItem(item = {}) {
+  const groupCode = item.kakaoCategoryGroupCode || item.categoryGroupCode
+  if (groupCode === 'CE7' || isRestItem(item)) return true
+
+  return /\uCE74\uD398|\uCEE4\uD53C|\uCC3B\uC9D1|\uB514\uC800\uD2B8|\uD734\uC2DD|cafe|coffee|dessert|tea/i.test(getCategoryText(item))
+}
+
+function getCategoryText(item = {}) {
+  return [
+    item.rlteTatsNm,
+    item.name,
+    item.title,
+    item.rlteCtgryLclsNm,
+    item.rlteCtgryMclsNm,
+    item.kakaoCategoryName,
+    item.category,
+    item.categoryName,
+    item.timeLabel,
+  ].filter(Boolean).join(' ')
 }
