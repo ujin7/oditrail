@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { searchPlacesByKeyword } from '../api/kakaoLocalApi'
 import { getRelatedSpots, getSpotList } from '../api/tourApi'
 import CourseMap, { RouteMapPanel } from '../components/CourseMap'
+import { PageBackButton } from '../components/layout'
 import AuxiliarySpotNotice from '../components/result/AuxiliarySpotNotice'
 import CourseStartButton from '../components/result/CourseStartButton'
 import RecommendationReasonCard from '../components/result/RecommendationReasonCard'
@@ -149,9 +150,7 @@ export default function Result() {
 
   if (loading) {
     return (
-      <div className="flex h-screen items-center justify-center">
-        <p className="text-sm font-bold text-[#075f5b]">하루 코스를 생성하는 중...</p>
-      </div>
+      <CourseLoadingScreen />
     )
   }
 
@@ -166,13 +165,9 @@ export default function Result() {
   return (
     <div className="ot-page overflow-x-hidden pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
       <div className="ot-container">
-        <button
-          type="button"
-          onClick={() => navigate(backTarget.path)}
-          className="ot-btn ot-btn-ghost mb-4 min-h-0 rounded-full border border-[#F4E8D9] bg-white/80 px-4 py-2 text-xs shadow-sm"
-        >
-          ← {backTarget.label}
-        </button>
+        <PageBackButton onClick={() => navigate(backTarget.path)} className="mb-4">
+          {backTarget.label}
+        </PageBackButton>
 
         <ResultHero
           courseCount={course.length}
@@ -184,7 +179,7 @@ export default function Result() {
 
         <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(340px,0.9fr)] lg:items-start">
           <section className="min-w-0">
-            <div className="ot-card mb-3 flex flex-col gap-3 px-4 py-3 backdrop-blur lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
+            <div className="mb-4 flex flex-col gap-2 border-b border-[#F4E8D9] pb-4 lg:flex-row lg:flex-wrap lg:items-end lg:justify-between">
               <div className="min-w-0">
                 <div className="flex min-w-0 items-center justify-between gap-3">
                   <h1 className="text-[22px] font-black leading-tight text-[#302B29] lg:text-[28px]">오늘의 추천 코스</h1>
@@ -259,6 +254,30 @@ export default function Result() {
         course={course}
         title="추천 코스 자세히 보기"
       />
+    </div>
+  )
+}
+
+function CourseLoadingScreen() {
+  return (
+    <div className="flex min-h-dvh items-center justify-center bg-[#FFFAF5] px-6">
+      <div className="flex max-w-sm flex-col items-center text-center">
+        <div className="relative flex h-24 w-24 items-center justify-center">
+          <div className="absolute inset-2 rounded-full border-2 border-[#d8eee5]" />
+          <div className="absolute inset-2 rounded-full border-2 border-transparent border-t-[#075f5b] motion-safe:animate-spin" />
+          <img
+            src={raonHappyImage}
+            alt=""
+            className="relative h-14 w-14 object-contain drop-shadow-[0_10px_14px_rgba(48,43,41,0.14)]"
+            loading="eager"
+            decoding="async"
+          />
+        </div>
+        <p className="mt-4 text-base font-black text-[#075f5b]">하루 코스를 생성하는 중...</p>
+        <p className="mt-2 text-pretty-ko text-sm font-semibold leading-relaxed text-[#6f6259]">
+          선택한 장소와 날짜를 바탕으로 여행 순서를 정리하고 있어요.
+        </p>
+      </div>
     </div>
   )
 }
@@ -408,7 +427,7 @@ function CourseEditPanel({
   status,
 }) {
   return (
-    <section className="ot-card mb-4 px-4 py-4">
+    <section className="mb-4 rounded-[var(--radius-card)] border border-[#F4E8D9] bg-white/72 px-4 py-4 shadow-[0_8px_18px_rgba(48,43,41,0.04)]">
       <div className="mb-3">
         <p className="text-sm font-black text-[#075f5b]">카카오맵에서 주변 장소 검색</p>
         <p className="text-pretty-ko mt-1 text-xs font-semibold leading-relaxed text-[#6f6259]">

@@ -3,7 +3,7 @@ export default function RecommendationReasonCard({ className = '', layout = 'gri
   const isStacked = layout === 'stacked'
 
   return (
-    <section className={`mt-5 rounded-[24px] border border-[#F4E8D9] bg-white/88 px-4 py-4 shadow-[0_10px_22px_rgba(48,43,41,0.06)] lg:mt-0 ${className}`}>
+    <section className={`mt-5 rounded-[var(--radius-card)] border border-[#F4E8D9] bg-white/78 px-4 py-4 shadow-[0_8px_18px_rgba(48,43,41,0.04)] lg:mt-0 ${className}`}>
       <p className="text-sm font-black text-[#075f5b]">라온의 추천 이유</p>
       <div className={`mt-3 grid grid-cols-1 gap-3 ${isStacked ? '' : 'sm:grid-cols-3'}`}>
         {reasons.slice(0, 3).map(reason => (

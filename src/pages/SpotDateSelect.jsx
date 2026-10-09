@@ -104,10 +104,10 @@ export default function SpotDateSelect() {
         description="선택한 관광지들의 날짜별 혼잡도를 함께 확인합니다."
         backLabel="관광지 다시 선택"
         onBack={() => navigate('/spot-select')}
-        className="rounded-[28px] lg:rounded-[32px]"
+        className="shadow-[0_12px_28px_rgba(48,43,41,0.10)]"
       />
 
-      <div className="ot-container mt-5">
+      <div className="ot-container mt-5 lg:mt-6">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
           <div>
             <div className="mb-4">

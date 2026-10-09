@@ -1,3 +1,5 @@
+import PageBackButton from './PageBackButton'
+
 export default function GreenPageHeader({
   title,
   description,
@@ -11,10 +13,10 @@ export default function GreenPageHeader({
   const isLight = variant === 'light'
 
   return (
-    <header className={`relative overflow-hidden px-5 pb-6 pt-9 lg:rounded-[32px] lg:px-10 lg:pb-10 lg:pt-12 ${
+    <header className={`relative overflow-hidden rounded-[var(--radius-panel)] px-5 pb-6 pt-8 lg:px-10 lg:pb-10 lg:pt-11 ${
       isLight
-        ? 'border border-[#F4E8D9] bg-white/88 text-[#302B29] shadow-[0_18px_44px_rgba(48,43,41,0.08)] backdrop-blur'
-        : 'gyeongju-hero text-white shadow-sm'
+        ? 'border border-[#F4E8D9] bg-white/88 text-[#302B29] shadow-[0_12px_28px_rgba(48,43,41,0.08)] backdrop-blur'
+        : 'gyeongju-hero text-white shadow-[0_12px_28px_rgba(48,43,41,0.10)]'
     } ${className}`}>
       {backgroundImageUrl && (
         <>
@@ -44,9 +46,9 @@ export default function GreenPageHeader({
 
       <div className="relative z-10">
         {onBack && (
-          <button onClick={onBack} className={`mb-3 text-sm font-black ${isLight ? 'text-[#075f5b]' : 'text-[#ffe2a3]'}`}>
+          <PageBackButton onClick={onBack} dark={!isLight} className="mb-4">
             {backLabel || '이전으로'}
-          </button>
+          </PageBackButton>
         )}
         <p className={`mb-2 text-xs font-black uppercase tracking-[0.18em] ${isLight ? 'text-[#88644F]' : 'text-[#ffe2a3]'}`}>
           Gyeongju Audio Trail

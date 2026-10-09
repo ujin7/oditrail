@@ -207,13 +207,13 @@ export default function SpotSelect() {
           <section className="min-w-0">
             <HeroCopy />
 
-            <div className="mt-3 flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center lg:mt-4">
+            <div className="mt-4 flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center lg:mt-5">
               <SearchBox value={searchQuery} onChange={setSearchQuery} />
               <CategoryTabs active={activeFilter} onChange={setActiveFilter} />
               <p className="shrink-0 text-sm font-bold text-[#5f5248]">전체 {spots.length}곳</p>
             </div>
 
-            <div className="mb-3 mt-4">
+            <div className="mb-3 mt-5">
               <p className="text-sm font-black text-[#075f5b]">
                 {searchQuery.trim()
                   ? `'${searchQuery.trim()}' 검색 결과 ${filteredSpots.length}곳`
@@ -292,7 +292,7 @@ function Breadcrumb({ onBack }) {
 
 function HeroCopy() {
   return (
-    <div className="relative overflow-hidden rounded-[28px] bg-[#f9f4ed]/70 px-5 pb-6 pt-9 lg:rounded-[32px] lg:bg-transparent lg:px-10 lg:pb-10 lg:pt-12">
+    <div className="relative overflow-hidden rounded-[var(--radius-panel)] bg-[#f9f4ed]/70 px-5 pb-6 pt-8 lg:bg-transparent lg:px-10 lg:pb-10 lg:pt-11">
       <div className="pointer-events-none absolute inset-y-0 right-0 w-36 bg-[radial-gradient(circle_at_60%_30%,rgba(7,95,91,0.14),transparent_12rem)] lg:hidden" />
       <p className="hidden text-xs font-black uppercase tracking-[0.28em] text-[#88644F] lg:block">Gyeongju</p>
       <h1 className="relative text-balance-ko text-3xl font-black leading-tight text-[#075f5b] lg:mt-3 lg:text-5xl">

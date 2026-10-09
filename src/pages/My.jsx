@@ -5,7 +5,7 @@ import { useTripStore } from '../stores/tripStore'
 import { formatDateYmd } from '../utils/congestion'
 import { hasReflection } from '../utils/reflection'
 import { getDisplaySpotName } from '../utils/spotName'
-import { getTripDisplaySummary } from '../utils/tripSummary'
+import { countReflectionItems, getTripDisplaySummary } from '../utils/tripSummary'
 import { getTripFallbackImage, getTripHeroImage } from '../utils/tripImages'
 
 export default function My() {
@@ -61,7 +61,7 @@ export default function My() {
 function AccountCard({ authError, isAuthLoading, loginWithKakao, logout, session, user }) {
   return (
     <section className="rounded-[18px] border border-[#F4E8D9] bg-white/92 px-4 py-4 shadow-[0_10px_22px_rgba(48,43,41,0.06)]">
-      <div className="grid grid-cols-[3.75rem_minmax(0,1fr)_auto] items-center gap-3">
+      <div className={session ? 'grid grid-cols-[3.75rem_minmax(0,1fr)_auto] items-center gap-3' : 'grid grid-cols-[3.75rem_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[3.75rem_minmax(0,1fr)_auto]'}>
         <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#e5e5e5] text-white">
           <UserIcon className="h-8 w-8" />
         </div>
@@ -88,7 +88,7 @@ function AccountCard({ authError, isAuthLoading, loginWithKakao, logout, session
           <button
             onClick={loginWithKakao}
             disabled={isAuthLoading}
-            className="rounded-xl bg-[#fee500] px-4 py-3 text-xs font-black text-[#191919] disabled:cursor-not-allowed disabled:opacity-60"
+            className="col-span-2 w-full rounded-xl bg-[#fee500] px-4 py-3 text-xs font-black text-[#191919] disabled:cursor-not-allowed disabled:opacity-60 sm:col-span-1 sm:w-auto"
           >
             {isAuthLoading ? '확인 중' : '카카오로 시작하기'}
           </button>
@@ -199,11 +199,6 @@ function getMyStats(savedTrips) {
     audioCount: summaries.reduce((sum, summary) => sum + summary.audioCount, 0),
     reflectionCount: reflections.reduce((sum, reflection) => sum + countReflectionItems(reflection), 0),
   }
-}
-
-function countReflectionItems(reflection) {
-  if (!hasReflection(reflection)) return 0
-  return [reflection?.mood, reflection?.favoriteSpotName, reflection?.note].filter(Boolean).length
 }
 
 function getCurrentTripMeta(trip) {

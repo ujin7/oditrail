@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import CharacterAvatar from '../components/character/CharacterAvatar'
+import { PageBackButton } from '../components/layout'
 import { ReflectionForm } from '../components/trip/ReflectionForm'
 import TripFootprintList from '../components/trip/TripFootprintList'
 import TripSummaryStats from '../components/trip/TripSummaryStats'
@@ -82,13 +83,9 @@ export default function JourneySummary() {
   return (
     <div className="ot-page overflow-x-hidden pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
       <div className="ot-container">
-        <button
-          type="button"
-          onClick={() => navigate('/journey')}
-          className="ot-btn ot-btn-ghost mb-4 min-h-0 rounded-full border border-[#F4E8D9] bg-white/80 px-4 py-2 text-xs shadow-sm"
-        >
-          ← 여행으로 돌아가기
-        </button>
+        <PageBackButton onClick={() => navigate('/journey')} className="mb-4">
+          여행으로 돌아가기
+        </PageBackButton>
 
         <section className="gyeongju-hero relative overflow-hidden rounded-[var(--radius-panel)] text-white shadow-[0_12px_28px_rgba(48,43,41,0.10)]">
           <CharacterAvatar
@@ -195,7 +192,7 @@ export default function JourneySummary() {
               </p>
             </div>
           ) : (
-            <div className="rounded-2xl border border-yellow-100 bg-[#F4E8D9] px-4 py-4">
+            <div className="rounded-2xl border border-yellow-100 bg-[#F4E8D9] px-4 py-3">
               <p className="text-sm font-black text-gray-950">기록을 안전하게 남길까요?</p>
               <p className="text-pretty-ko mt-1 text-xs font-semibold leading-relaxed text-gray-600">
                 카카오로 로그인하면 여행 기록을 계정과 함께 이어갈 수 있어요.
@@ -230,7 +227,7 @@ export default function JourneySummary() {
               disabled={!currentTrip}
               className="ot-btn ot-btn-primary w-full py-4 disabled:opacity-40"
             >
-              여행 기록 저장
+              {session ? '여행 기록 저장' : savePromptVisible ? '저장 방법을 선택해주세요' : '저장 방법 선택'}
             </button>
             <button
               onClick={handleShareTrip}
