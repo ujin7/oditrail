@@ -125,7 +125,7 @@ function createCourseItemDetails(item, experience) {
 
   return {
     intro: experience?.intro || '',
-    story: experience?.script || experience?.story || '',
+    story: experience?.tts_script || experience?.script || experience?.story || '',
     ttsRate: experience?.tts_rate,
     ttsPitch: experience?.tts_pitch,
     mission: experience?.mission || '',

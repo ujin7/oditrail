@@ -246,7 +246,7 @@ function mapSpotToExperience({ spot, audioGuide, mission }) {
     intro: audioGuide?.intro || '',
     script: audioGuide?.script || '',
     story: audioGuide?.script || audioGuide?.tts_script || '',
-    tts_script: audioGuide?.script || audioGuide?.tts_script || '',
+    tts_script: audioGuide?.tts_script || audioGuide?.script || '',
     mission: mission?.content || '',
     question: mission?.question || '',
     difficulty: mission?.difficulty || 'normal',
@@ -414,6 +414,15 @@ export function speakText(text, options = {}) {
   utterance.lang = 'ko-KR'
   utterance.rate = normalizeSpeechNumber(options.rate, 0.9, 0.1, 10)
   utterance.pitch = normalizeSpeechNumber(options.pitch, 1, 0, 2)
+  utterance.onboundary = event => {
+    if (typeof event.charIndex !== 'number') return
+    options.onBoundary?.({
+      charIndex: event.charIndex,
+      charLength: event.charLength,
+      elapsedTime: event.elapsedTime,
+      name: event.name,
+    })
+  }
   utterance.onend = options.onEnd
   utterance.onerror = options.onError
   window.speechSynthesis.speak(utterance)

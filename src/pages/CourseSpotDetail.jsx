@@ -45,6 +45,7 @@ export default function CourseSpotDetail() {
   const item = course[itemIndex]
   const progressLabel = `${Math.min(itemIndex + 1, course.length)} / ${course.length}`
   const [speaking, setSpeaking] = useState(false)
+  const [storyCharIndex, setStoryCharIndex] = useState(null)
   const [isStoryOpen, setIsStoryOpen] = useState(false)
   const [isMapOpen, setIsMapOpen] = useState(false)
 
@@ -131,14 +132,23 @@ export default function CourseSpotDetail() {
     speakText(script, {
       rate: details.ttsRate,
       pitch: details.ttsPitch,
-      onEnd: () => setSpeaking(false),
-      onError: () => setSpeaking(false),
+      onBoundary: boundary => setStoryCharIndex(boundary.charIndex),
+      onEnd: () => {
+        setStoryCharIndex(null)
+        setSpeaking(false)
+      },
+      onError: () => {
+        setStoryCharIndex(null)
+        setSpeaking(false)
+      },
     })
+    setStoryCharIndex(0)
     setSpeaking(true)
   }
 
   function handleStop() {
     stopSpeaking()
+    setStoryCharIndex(null)
     setSpeaking(false)
   }
 
@@ -215,6 +225,7 @@ export default function CourseSpotDetail() {
               displayTitle={displayTitle}
               story={details.story}
               speaking={speaking}
+              activeCharIndex={storyCharIndex}
               isOpen={isStoryOpen}
               sectionNumber={sectionNumbers.story}
               onSpeak={handleSpeakStory}

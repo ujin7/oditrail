@@ -5,6 +5,7 @@ export default function ExperienceStorySection({
   displayTitle,
   story,
   speaking,
+  activeCharIndex,
   isOpen,
   sectionNumber = 1,
   onSpeak,
@@ -14,10 +15,16 @@ export default function ExperienceStorySection({
   const [elapsed, setElapsed] = useState(0)
   const guideName = character?.name || 'OdiTrail'
   const avatarUrl = character?.assets?.moods?.guide || character?.assets?.icon
-  const sentences = useMemo(() => splitSentences(story), [story])
+  const sentenceRanges = useMemo(() => getSentenceRanges(story), [story])
+  const sentences = useMemo(() => sentenceRanges.map(sentence => sentence.text), [sentenceRanges])
   const totalDuration = useMemo(() => estimateDuration(story), [story])
-  const currentSentence = getCurrentSentence(sentences, elapsed, totalDuration)
-  const progress = totalDuration ? Math.min(100, (elapsed / totalDuration) * 100) : 0
+  const hasSpeechBoundary = speaking && Number.isFinite(activeCharIndex)
+  const currentSentence = hasSpeechBoundary
+    ? getCurrentSentenceByCharIndex(sentenceRanges, activeCharIndex)
+    : getCurrentSentence(sentences, elapsed, totalDuration)
+  const progress = hasSpeechBoundary
+    ? getCharProgress(story, activeCharIndex)
+    : totalDuration ? Math.min(100, (elapsed / totalDuration) * 100) : 0
   const subtitleText = speaking && currentSentence
     ? currentSentence
     : '재생하면 라온의 이야기가 자막으로 표시돼요.'
@@ -117,12 +124,31 @@ export default function ExperienceStorySection({
   )
 }
 
-function splitSentences(text = '') {
-  return String(text)
-    .replace(/\s+/g, ' ')
-    .split(/(?<=[.!?。！？요다죠니다까])\s+/)
-    .map(sentence => sentence.trim())
-    .filter(Boolean)
+function getSentenceRanges(text = '') {
+  const source = String(text || '')
+  const ranges = []
+  const pattern = /\S[\s\S]*?(?:[.!?。！？]+|[요다죠까](?=\s|$)|(?=\n|$))/g
+  let match = pattern.exec(source)
+
+  while (match) {
+    const rawText = match[0]
+    const leadingWhitespaceLength = rawText.length - rawText.trimStart().length
+    const sentenceText = rawText.trim()
+
+    if (sentenceText) {
+      const start = match.index + leadingWhitespaceLength
+      ranges.push({
+        text: sentenceText,
+        start,
+        end: start + sentenceText.length,
+      })
+    }
+
+    match = pattern.exec(source)
+  }
+
+  const fallback = source.trim()
+  return ranges.length ? ranges : fallback ? [{ text: fallback, start: 0, end: source.length }] : []
 }
 
 function chunkSentences(sentences, size = 2) {
@@ -142,6 +168,20 @@ function getCurrentSentence(sentences, elapsed, duration) {
   if (!sentences.length) return ''
   const index = Math.min(sentences.length - 1, Math.floor((elapsed / Math.max(duration, 1)) * sentences.length))
   return sentences[index]
+}
+
+function getCurrentSentenceByCharIndex(sentenceRanges, charIndex) {
+  if (!sentenceRanges.length) return ''
+  const safeCharIndex = Math.max(0, charIndex || 0)
+  const currentSentence = sentenceRanges.find(sentence => safeCharIndex < sentence.end)
+
+  return (currentSentence || sentenceRanges[sentenceRanges.length - 1]).text
+}
+
+function getCharProgress(text = '', charIndex) {
+  const totalLength = String(text || '').length
+  if (!totalLength) return 0
+  return Math.min(100, (Math.max(0, charIndex || 0) / totalLength) * 100)
 }
 
 function formatTime(seconds) {
