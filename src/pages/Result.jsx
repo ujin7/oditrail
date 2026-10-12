@@ -14,7 +14,7 @@ import { enrichCourseWithLocalPlaces, hasLocalPlaceItems } from '../utils/enrich
 import { generateCourse } from '../utils/generateCourse'
 import { useTripStore } from '../stores/tripStore'
 import { getErrorMessage } from '../utils/errors'
-import { getExperienceContentsByRegionFromDB } from '../utils/experience'
+import { getDateSearchTouristSpotsFromDB, getExperienceContentsByRegionFromDB } from '../utils/experience'
 import raonHappyImage from '../assets/characters/raon/happy.webp'
 
 export default function Result() {
@@ -46,13 +46,19 @@ export default function Result() {
 
   const loadCourse = useCallback(async () => {
     try {
-      const [relatedItems, spotItems] = await Promise.all([
-        getRelatedSpots({ areaCd: spot.areaCd, signguCd: spot.signguCd }),
-        getSpotList({ areaCd: spot.areaCd, signguCd: spot.signguCd }),
-      ])
-      const dbContents = await getExperienceContentsByRegionFromDB(spot.area)
+      const isDateRecommendation = spot?.source === 'date'
+      const [relatedItems, spotItems] = isDateRecommendation
+        ? [[], []]
+        : await Promise.all([
+          getRelatedSpots({ areaCd: spot.areaCd, signguCd: spot.signguCd }),
+          getSpotList({ areaCd: spot.areaCd, signguCd: spot.signguCd }),
+        ])
+      const dbContents = isDateRecommendation
+        ? await getDateSearchTouristSpotsFromDB(spot.area)
+        : await getExperienceContentsByRegionFromDB(spot.area)
       const dbItems = dbContents.map(content => makeDbCourseCandidate(content, spot))
-      const baseCourse = generateCourse(spot, relatedItems, [...dbItems, ...spotItems])
+      const courseCandidates = isDateRecommendation ? dbItems : [...dbItems, ...spotItems]
+      const baseCourse = generateCourse(spot, relatedItems, courseCandidates)
       const nextCourse = await enrichCourseWithLocalPlaces(baseCourse, spot)
 
       updateCourse(nextCourse)

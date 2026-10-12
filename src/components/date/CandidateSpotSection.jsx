@@ -1,6 +1,6 @@
 import RankingList from './RankingList'
 
-export default function CandidateSpotSection({ ranking, onSelect, onBack }) {
+export default function CandidateSpotSection({ ranking, onPreview, onSelect, onBack }) {
   return (
     <div>
       <div className="mb-3 flex items-center justify-between">
@@ -9,7 +9,7 @@ export default function CandidateSpotSection({ ranking, onSelect, onBack }) {
           추천으로
         </button>
       </div>
-      <RankingList spots={ranking} onSelect={onSelect} />
+      <RankingList spots={ranking} onPreview={onPreview} onSelect={onSelect} />
     </div>
   )
 }

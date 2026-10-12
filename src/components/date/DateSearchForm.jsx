@@ -25,7 +25,7 @@ export default function DateSearchForm({
         disabled={!selectedDate || loading}
         className="ot-btn ot-btn-primary h-16 w-full px-4 py-4 text-base"
       >
-        {loading ? `오디오 코스 찾는 중... (${progress}/${total})` : '오디오 중심 코스 추천'}
+        {loading ? `추천 관광지 찾는 중... (${progress}/${total})` : '덜 붐비는 코스 추천받기'}
       </button>
     </section>
   )

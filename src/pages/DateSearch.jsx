@@ -1,16 +1,15 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getSpotList } from '../api/tourApi'
-import CandidateSpotSection from '../components/date/CandidateSpotSection'
 import DateSearchForm from '../components/date/DateSearchForm'
+import DateSpotPreviewPanel from '../components/date/DateSpotPreviewPanel'
 import { GreenPageHeader } from '../components/layout'
 import RecommendedSpotSection from '../components/date/RecommendedSpotSection'
 import { FEATURED_REGIONS } from '../data/regions'
-import { createAnchorPayload } from '../utils/audioCourse'
-import { parseCongestionRate, toInputDate } from '../utils/congestion'
-import { withAudioMeta } from '../api/audioSpots'
+import { createSelectedSpotPayload } from '../utils/audioCourse'
+import { toInputDate } from '../utils/congestion'
 import { useTripStore } from '../stores/tripStore'
-import { getErrorMessage, withFallback } from '../utils/errors'
+import { getDateSearchRecommendations } from '../utils/dateSearchRecommendations'
+import { getErrorMessage } from '../utils/errors'
 
 export default function DateSearch() {
   const navigate = useNavigate()
@@ -19,7 +18,7 @@ export default function DateSearch() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
   const [recommended, setRecommended] = useState(null)
-  const [showList, setShowList] = useState(false)
+  const [previewSpot, setPreviewSpot] = useState(null)
   const [progress, setProgress] = useState(0)
   const setSelectedSpot = useTripStore(state => state.setSelectedSpot)
   const setSelectedDateState = useTripStore(state => state.setSelectedDate)
@@ -36,69 +35,49 @@ export default function DateSearch() {
     setError(null)
     setRanking([])
     setRecommended(null)
-    setShowList(false)
+    setPreviewSpot(null)
     setProgress(0)
 
     try {
       const dateYmd = selectedDate.replace(/-/g, '')
-      const results = []
+      const { ranking: nextRanking, totalSpots, matchedCount } = await getDateSearchRecommendations({
+        dateYmd,
+        onProgress: () => setProgress(prev => prev + 1),
+      })
 
-      await Promise.all(
-        FEATURED_REGIONS.map(async region => {
-          await withFallback(async () => {
-            const data = await getSpotList({
-              areaCd: region.areaCd,
-              signguCd: region.signguCd,
-            })
-            data
-              .filter(item => item.baseYmd === dateYmd)
-              .map(item => withAudioMeta({
-                ...item,
-                regionName: region.name,
-                areaCd: region.areaCd,
-                signguCd: region.signguCd,
-              }))
-              .forEach(item => results.push(item))
-          }, [], `날짜 추천 지역 조회 실패: ${region.name}`)
-          setProgress(prev => prev + 1)
-        })
-      )
+      setRanking(nextRanking)
+      setRecommended(nextRanking[0] || null)
 
-      const sorted = results
-        .filter(spot => spot.hasAudio && parseCongestionRate(spot.cnctrRate) !== null)
-        .sort((a, b) => parseCongestionRate(a.cnctrRate) - parseCongestionRate(b.cnctrRate))
-        .slice(0, 20)
-
-      setRanking(sorted)
-      setRecommended(sorted[0] || null)
-      if (sorted.length === 0) {
-        setError('선택한 날짜에 오디오 해설 중심 코스로 추천할 관광지를 찾지 못했습니다.')
+      if (nextRanking.length === 0) {
+        setError(
+          totalSpots > 0
+            ? `선택한 날짜에 Supabase 관광지 ${totalSpots}곳 중 실제 혼잡도 데이터가 확인된 관광지를 찾지 못했습니다.`
+            : '날짜 추천에 사용할 Supabase 관광지 목록을 불러오지 못했습니다.'
+        )
+      } else if (matchedCount < totalSpots) {
+        setError(`Supabase 관광지 ${totalSpots}곳 중 ${matchedCount}곳의 실제 혼잡도 데이터를 확인했습니다.`)
       }
     } catch (e) {
-      setError(getErrorMessage(e, '날짜 추천을 불러오지 못했습니다.'))
+      setError(getErrorMessage(e, '날짜 추천을 불러오지 못했습니다. Supabase 관광지 목록과 혼잡도 API 상태를 확인해주세요.'))
     } finally {
       setLoading(false)
     }
   }
 
   function handleConfirm(recommendedSpot) {
-    setSelectedSpot(createAnchorPayload(recommendedSpot, recommendedSpot.regionName, null, [], 'date'))
+    setSelectedSpot({
+      ...createSelectedSpotPayload(recommendedSpot, recommendedSpot.regionName),
+      source: 'date',
+    })
     setSelectedDateState(recommendedSpot)
     navigate('/result')
-  }
-
-  function handleRandom() {
-    if (ranking.length === 0) return
-    const randomIdx = Math.floor(Math.random() * Math.min(ranking.length, 10))
-    setRecommended(ranking[randomIdx])
-    setShowList(false)
   }
 
   return (
     <div className="ot-page">
       <GreenPageHeader
         title="날짜로 찾기"
-        description="선택한 날짜에 걷기 좋은 경주 관광지를 추천합니다."
+        description="선택한 날짜에 비교적 여유로운 경주 관광지를 추천합니다."
         backLabel="홈으로"
         onBack={() => navigate('/')}
         className="rounded-[28px] lg:rounded-[32px]"
@@ -116,26 +95,24 @@ export default function DateSearch() {
           onSearch={handleSearch}
         />
 
-        {error && <p className="text-red-400 text-center mb-4">{error}</p>}
+        {error && <p className="mb-4 text-center text-sm font-bold text-[#8a817a]">{error}</p>}
 
-        {recommended && !showList && (
+        {recommended && (
           <RecommendedSpotSection
             selectedDate={selectedDate}
             recommended={recommended}
             ranking={ranking}
             onConfirm={handleConfirm}
-            onRandom={handleRandom}
-            onShowList={() => setShowList(true)}
+            onPreview={setPreviewSpot}
           />
         )}
 
-        {showList && (
-          <CandidateSpotSection
-            ranking={ranking}
-            onSelect={handleConfirm}
-            onBack={() => setShowList(false)}
-          />
-        )}
+        <DateSpotPreviewPanel
+          selectedDate={selectedDate}
+          spot={previewSpot}
+          onClose={() => setPreviewSpot(null)}
+          onConfirm={handleConfirm}
+        />
       </div>
     </div>
   )

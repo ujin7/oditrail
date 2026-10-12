@@ -1,10 +1,10 @@
-import { getImageUrl } from './audioUrl'
 import { logger } from './logger'
 import { getDisplaySpotName } from './spotName'
 
 const KAKAO_SDK_URL = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.6/kakao.min.js'
 const KAKAO_SDK_ID = 'kakao-js-sdk'
 const DEFAULT_PUBLIC_SITE_URL = 'https://oditrail.vercel.app'
+const DEFAULT_SHARE_IMAGE_PATH = '/kakao_share.webp'
 
 let sdkPromise = null
 
@@ -98,15 +98,12 @@ function getShareDescription(trip) {
   return date ? `${spotText} · ${date}` : spotText
 }
 
-function getShareImageUrl(trip) {
-  // 여행 데이터에서 이미지 URL을 우선 찾기
-  const imageUrl = trip?.thumbnail_url || trip?.thumbnailUrl || getImageUrl(trip?.course?.[0]) || getImageUrl(trip?.spots?.[0])
-  const resolvedImageUrl = resolvePublicImageUrl(imageUrl)
+function getShareImageUrl() {
+  const resolvedImageUrl = resolvePublicImageUrl(DEFAULT_SHARE_IMAGE_PATH)
 
   logger.debug('Kakao share candidate imageUrl:', resolvedImageUrl)
 
-  // 실제 이미지 URL이 있으면 사용, 없으면 기본 이미지 사용
-  return resolvedImageUrl || `${getPublicSiteUrl()}/kakao-share.png`
+  return resolvedImageUrl
 }
 
 function getTripDate(trip) {

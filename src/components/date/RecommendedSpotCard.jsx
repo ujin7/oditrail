@@ -1,7 +1,14 @@
 import { formatCongestionRate, getCongestionColor, getCongestionLabel } from '../../utils/congestion'
+import { getCourseItemImage, getTripFallbackImage } from '../../utils/tripImages'
 
-export default function RecommendedSpotCard({ selectedDate, spot, onConfirm, onRandom, onShowList }) {
+export default function RecommendedSpotCard({ selectedDate, spot, onConfirm }) {
   if (!spot) return null
+
+  const content = spot.experienceContent || {}
+  const imageUrl = getCourseItemImage(spot) || getTripFallbackImage()
+  const description = content.intro || content.story || `${spot.tAtsNm}을 중심으로 선택한 날짜에 비교적 여유로운 경주 코스를 준비할게요.`
+  const tags = normalizeTags(content.tags).slice(0, 3)
+  const address = content.detailed_address || spot.detailed_address || spot.address || ''
 
   return (
     <div>
@@ -9,35 +16,71 @@ export default function RecommendedSpotCard({ selectedDate, spot, onConfirm, onR
         {selectedDate} 추천 중심 관광지
       </h2>
 
-      <div className={`ot-panel mb-4 p-5 ${getCongestionColor(spot.cnctrRate)}`}>
-        <p className="mb-1 text-xs font-black">오디오 해설 중심 관광지</p>
-        <p className="mb-1 text-2xl font-black">{spot.tAtsNm}</p>
-        <p className="mb-1 text-sm font-bold">{spot.regionName}</p>
-        <p className="text-sm font-semibold">
-          혼잡도 {formatCongestionRate(spot.cnctrRate)} · {getCongestionLabel(spot.cnctrRate)}
-        </p>
+      <div className={`ot-panel mb-4 overflow-hidden ${getCongestionColor(spot.cnctrRate)}`}>
+        <div className="grid gap-0 md:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)]">
+          <div className="relative min-h-56 bg-[#ece6da] md:min-h-full">
+            <img
+              src={imageUrl}
+              alt={`${spot.tAtsNm} 사진`}
+              className="h-full min-h-56 w-full object-cover"
+            />
+            <div className="absolute left-4 top-4 rounded-full bg-white/92 px-3 py-1.5 text-xs font-black text-[#075f5b] shadow-sm">
+              오늘 비교적 덜 붐비는 관광지
+            </div>
+          </div>
+
+          <div className="p-5 sm:p-6">
+            <p className="mb-1 text-xs font-black text-[#075f5b]">{content.category || '추천 관광지'}</p>
+            <p className="mb-1 text-3xl font-black leading-tight text-[#302B29]">{spot.tAtsNm}</p>
+            <p className="mb-3 text-sm font-bold text-[#5f5248]">{spot.regionName}</p>
+            <p className="text-pretty-ko text-sm font-semibold leading-relaxed text-[#5f5248]">
+              {description}
+            </p>
+
+            <div className="mt-4 grid gap-2 sm:grid-cols-2">
+              <InfoPill label="혼잡도" value={`${formatCongestionRate(spot.cnctrRate)} · ${getCongestionLabel(spot.cnctrRate)}`} />
+              {address && <InfoPill label="주소" value={address} />}
+            </div>
+
+            {tags.length > 0 && (
+              <div className="mt-4 flex flex-wrap gap-2">
+                {tags.map(tag => (
+                  <span key={tag} className="rounded-full bg-white/70 px-3 py-1 text-xs font-black text-[#075f5b]">
+                    #{tag}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
       </div>
 
-      <div className="flex flex-col gap-3 mb-5">
+      <div className="mb-5 flex flex-col gap-3">
         <button
           onClick={() => onConfirm(spot)}
           className="ot-btn ot-btn-primary h-16 w-full px-4 py-4"
         >
           이 추천으로 코스 생성
         </button>
-        <button
-          onClick={onRandom}
-          className="ot-btn ot-btn-ghost w-full border border-[#F4E8D9] bg-white py-4"
-        >
-          다른 추천 보기
-        </button>
-        <button
-          onClick={onShowList}
-          className="ot-btn ot-btn-secondary w-full py-4"
-        >
-          후보 직접 보기
-        </button>
       </div>
     </div>
   )
+}
+
+function InfoPill({ label, value }) {
+  return (
+    <div className="rounded-2xl border border-white/60 bg-white/68 px-4 py-3">
+      <p className="text-[11px] font-black text-[#8a817a]">{label}</p>
+      <p className="mt-1 line-clamp-2 text-sm font-black text-[#302B29]">{value}</p>
+    </div>
+  )
+}
+
+function normalizeTags(tags) {
+  if (Array.isArray(tags)) return tags.filter(Boolean)
+  if (typeof tags === 'string') {
+    return tags.split(',').map(tag => tag.trim()).filter(Boolean)
+  }
+
+  return []
 }

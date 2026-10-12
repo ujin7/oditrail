@@ -26,6 +26,7 @@ import { useTripStore } from '../stores/tripStore'
 import { getRegionCharacter } from '../data/regionCharacters'
 import { getDisplaySpotName } from '../utils/spotName'
 import { normalizeImageUrl } from '../utils/audioUrl'
+import { getImageCreditForUrl } from '../utils/imageAttribution'
 
 export default function CourseSpotDetail() {
   const navigate = useNavigate()
@@ -57,6 +58,7 @@ export default function CourseSpotDetail() {
   const displayRegion = content?.region || selectedSpot?.area || item?.rlteCtgryMclsNm
   const displayTitle = getDisplaySpotName(content?.title || item?.rlteTatsNm, selectedSpot?.area)
   const heroImageUrl = getCourseHeroImageUrl(content, item)
+  const heroImageCredit = getImageCreditForUrl(heroImageUrl, content, item)
   const canShowOfficialAudio = Boolean(item && !item.isScheduleSlot && !isMealItem(item) && !isRestItem(item))
   const isLocalPlace = Boolean(item?.isLocalPlace)
   const isLocalSearchFallback = Boolean(item?.isLocalSearchFallback)
@@ -196,6 +198,7 @@ export default function CourseSpotDetail() {
         backLabel={currentTrip ? '여행으로 돌아가기' : '코스 목록으로'}
         onBack={() => navigate(currentTrip ? '/journey' : '/result')}
         backgroundImageUrl={heroImageUrl}
+        imageCredit={heroImageCredit}
         variant="light"
         className="rounded-[var(--radius-panel)]"
         >

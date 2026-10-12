@@ -9,9 +9,11 @@ export default function GreenPageHeader({
   children,
   className = '',
   backgroundImageUrl = '',
+  imageCredit = null,
   variant = 'green',
 }) {
   const isLight = variant === 'light'
+  const imageCreditLabel = imageCredit?.source ? `사진 출처: ${imageCredit.source}` : ''
 
   return (
     <header className={`relative min-h-[184px] overflow-hidden rounded-[var(--radius-panel)] px-5 pb-6 pt-6 lg:min-h-[216px] lg:px-10 lg:pb-10 lg:pt-9 ${
@@ -36,6 +38,22 @@ export default function GreenPageHeader({
             </>
           )}
         </>
+      )}
+      {backgroundImageUrl && imageCreditLabel && (
+        <div className="absolute bottom-3 right-3 z-10 max-w-[min(24rem,calc(100%-1.5rem))] rounded-2xl bg-black/45 px-3 py-1.5 text-right text-[11px] font-bold leading-snug text-white shadow-sm backdrop-blur-sm">
+          {imageCredit.source_url ? (
+            <a
+              href={imageCredit.source_url}
+              target="_blank"
+              rel="noreferrer"
+              className="underline-offset-2 hover:underline"
+            >
+              {imageCreditLabel}
+            </a>
+          ) : (
+            imageCreditLabel
+          )}
+        </div>
       )}
       {!isLight && (
         <>

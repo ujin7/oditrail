@@ -3,6 +3,7 @@ import CharacterAvatar from '../character/CharacterAvatar'
 import { useOfficialAudio } from '../../hooks/course/useOfficialAudio'
 import { getAudioUrl, getImageUrl, normalizeImageUrl } from '../../utils/audioUrl'
 import { speakText, stopSpeaking } from '../../utils/experience'
+import { getImageCreditLabel, makeImageAttributionItems, makeUncreditedImageItem } from '../../utils/imageAttribution'
 import { getDisplaySpotName } from '../../utils/spotName'
 import { getCategoryKey } from './spotView'
 
@@ -37,7 +38,7 @@ export default function SpotPreviewPanel({
   )
   const hasMission = Boolean(experience?.mission)
   const address = getSpotAddress(spot, experience)
-  const previewImages = getPreviewImages({ spot, experience })
+  const previewImageItems = getPreviewImageItems({ spot, experience })
 
   const previewItem = useMemo(() => {
     if (!spot) return null
@@ -158,8 +159,8 @@ export default function SpotPreviewPanel({
           {!loading && !error && (
             <>
               <PreviewImageSlider
-                key={`${rawName}-${previewImages.join('|')}`}
-                images={previewImages}
+                key={`${rawName}-${previewImageItems.map(image => image.url).join('|')}`}
+                images={previewImageItems}
                 name={name}
               />
               <div className="flex flex-col gap-3 px-5 pb-4 pt-3 lg:px-7">
@@ -207,12 +208,13 @@ function PreviewImageSlider({ images = [], name }) {
   if (images.length === 0) return null
 
   const activeImage = images[Math.min(activeIndex, images.length - 1)] || images[0]
+  const creditLabel = getImageCreditLabel(activeImage)
 
   return (
     <section className="bg-[#fffaf2]">
       <div className="relative aspect-[16/9] w-full bg-[#ece6da]">
         <img
-          src={activeImage}
+          src={activeImage.url}
           alt={images.length > 1 ? `${name} 미리보기 ${activeIndex + 1}` : `${name} 미리보기`}
           className="h-full w-full object-cover"
         />
@@ -227,7 +229,7 @@ function PreviewImageSlider({ images = [], name }) {
         <div className="flex gap-3 overflow-x-auto rounded-t-[1.5rem] bg-[#fffaf2] px-5 pb-3 pt-3 lg:px-7">
           {images.map((image, index) => (
             <button
-              key={`${image}-${index}`}
+              key={`${image.url}-${index}`}
               type="button"
               onClick={() => setActiveIndex(index)}
               className={`h-16 w-28 shrink-0 overflow-hidden rounded-xl border-2 transition-colors ${
@@ -235,9 +237,28 @@ function PreviewImageSlider({ images = [], name }) {
               }`}
               aria-label={`${name} 미리보기 이미지 ${index + 1}`}
             >
-              <img src={image} alt="" className="h-full w-full object-cover" loading="lazy" />
+              <img src={image.url} alt="" className="h-full w-full object-cover" loading="lazy" />
             </button>
           ))}
+        </div>
+      )}
+
+      {creditLabel && (
+        <div className="px-5 pb-3 lg:px-7">
+          {activeImage.source_url ? (
+            <a
+              href={activeImage.source_url}
+              target="_blank"
+              rel="noreferrer"
+              className="block break-keep text-[11px] font-bold leading-relaxed text-[#8a817a] underline-offset-2 hover:text-[#075f5b] hover:underline"
+            >
+              {creditLabel}
+            </a>
+          ) : (
+            <p className="break-keep text-[11px] font-bold leading-relaxed text-[#8a817a]">
+              {creditLabel}
+            </p>
+          )}
         </div>
       )}
     </section>
@@ -363,20 +384,22 @@ function LoadingPreview() {
   )
 }
 
-function getPreviewImages({ spot, experience }) {
-  const detailImages = [
+function getPreviewImageItems({ spot, experience }) {
+  const creditedImages = makeImageAttributionItems([
+    ...(experience?.detail_images || []),
+    ...(experience?.tourist_spot_images || []),
+    ...(spot?.detailImages || []),
+    ...(spot?.tourist_spot_images || []),
+    ...(spot?.experienceContent?.detail_images || []),
+    ...(spot?.experienceContent?.tourist_spot_images || []),
+  ])
+
+  if (creditedImages.length > 0) return creditedImages
+
+  const fallbackImages = [
     ...(experience?.detail_image_urls || []),
     ...(spot?.detailImageUrls || []),
     ...(spot?.detail_image_urls || []),
-    ...(experience?.detail_images || []).map(image => image?.image_url),
-  ]
-    .map(value => normalizeImageUrl(value || ''))
-    .filter(Boolean)
-    .filter((value, index, list) => list.indexOf(value) === index)
-
-  if (detailImages.length > 0) return detailImages
-
-  const fallbackImages = [
     experience?.thumbnail_url,
     spot?.thumbnailUrl,
     spot?.thumbnail_url,
@@ -391,9 +414,9 @@ function getPreviewImages({ spot, experience }) {
   ]
 
   return fallbackImages
-    .map(value => normalizeImageUrl(value || ''))
+    .map(value => makeUncreditedImageItem(normalizeImageUrl(value || '')))
     .filter(Boolean)
-    .filter((value, index, list) => list.indexOf(value) === index)
+    .filter((value, index, list) => list.findIndex(item => item.url === value.url) === index)
 }
 
 function getPreviewCategoryLabel(spot, experience) {

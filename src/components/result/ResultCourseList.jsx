@@ -79,14 +79,6 @@ export default function ResultCourseList({ course = [], onMoveItem, onOpenDetail
                       오디오 듣기
                     </button>
                   )}
-                  <button
-                    type="button"
-                    onClick={() => onOpenDetail(idx)}
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-lg font-black text-[#6f6259] shadow-[0_6px_16px_rgba(48,43,41,0.12)] transition-colors hover:bg-[#eef6f1] hover:text-[#075f5b] sm:h-9 sm:w-9"
-                    aria-label={`${displayName} 상세 보기`}
-                  >
-                    ›
-                  </button>
                   {(onMoveItem || onRemoveItem) && (
                     <button
                       type="button"

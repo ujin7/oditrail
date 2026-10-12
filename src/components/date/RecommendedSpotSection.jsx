@@ -6,8 +6,7 @@ export default function RecommendedSpotSection({
   recommended,
   ranking,
   onConfirm,
-  onRandom,
-  onShowList,
+  onPreview,
 }) {
   if (!recommended) return null
 
@@ -17,12 +16,10 @@ export default function RecommendedSpotSection({
         selectedDate={selectedDate}
         spot={recommended}
         onConfirm={onConfirm}
-        onRandom={onRandom}
-        onShowList={onShowList}
       />
 
-      <h3 className="mb-3 text-sm font-black text-[#075f5b]">오디오 중심 관광지 TOP 10</h3>
-      <RankingList spots={ranking.slice(0, 10)} onSelect={onConfirm} readonly />
+      <h3 className="mb-3 text-sm font-black text-[#075f5b]">이 날짜에 덜 붐비는 관광지 TOP 10</h3>
+      <RankingList spots={ranking.slice(0, 10)} onPreview={onPreview} onSelect={onConfirm} />
     </>
   )
 }

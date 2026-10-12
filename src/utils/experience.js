@@ -18,7 +18,7 @@ const SPOT_SELECT = [
   'hero_url',
   'sort_order',
   'is_active',
-  'tourist_spot_images(image_url, source, source_url, sort_order)',
+  'tourist_spot_images(image_url, source, source_url, sort_order, is_active)',
 ].join(', ')
 
 const LEGACY_CONTENT_SELECT = [
@@ -104,6 +104,24 @@ export async function getExperienceContentsByRegionFromDB(regionName) {
     logHandledError('Supabase tourist_spots content query failed:', error)
     return getLegacyExperienceContentsByRegionFromDB(keyword)
   }
+}
+
+export async function getDateSearchTouristSpotsFromDB(regionName) {
+  const keyword = regionName?.trim()
+  if (!keyword) throw new Error('지역 정보가 없습니다.')
+  if (!supabase) throw new Error('Supabase 연결 정보가 없습니다.')
+
+  const { data, error } = await supabase
+    .from('tourist_spots')
+    .select(SPOT_SELECT)
+    .eq('is_active', true)
+    .ilike('city', `%${normalizeRegionName(keyword)}%`)
+    .order('sort_order', { ascending: true })
+    .order('spot_name', { ascending: true })
+
+  if (error) throw error
+
+  return attachGuideAndMission(data || [])
 }
 
 export async function findExperienceContentFromDB(name) {
@@ -233,7 +251,8 @@ function makeFirstBySpotIdMap(items) {
 }
 
 function mapSpotToExperience({ spot, audioGuide, mission }) {
-  const detailImageUrls = getSpotDetailImageUrls(spot)
+  const detailImages = getSpotDetailImages(spot)
+  const detailImageUrls = detailImages.map(image => image.image_url)
 
   return {
     id: spot.spot_id,
@@ -256,7 +275,8 @@ function mapSpotToExperience({ spot, audioGuide, mission }) {
     thumbnail_url: spot.thumbnail_url,
     hero_url: spot.hero_url,
     detail_image_urls: detailImageUrls,
-    detail_images: detailImageUrls.map(image_url => ({ image_url })),
+    detail_images: detailImages,
+    tourist_spot_images: detailImages,
     sort_order: spot.sort_order || 0,
     lat: spot.lat,
     lng: spot.lng,
@@ -366,11 +386,16 @@ async function findSingleLegacyExperienceByFilter(applyFilter) {
   return data?.[0] || null
 }
 
-function getSpotDetailImageUrls(spot = {}) {
+function getSpotDetailImages(spot = {}) {
   return [...(spot.tourist_spot_images || [])]
-    .filter(image => image?.image_url)
+    .filter(image => image?.image_url && image.is_active !== false)
     .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
-    .map(image => image.image_url)
+    .map(image => ({
+      image_url: image.image_url,
+      source: typeof image.source === 'string' ? image.source.trim() : '',
+      source_url: typeof image.source_url === 'string' ? image.source_url.trim() : '',
+      sort_order: image.sort_order ?? 0,
+    }))
 }
 
 function escapeIlikePattern(value = '') {
