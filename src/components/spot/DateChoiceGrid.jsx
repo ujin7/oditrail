@@ -67,10 +67,15 @@ export default function DateChoiceGrid({
               onClick={() => onSelect(item)}
               title={title}
               aria-pressed={selected}
-              className={`relative flex aspect-square min-h-0 flex-col items-center justify-center rounded-2xl border bg-white px-1 text-center transition-all hover:-translate-y-0.5 hover:border-[#cfe3d9] hover:bg-[#eef6f1] ${
+              style={selected ? {
+                backgroundColor: '#075f5b',
+                borderColor: '#075f5b',
+                color: '#ffffff',
+              } : undefined}
+              className={`relative flex aspect-square min-h-0 flex-col items-center justify-center rounded-2xl border px-1 text-center transition-all hover:-translate-y-0.5 hover:border-[#cfe3d9] ${
                 selected
-                  ? 'border-[#075f5b] bg-[#075f5b] text-white shadow-[0_10px_22px_rgba(7,95,91,0.22)]'
-                  : 'border-[#F4E8D9] text-[#302B29] shadow-[0_8px_18px_rgba(48,43,41,0.04)]'
+                  ? 'shadow-[0_10px_22px_rgba(7,95,91,0.22)] hover:bg-[#075f5b]'
+                  : 'border-[#F4E8D9] bg-white text-[#302B29] shadow-[0_8px_18px_rgba(48,43,41,0.04)] hover:bg-[#eef6f1]'
               }`}
             >
               {recommended && (
@@ -78,7 +83,9 @@ export default function DateChoiceGrid({
                   ★
                 </span>
               )}
-              <span className="text-sm font-black leading-none sm:text-base">{Number(item.baseYmd.slice(6, 8))}</span>
+              <span className={`text-sm font-black leading-none sm:text-base ${selected ? 'text-white' : 'text-[#302B29]'}`}>
+                {Number(item.baseYmd.slice(6, 8))}
+              </span>
               <span className={`mt-1 h-1.5 w-1.5 rounded-full ${selected ? 'bg-white' : indicatorClass}`} />
               <span className={`mt-0.5 hidden max-w-full truncate text-[9px] font-black sm:block ${selected ? 'text-white/88' : 'text-[#8a817a]'}`}>
                 {label}

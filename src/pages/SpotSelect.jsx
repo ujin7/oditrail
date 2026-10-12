@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { getSpotList } from '../api/tourApi'
 import raonHappyImage from '../assets/characters/raon/happy.webp'
-import raonIconImage from '../assets/characters/raon/icon.webp'
+import { GreenPageHeader } from '../components/layout'
 import SpotList from '../components/spot/SpotList'
 import SpotPreviewPanel from '../components/spot/SpotPreviewPanel'
 import { getRegionCharacter } from '../data/regionCharacters'
@@ -197,17 +197,18 @@ export default function SpotSelect() {
   }
 
   return (
-    <div className={`ot-page pt-0 ${selectedSpots.length > 0 ? 'pb-[14rem] sm:pb-[15rem] lg:pb-8' : 'pb-8'}`}>
-      <MobileTopBar onMenu={() => {}} />
-
+    <div className={`ot-page ${selectedSpots.length > 0 ? 'pb-[14rem] sm:pb-[15rem] lg:pb-8' : 'pb-8'}`}>
       <div className="ot-container">
-        <Breadcrumb onBack={() => navigate('/')} />
+        <GreenPageHeader
+          title="관광지 선택"
+          description="가고 싶은 곳을 골라 나만의 경주 여행을 시작해보세요."
+          backLabel="홈으로"
+          onBack={() => navigate('/')}
+        />
 
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+        <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
           <section className="min-w-0">
-            <HeroCopy />
-
-            <div className="mt-4 flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center lg:mt-5">
+            <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
               <SearchBox value={searchQuery} onChange={setSearchQuery} />
               <CategoryTabs active={activeFilter} onChange={setActiveFilter} />
               <p className="shrink-0 text-sm font-bold text-[#5f5248]">전체 {spots.length}곳</p>
@@ -251,56 +252,13 @@ export default function SpotSelect() {
         character={character}
         error={previewError}
         experience={previewExperience}
+        isSelected={previewSpot ? selectedSpotIds.includes(getSpotId(previewSpot)) : false}
         loading={previewLoading}
         onClose={handleClosePreview}
+        onSelect={spot => handleSpotToggle(getSpotId(spot))}
         regionName={region?.name}
         spot={previewSpot}
       />
-    </div>
-  )
-}
-
-function MobileTopBar({ onMenu }) {
-  return (
-    <header className="-mx-4 mb-0 flex h-[74px] items-center justify-between border-b border-[#F4E8D9] bg-[#FFFAF5]/95 px-5 backdrop-blur lg:hidden">
-      <Link to="/" className="flex items-center gap-2" aria-label="OdiTrail home">
-        <img src={raonIconImage} alt="" className="h-11 w-11 rounded-2xl object-contain" />
-        <div>
-          <p className="text-lg font-black leading-none text-[#302B29]">OdiTrail</p>
-          <p className="mt-1 text-xs font-bold text-[#88644F]">감성 오디오 여행</p>
-        </div>
-      </Link>
-      <button type="button" onClick={onMenu} className="flex h-10 w-10 items-center justify-center text-[#302B29]" aria-label="메뉴 열기">
-        <MenuIcon className="h-6 w-6" />
-      </button>
-    </header>
-  )
-}
-
-function Breadcrumb({ onBack }) {
-  return (
-    <nav className="mb-3 mt-4 flex items-center gap-2 text-xs font-bold text-[#8a817a] lg:mt-0">
-      <button type="button" onClick={onBack} className="inline-flex items-center gap-1 hover:text-[#075f5b]">
-        <HomeIcon className="h-3.5 w-3.5" />
-        여행
-      </button>
-      <span>›</span>
-      <span className="text-[#075f5b]">경주 관광지 선택</span>
-    </nav>
-  )
-}
-
-function HeroCopy() {
-  return (
-    <div className="relative overflow-hidden rounded-[var(--radius-panel)] bg-[#f9f4ed]/70 px-5 pb-6 pt-8 lg:bg-transparent lg:px-10 lg:pb-10 lg:pt-11">
-      <div className="pointer-events-none absolute inset-y-0 right-0 w-36 bg-[radial-gradient(circle_at_60%_30%,rgba(7,95,91,0.14),transparent_12rem)] lg:hidden" />
-      <p className="hidden text-xs font-black uppercase tracking-[0.28em] text-[#88644F] lg:block">Gyeongju</p>
-      <h1 className="relative text-balance-ko text-3xl font-black leading-tight text-[#075f5b] lg:mt-3 lg:text-5xl">
-        어디부터 둘러볼까요?
-      </h1>
-      <p className="relative mt-2 text-pretty-ko text-sm font-semibold leading-relaxed text-[#3f342c] lg:text-lg">
-        가고 싶은 관광지를 선택하면 라온이가 여행 코스를 만들어 드려요.
-      </p>
     </div>
   )
 }
@@ -533,6 +491,7 @@ function createDbSpotList(contents = [], tourItems = [], region) {
         rlteCtgryMclsNm: region.name,
         area: region.name,
         regionName: region.name,
+        detailed_address: content.detailed_address,
         areaCd: region.areaCd,
         signguCd: region.signguCd,
         lat: content.lat ?? tourSpot?.lat,
@@ -616,25 +575,6 @@ function SearchIcon({ className = '' }) {
     <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="11" cy="11" r="7" />
       <path d="m20 20-3.5-3.5" />
-    </svg>
-  )
-}
-
-function MenuIcon({ className = '' }) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round">
-      <path d="M5 7h14" />
-      <path d="M5 12h14" />
-      <path d="M5 17h14" />
-    </svg>
-  )
-}
-
-function HomeIcon({ className = '' }) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M4 11.5 12 5l8 6.5" />
-      <path d="M6.5 10.5V20h11v-9.5" />
     </svg>
   )
 }

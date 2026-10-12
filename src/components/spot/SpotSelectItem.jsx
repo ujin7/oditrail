@@ -50,6 +50,10 @@ export default function SpotSelectItem({
       }`}
     >
       {selected && (
+        <span className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] ring-2 ring-inset ring-[#075f5b]" aria-hidden="true" />
+      )}
+
+      {selected && (
         <span className="absolute right-2 top-2 z-20 flex h-6 w-6 items-center justify-center rounded-full bg-[#075f5b] text-xs font-black text-white shadow-md sm:h-7 sm:w-7 sm:text-sm">
           ✓
         </span>
