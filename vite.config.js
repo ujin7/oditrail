@@ -18,13 +18,18 @@ export default defineConfig({
         display: 'standalone',
         start_url: '/',
         icons: [
-          { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' },
+          { src: '/pwa-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/pwa-512.png', sizes: '512x512', type: 'image/png' },
+          { src: '/pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {
         globPatterns: [
           'index.html',
-          'favicon.svg',
+          'favicon-32.png',
+          'apple-touch-icon.png',
+          'pwa-192.png',
+          'pwa-512.png',
           'manifest.webmanifest',
           'registerSW.js',
           'assets/index-*.css',
