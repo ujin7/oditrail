@@ -360,7 +360,7 @@ function SpotFallbackHeader({ backLabel, description, onBack, progressLabel, tit
         {backLabel}
       </PageBackButton>
       <p className="text-xs font-black uppercase tracking-[0.18em] text-[#88644F]">
-        Gyeongju Audio Trail
+        ODITRAIL
       </p>
       <h1 className="mt-2 text-balance-ko text-[28px] font-black leading-tight text-[#302B29] lg:text-4xl">
         {title}

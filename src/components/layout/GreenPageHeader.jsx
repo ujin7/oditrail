@@ -3,6 +3,7 @@ import PageBackButton from './PageBackButton'
 export default function GreenPageHeader({
   title,
   description,
+  label = 'ODITRAIL',
   backLabel,
   onBack,
   children,
@@ -13,7 +14,7 @@ export default function GreenPageHeader({
   const isLight = variant === 'light'
 
   return (
-    <header className={`relative overflow-hidden rounded-[var(--radius-panel)] px-5 pb-6 pt-8 lg:px-10 lg:pb-10 lg:pt-11 ${
+    <header className={`relative min-h-[184px] overflow-hidden rounded-[var(--radius-panel)] px-5 pb-6 pt-6 lg:min-h-[216px] lg:px-10 lg:pb-10 lg:pt-9 ${
       isLight
         ? 'border border-[#F4E8D9] bg-white/88 text-[#302B29] shadow-[0_12px_28px_rgba(48,43,41,0.08)] backdrop-blur'
         : 'gyeongju-hero text-white shadow-[0_12px_28px_rgba(48,43,41,0.10)]'
@@ -51,9 +52,9 @@ export default function GreenPageHeader({
           </PageBackButton>
         )}
         <p className={`mb-2 text-xs font-black uppercase tracking-[0.18em] ${isLight ? 'text-[#88644F]' : 'text-[#ffe2a3]'}`}>
-          Gyeongju Audio Trail
+          {label}
         </p>
-        {title && <h1 className="text-balance-ko text-2xl font-black lg:text-4xl">{title}</h1>}
+        {title && <h1 className="text-balance-ko text-2xl font-black leading-tight lg:text-4xl">{title}</h1>}
         {description && (
           <p className={`text-pretty-ko mt-2 max-w-2xl text-sm font-semibold leading-relaxed lg:text-base ${isLight ? 'text-[#6f6259]' : 'text-[#e8fbf5]'}`}>
             {description}

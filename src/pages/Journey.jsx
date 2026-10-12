@@ -47,7 +47,6 @@ export default function Journey() {
       <JourneyPageHero
         active={hasActiveTrip}
         backgroundImage={getTripHeroImage(currentTrip) || getTripFallbackImage()}
-        onBack={() => navigate('/')}
       />
 
       <PageContent className="-mt-3 lg:mt-5">
@@ -92,25 +91,14 @@ export default function Journey() {
               <p className="mb-3 text-sm font-black text-[#075f5b]">코스 전체 보기</p>
               <div className="flex flex-col divide-y divide-[#F4E8D9] overflow-hidden rounded-[20px] border border-[#F4E8D9] bg-white/78 shadow-[0_10px_22px_rgba(48,43,41,0.04)]">
                 {course.map((item, index) => (
-                  <button
+                  <JourneyCourseRow
                     key={item.rlteTatsCd || `${item.rlteTatsNm}-${index}`}
+                    area={currentTrip?.spot?.area}
+                    index={index}
+                    item={item}
                     onClick={() => navigate(`/course-spot/${index}`)}
-                    className="bg-white/0 px-4 py-3 text-left transition-colors hover:bg-[#eef6f1]"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <p className="text-sm font-black text-[#302B29]">
-                          {index + 1}. {getDisplayCourseItemName(item, currentTrip?.spot?.area)}
-                        </p>
-                        <p className="mt-1 text-xs font-semibold text-[#8a817a]">
-                          {item.timeLabel || getCourseCategoryLabel(item.rlteCtgryLclsNm)}
-                        </p>
-                      </div>
-                      <span className={`shrink-0 rounded-full px-2 py-1 text-xs font-semibold ${getStepTone(index, safeIndex)}`}>
-                        {getStepLabel(index, safeIndex)}
-                      </span>
-                    </div>
-                  </button>
+                    safeIndex={safeIndex}
+                  />
                 ))}
               </div>
             </section>
@@ -120,6 +108,39 @@ export default function Journey() {
         )}
       </PageContent>
     </PageShell>
+  )
+}
+
+function JourneyCourseRow({ area, index, item, onClick, safeIndex }) {
+  const thumbnail = getCourseItemThumbnailInfo(item)
+  const imageUrl = thumbnail.url || getTripFallbackImage()
+
+  return (
+    <button
+      onClick={onClick}
+      className="bg-white/0 px-3 py-3 text-left transition-colors hover:bg-[#eef6f1] sm:px-4"
+    >
+      <div className="grid min-w-0 grid-cols-[3.75rem_minmax(0,1fr)_auto] items-center gap-3">
+        <img
+          src={imageUrl}
+          alt=""
+          className={`h-14 w-[3.75rem] rounded-xl bg-[#eef6f1] ${thumbnail.isFallback ? 'object-contain' : 'object-cover'}`}
+          loading="lazy"
+          decoding="async"
+        />
+        <div className="min-w-0">
+          <p className="line-clamp-2 text-sm font-black leading-snug text-[#302B29]">
+            {index + 1}. {getDisplayCourseItemName(item, area)}
+          </p>
+          <p className="mt-1 truncate text-xs font-semibold text-[#8a817a]">
+            {item.timeLabel || getCourseCategoryLabel(item.rlteCtgryLclsNm)}
+          </p>
+        </div>
+        <span className={`shrink-0 rounded-full px-2 py-1 text-xs font-semibold ${getStepTone(index, safeIndex)}`}>
+          {getStepLabel(index, safeIndex)}
+        </span>
+      </div>
+    </button>
   )
 }
 
@@ -250,14 +271,23 @@ function JourneyFocusCard({ label, item, tone }) {
     ? 'bg-emerald-50 text-emerald-700'
     : 'bg-gray-100 text-gray-500'
   const displayName = getDisplayCourseItemName(item)
+  const thumbnail = getCourseItemThumbnailInfo(item)
+  const imageUrl = thumbnail.url || getTripFallbackImage()
 
   return (
-    <section className="rounded-2xl border border-[#F4E8D9] bg-white/82 px-4 py-3 shadow-[0_8px_18px_rgba(48,43,41,0.04)]">
-      <div className="flex items-start justify-between gap-3">
-        <div>
+    <section className="rounded-2xl border border-[#F4E8D9] bg-white/82 p-3 shadow-[0_8px_18px_rgba(48,43,41,0.04)]">
+      <div className="grid min-w-0 grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-3">
+        <img
+          src={imageUrl}
+          alt=""
+          className={`h-16 w-[4.5rem] rounded-xl bg-[#eef6f1] ${thumbnail.isFallback ? 'object-contain' : 'object-cover'}`}
+          loading="lazy"
+          decoding="async"
+        />
+        <div className="min-w-0">
           <p className="text-xs font-bold text-[#8a817a]">{label}</p>
-          <p className="mt-1 text-base font-black text-[#302B29]">{displayName}</p>
-          <p className="mt-1 text-xs font-semibold text-[#8a817a]">
+          <p className="mt-1 line-clamp-2 text-base font-black leading-snug text-[#302B29]">{displayName}</p>
+          <p className="mt-1 truncate text-xs font-semibold text-[#8a817a]">
             {item.timeLabel || getCourseCategoryLabel(item.rlteCtgryLclsNm)}
           </p>
         </div>
@@ -269,21 +299,15 @@ function JourneyFocusCard({ label, item, tone }) {
   )
 }
 
-function JourneyPageHero({ active, backgroundImage, onBack }) {
+function JourneyPageHero({ active, backgroundImage }) {
   return (
     <header className="relative -mx-4 -mt-4 min-h-[218px] overflow-hidden px-5 pb-9 pt-10 lg:mx-0 lg:mt-0 lg:min-h-[230px] lg:rounded-[28px] lg:px-10 lg:pt-10">
-      <img src={backgroundImage} alt="" className="absolute inset-0 h-full w-full object-cover opacity-42" />
-      <div className="absolute inset-0 bg-gradient-to-b from-[#FFFAF5]/90 via-[#FFFAF5]/62 to-[#FFFAF5]" />
-      <div className="absolute inset-0 bg-gradient-to-r from-[#075f5b]/14 via-transparent to-transparent" />
+      <img src={backgroundImage} alt="" className="absolute inset-0 h-full w-full object-cover opacity-90" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#FFFAF5]/50 via-[#FFFAF5]/20 to-[#FFFAF5]/78" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#FFFAF5]/64 via-[#FFFAF5]/24 to-transparent" />
+      <div className="absolute inset-0 bg-[#075f5b]/8" />
       <div className="relative z-10 pt-5 lg:pt-8">
-        <button
-          type="button"
-          onClick={onBack}
-          className="mb-4 rounded-full bg-white/72 px-3 py-2 text-xs font-black text-[#075f5b] shadow-sm backdrop-blur"
-        >
-          홈으로
-        </button>
-        <p className="text-sm font-black text-[#075f5b]">Gyeongju Audio Trail</p>
+        <p className="text-sm font-black text-[#075f5b]">OdiTrail</p>
         <h1 className="mt-2 text-[34px] font-black leading-tight text-[#111111] lg:text-5xl">여행</h1>
         <p className="mt-2 max-w-xl text-sm font-semibold leading-relaxed text-[#302B29]">
           {active ? '진행 중인 코스를 이어갈 수 있어요.' : '오늘의 경주 여행을 시작해보세요.'}

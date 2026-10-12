@@ -24,8 +24,10 @@ export default function Saved() {
   return (
     <div className="min-h-dvh overflow-x-hidden bg-[#FFFAF5] pb-[calc(5.75rem+env(safe-area-inset-bottom))] lg:pb-12">
       <header className="relative mx-auto min-h-[245px] w-full max-w-[1180px] overflow-hidden px-5 pb-10 pt-10 lg:mt-6 lg:rounded-[28px] lg:px-10">
-        <img src={backgroundImage} alt="" className="absolute inset-0 h-full w-full object-cover opacity-55" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#FFFAF5]/88 via-[#FFFAF5]/70 to-[#FFFAF5]" />
+        <img src={backgroundImage} alt="" className="absolute inset-0 h-full w-full object-cover opacity-90" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#FFFAF5]/50 via-[#FFFAF5]/20 to-[#FFFAF5]/78" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#FFFAF5]/64 via-[#FFFAF5]/24 to-transparent" />
+        <div className="absolute inset-0 bg-[#075f5b]/8" />
         <div className="relative z-10 pt-6">
           <p className="text-sm font-black text-[#075f5b]">나의 여행 기록</p>
           <h1 className="mt-2 text-[34px] font-black leading-tight text-[#111111] lg:text-5xl">저장한 여행</h1>

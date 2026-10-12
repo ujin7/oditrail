@@ -3,19 +3,18 @@ import { useNavigate } from 'react-router-dom'
 import { searchPlacesByKeyword } from '../api/kakaoLocalApi'
 import { getRelatedSpots, getSpotList } from '../api/tourApi'
 import CourseMap, { RouteMapPanel } from '../components/CourseMap'
-import { PageBackButton } from '../components/layout'
+import { GreenPageHeader } from '../components/layout'
 import AuxiliarySpotNotice from '../components/result/AuxiliarySpotNotice'
 import CourseStartButton from '../components/result/CourseStartButton'
 import RecommendationReasonCard from '../components/result/RecommendationReasonCard'
 import ResultCourseList from '../components/result/ResultCourseList'
-import { createCongestionInsight, getRecommendationReasons } from '../utils/courseInsights'
+import { getRecommendationReasons } from '../utils/courseInsights'
 import { isMealItem, isRestItem } from '../utils/course'
 import { enrichCourseWithLocalPlaces, hasLocalPlaceItems } from '../utils/enrichCourseWithLocalPlaces'
 import { generateCourse } from '../utils/generateCourse'
 import { useTripStore } from '../stores/tripStore'
 import { getErrorMessage } from '../utils/errors'
 import { getExperienceContentsByRegionFromDB } from '../utils/experience'
-import { formatCongestionRate, formatDateYmd, getCongestionLabel, parseCongestionRate } from '../utils/congestion'
 import raonHappyImage from '../assets/characters/raon/happy.webp'
 
 export default function Result() {
@@ -25,7 +24,6 @@ export default function Result() {
   const setSelectedCourse = useTripStore(state => state.setSelectedCourse)
   const startTrip = useTripStore(state => state.startTrip)
   const [course, setCourse] = useState([])
-  const [congestionInsight, setCongestionInsight] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [isRouteMapOpen, setIsRouteMapOpen] = useState(false)
@@ -58,13 +56,12 @@ export default function Result() {
       const nextCourse = await enrichCourseWithLocalPlaces(baseCourse, spot)
 
       updateCourse(nextCourse)
-      setCongestionInsight(createCongestionInsight({ date, spot, spotItems }))
     } catch (e) {
       setError(getErrorMessage(e, '코스를 생성하지 못했습니다.'))
     } finally {
       setLoading(false)
     }
-  }, [date, spot, updateCourse])
+  }, [spot, updateCourse])
 
   useEffect(() => {
     if (!spot) {
@@ -165,37 +162,21 @@ export default function Result() {
   return (
     <div className="ot-page overflow-x-hidden pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
       <div className="ot-container">
-        <PageBackButton onClick={() => navigate(backTarget.path)} className="mb-4">
-          {backTarget.label}
-        </PageBackButton>
 
-        <ResultHero
-          courseCount={course.length}
-          date={date}
-          heroUrl={getHeroImageUrl(spot, course)}
-          insight={congestionInsight}
-          regionName={spot?.area || '경주'}
+        <ResultTopHeader
+          backLabel={backTarget.label}
+          onBack={() => navigate(backTarget.path)}
         />
 
-        <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(340px,0.9fr)] lg:items-start">
+        <div className="mt-5 grid gap-5 lg:mt-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(340px,0.9fr)] lg:items-start">
           <section className="min-w-0">
-            <div className="mb-4 flex flex-col gap-2 border-b border-[#F4E8D9] pb-4 lg:flex-row lg:flex-wrap lg:items-end lg:justify-between">
+            <div className="mb-3 flex items-center justify-between gap-3 lg:mb-4">
               <div className="min-w-0">
-                <div className="flex min-w-0 items-center justify-between gap-3">
-                  <h1 className="text-[22px] font-black leading-tight text-[#302B29] lg:text-[28px]">오늘의 추천 코스</h1>
-                  <span className="shrink-0 rounded-full bg-[#eef6f1] px-3 py-1.5 text-xs font-black text-[#075f5b] lg:hidden">
-                    {course.length}곳
-                  </span>
-                </div>
-                <p className="mt-1 text-sm font-bold text-[#6f6259]">
-                  라온이 엄선한 {course.length}곳의 여행 순서예요.
-                </p>
+                <h1 className="text-[22px] font-black leading-tight text-[#302B29] lg:text-[28px]">오늘의 추천 코스</h1>
               </div>
-              <div className="flex min-w-[220px] flex-1 flex-col items-stretch gap-2 sm:max-w-[360px] sm:items-end">
-                <p className="text-pretty-ko text-xs font-bold leading-relaxed text-[#6f6259] sm:text-right">
-                  카카오맵에서 주변 식당·카페를 검색해 코스에 추가할 수 있어요.
-                </p>
-              </div>
+              <span className="shrink-0 rounded-full bg-[#eef6f1] px-3 py-1.5 text-xs font-black text-[#075f5b]">
+                {course.length}곳
+              </span>
             </div>
 
             {spot?.auxiliarySpot && <AuxiliarySpotNotice />}
@@ -282,124 +263,14 @@ function CourseLoadingScreen() {
   )
 }
 
-function ResultHero({ courseCount, date, heroUrl, insight, regionName }) {
-  const currentRate = insight?.currentRate ?? date?.cnctrRate
-  const hasCurrentRate = parseCongestionRate(currentRate) !== null
-  const congestionLabel = hasCurrentRate ? getCongestionLabel(currentRate) : ''
-  const averageComparison = getAverageComparisonText(insight)
-
+function ResultTopHeader({ backLabel, onBack }) {
   return (
-    <section className="relative overflow-hidden rounded-[var(--radius-panel)] bg-[#075f5b] text-white shadow-[0_12px_28px_rgba(48,43,41,0.10)]">
-      {heroUrl && (
-        <img
-          src={heroUrl}
-          alt=""
-          className="absolute inset-0 h-full w-full object-cover"
-          fetchPriority="high"
-        />
-      )}
-      <div className="absolute inset-0 bg-gradient-to-r from-[#063f3c]/95 via-[#075f5b]/76 to-[#075f5b]/35" />
-      <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#063f3c]/55 to-transparent" />
-
-      <img
-        src={raonHappyImage}
-        alt="라온이"
-        className="pointer-events-none absolute right-3 top-[4.6rem] z-10 w-16 drop-shadow-[0_16px_18px_rgba(0,0,0,0.28)] lg:hidden"
-        loading="lazy"
-        decoding="async"
-      />
-
-      <div className="relative grid gap-3 p-4 sm:p-6 lg:min-h-[220px] lg:grid-cols-[minmax(0,1fr)_minmax(470px,0.92fr)] lg:items-center lg:gap-4 lg:p-6">
-        <div className="max-w-xl pr-14 sm:pr-0">
-          <p className="text-xs font-black uppercase tracking-[0.18em] text-emerald-100">
-            {[regionName, formatDateYmd(date?.baseYmd)].filter(Boolean).join(' · ')}
-          </p>
-          <h2 className="mt-2 text-[28px] font-black leading-tight tracking-normal sm:text-4xl lg:text-[40px]">
-            라온이 추천하는 {regionName} 하루 코스
-          </h2>
-          <MobileHeroSummary
-            averageComparison={averageComparison}
-            congestionLabel={congestionLabel}
-            courseCount={courseCount}
-            currentRate={currentRate}
-          />
-          <p className="text-pretty-ko mt-2 hidden max-w-md text-sm font-bold leading-relaxed text-white/88 lg:block">
-            선택한 관광지와 혼잡도를 고려해 걷기 좋은 순서로 준비했어요.
-          </p>
-        </div>
-
-        <div className="relative hidden grid-cols-[5.75rem_minmax(0,1fr)] items-center gap-3 lg:grid">
-          <img
-            src={raonHappyImage}
-            alt="라온이"
-            className="pointer-events-none relative z-10 w-full max-w-[4.25rem] justify-self-center drop-shadow-[0_16px_18px_rgba(0,0,0,0.28)] sm:max-w-32 lg:max-w-28 lg:translate-x-3"
-            loading="lazy"
-            decoding="async"
-          />
-          <div className="grid min-w-0 grid-cols-3 gap-1 rounded-2xl border border-white/25 bg-white/94 p-2.5 text-[#302B29] shadow-[0_12px_24px_rgba(0,0,0,0.14)] backdrop-blur sm:gap-1.5 sm:p-3 lg:gap-1.5 lg:p-3 lg:pl-5">
-            <HeroSummaryItem label="추천 코스" value={`${courseCount}곳`} />
-            <HeroSummaryItem
-              label="선택일 혼잡도"
-              value={formatCongestionRate(currentRate)}
-              badge={congestionLabel}
-            />
-            {averageComparison && (
-              <HeroSummaryItem
-                label="평균과 비교"
-                value={averageComparison}
-                helper={`평균 ${formatCongestionRate(insight.averageRate)}`}
-              />
-            )}
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function MobileHeroSummary({ averageComparison, congestionLabel, courseCount, currentRate }) {
-  const hasCurrentRate = parseCongestionRate(currentRate) !== null
-
-  return (
-    <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-black text-white/94 lg:hidden">
-      <span>{courseCount}곳</span>
-      <span className="text-white/55">|</span>
-      {hasCurrentRate ? (
-        <>
-          <span>{formatCongestionRate(currentRate)}</span>
-          {congestionLabel && (
-            <span className="rounded-full bg-white/90 px-1.5 py-0.5 text-[10px] text-red-500">
-              {congestionLabel}
-            </span>
-          )}
-          {averageComparison && (
-            <>
-              <span className="text-white/55">|</span>
-              <span>평균보다 {averageComparison}</span>
-            </>
-          )}
-        </>
-      ) : (
-        <span>혼잡도 정보 없음</span>
-      )}
-    </div>
-  )
-}
-
-function HeroSummaryItem({ badge, helper, label, value }) {
-  return (
-    <div className="min-w-0 border-white/60 px-1 py-1.5 lg:border-b-0 lg:px-3 lg:py-2">
-      <p className="truncate text-[10px] font-black text-[#6f6259] lg:text-xs">{label}</p>
-      <div className="mt-1 flex min-w-0 flex-wrap items-center gap-1 lg:gap-2">
-        <p className="text-[15px] font-black leading-tight text-[#075f5b] sm:text-lg lg:text-xl">{value}</p>
-        {badge && (
-          <span className="rounded-full bg-red-100 px-1.5 py-0.5 text-[10px] font-black text-red-500 sm:px-2 sm:text-[11px]">
-            {badge}
-          </span>
-        )}
-      </div>
-      {helper && <p className="mt-0.5 truncate text-[10px] font-bold text-[#8a817a] sm:text-[11px]">{helper}</p>}
-    </div>
+    <GreenPageHeader
+      title="라온이 추천하는 경주 하루 코스"
+      description="선택한 관광지를 중심으로 하루 코스를 준비했어요."
+      backLabel={backLabel}
+      onBack={onBack}
+    />
   )
 }
 
@@ -550,29 +421,6 @@ function makeDbCourseCandidate(content, spot) {
       : null,
     experienceContent: content,
   }
-}
-
-function getHeroImageUrl(spot = {}, course = []) {
-  return spot.heroUrl ||
-    spot.hero_url ||
-    spot.experienceContent?.hero_url ||
-    course.find(item => item.heroUrl || item.hero_url || item.experienceContent?.hero_url)?.heroUrl ||
-    course.find(item => item.hero_url || item.experienceContent?.hero_url)?.hero_url ||
-    course.find(item => item.experienceContent?.hero_url)?.experienceContent?.hero_url ||
-    spot.thumbnailUrl ||
-    spot.thumbnail_url ||
-    spot.imageUrl ||
-    spot.firstimage ||
-    ''
-}
-
-function getAverageComparisonText(insight) {
-  if (!insight) return ''
-  if (parseCongestionRate(insight.currentRate) === null || parseCongestionRate(insight.averageRate) === null) return ''
-
-  const diff = Math.round((insight.currentRate - insight.averageRate) * 10) / 10
-  if (diff === 0) return '0.0%p'
-  return `${diff > 0 ? '+' : ''}${diff.toFixed(1)}%p`
 }
 
 function getKakaoCourseCategory(place) {
