@@ -11,6 +11,7 @@ import categoryCultureImage from '../assets/spot-categories/culture.webp'
 import categoryHistoryImage from '../assets/spot-categories/history.webp'
 import categoryNatureImage from '../assets/spot-categories/nature.webp'
 import { GYEONGJU_REGION } from '../data/regions'
+import { useKakaoAuth } from '../hooks/useKakaoAuth'
 import { useTripStore } from '../stores/tripStore'
 
 const serviceFeatures = [
@@ -59,6 +60,7 @@ const HOME_INTRO_SEEN_KEY = 'oditrail_home_intro_seen'
 export default function Home() {
   const navigate = useNavigate()
   const setSelectedRegion = useTripStore(state => state.setSelectedRegion)
+  const { authError, isAuthLoading, loginWithKakao, session } = useKakaoAuth('/my')
   const [entryStep, setEntryStep] = useState(() =>
     localStorage.getItem(HOME_INTRO_SEEN_KEY) || localStorage.getItem('oditrail_onboarding_done') ? 'home' : 'splash'
   )
@@ -91,6 +93,14 @@ export default function Home() {
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#FFFAF5]/90 via-[#FFFAF5]/48 to-[#075f5b]/8 lg:from-[#FFFAF5]/92 lg:via-[#FFFAF5]/28 lg:to-transparent" />
         <div className="absolute inset-x-0 -bottom-px h-16 bg-gradient-to-t from-[#FFFAF5] via-[#FFFAF5]/90 to-transparent" />
+        <button
+          type="button"
+          onClick={() => navigate('/my')}
+          aria-label="계정 관리"
+          className="absolute right-4 top-4 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-[#F4E8D9] bg-white/88 text-[#075f5b] shadow-[0_10px_22px_rgba(48,43,41,0.08)] backdrop-blur transition-colors hover:bg-white lg:right-8 lg:top-6"
+        >
+          <UserIcon className="h-6 w-6" />
+        </button>
 
         <div className="relative mx-auto grid min-h-[410px] w-full max-w-[1200px] grid-rows-[1fr_auto] items-center gap-0 px-5 pb-7 pt-6 lg:min-h-[340px] lg:grid-cols-[minmax(0,1fr)_300px] lg:grid-rows-none lg:gap-8 lg:px-8 lg:pb-8 lg:pt-8">
           <div className="max-w-lg text-[#302B29] lg:max-w-xl">
@@ -106,12 +116,17 @@ export default function Home() {
             </p>
             <button
               type="button"
-              onClick={startGyeongjuTrip}
-              className="ot-btn ot-btn-primary mt-4 px-4 py-2.5 text-xs lg:mt-5 lg:px-6 lg:text-sm"
+              onClick={session ? () => navigate('/my') : loginWithKakao}
+              disabled={isAuthLoading}
+              className="mt-4 inline-flex items-center justify-center rounded-2xl bg-[#fee500] px-4 py-2.5 text-xs font-black text-[#191919] shadow-[0_12px_24px_rgba(48,43,41,0.12)] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60 lg:mt-5 lg:px-6 lg:text-sm"
             >
-              경주 관광지 둘러보기
-              <span aria-hidden="true">→</span>
+              {isAuthLoading ? '확인 중' : session ? '마이페이지로 이동' : '카카오 로그인'}
             </button>
+            {authError && (
+              <p className="mt-2 max-w-sm text-xs font-bold leading-relaxed text-red-500">
+                {authError}
+              </p>
+            )}
           </div>
 
           <div className="relative z-10 mx-auto flex w-full max-w-xs items-end justify-end pt-4 lg:max-w-none lg:justify-center lg:self-end lg:pt-0">
@@ -287,5 +302,14 @@ export default function Home() {
         </section>
       </main>
     </div>
+  )
+}
+
+function UserIcon({ className = '' }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" />
+      <path d="M5 21a7 7 0 0 1 14 0" />
+    </svg>
   )
 }

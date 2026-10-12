@@ -6,12 +6,11 @@ const menus = [
   { path: '/', label: '홈', activePaths: ['/'] },
   { path: '/journey', label: '여행', activePaths: ['/journey', '/result', '/course-spot', '/journey-summary'] },
   { path: '/saved', label: '저장', activePaths: ['/saved'] },
-  { path: '/my', label: '마이', activePaths: ['/my'] },
 ]
 
 export default function DesktopHeader() {
   const location = useLocation()
-  const { isAuthLoading, loginWithKakao, logout, session } = useKakaoAuth('/my')
+  const { session } = useKakaoAuth('/my')
 
   return (
     <header className="hidden border-b border-[#F4E8D9] bg-[#FFFAF5]/92 backdrop-blur-xl lg:block">
@@ -54,32 +53,29 @@ export default function DesktopHeader() {
             })}
           </nav>
 
-          {session ? (
-            <div className="flex items-center gap-2 rounded-full border border-[#F4E8D9] bg-white/70 px-3 py-2">
-              <span className="max-w-32 truncate text-xs font-black text-[#5f5248]">
-                {getUserDisplayName(session.user)}
-              </span>
-              <button
-                type="button"
-                onClick={logout}
-                disabled={isAuthLoading}
-                className="rounded-full bg-[#FFFAF5] px-3 py-1.5 text-xs font-black text-[#075f5b] disabled:opacity-60"
-              >
-                로그아웃
-              </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={loginWithKakao}
-              disabled={isAuthLoading}
-              className="rounded-full bg-[#fee500] px-5 py-2.5 text-sm font-black text-[#191919] shadow-sm disabled:opacity-60"
-            >
-              {isAuthLoading ? '확인 중...' : '카카오로 시작하기'}
-            </button>
-          )}
+          <Link
+            to="/my"
+            aria-label="계정 관리"
+            className="flex h-11 items-center gap-2 rounded-full border border-[#F4E8D9] bg-white/70 px-3 text-sm font-black text-[#5f5248] shadow-sm transition-colors hover:bg-white hover:text-[#075f5b]"
+          >
+            <UserIcon className="h-5 w-5 text-[#075f5b]" />
+            {session ? (
+              <span className="max-w-32 truncate">{getUserDisplayName(session.user)}</span>
+            ) : (
+              <span>계정</span>
+            )}
+          </Link>
         </div>
       </div>
     </header>
+  )
+}
+
+function UserIcon({ className = '' }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" />
+      <path d="M5 21a7 7 0 0 1 14 0" />
+    </svg>
   )
 }
