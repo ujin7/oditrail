@@ -3,8 +3,6 @@ export default function DateSearchForm({
   minDate,
   maxDate,
   loading,
-  progress,
-  total,
   onDateChange,
   onSearch,
 }) {
@@ -25,7 +23,7 @@ export default function DateSearchForm({
         disabled={!selectedDate || loading}
         className="ot-btn ot-btn-primary h-16 w-full px-4 py-4 text-base"
       >
-        {loading ? `추천 관광지 찾는 중... (${progress}/${total})` : '덜 붐비는 코스 추천받기'}
+        {loading ? '여유로운 관광지를 찾는 중...' : '덜 붐비는 코스 추천받기'}
       </button>
     </section>
   )

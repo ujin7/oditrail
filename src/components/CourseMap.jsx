@@ -84,6 +84,7 @@ export default function CourseMap({
         spots.forEach(spot => {
           const position = new kakao.maps.LatLng(spot.lat, spot.lng)
           const isCurrent = currentIndex !== null && spot.index === currentIndex
+          const markerAnchor = getMarkerAnchor(spot, spots)
 
           bounds.extend(position)
           linePath.push(position)
@@ -91,8 +92,9 @@ export default function CourseMap({
           const overlay = new kakao.maps.CustomOverlay({
             map,
             position,
-            yAnchor: 1.2,
-            zIndex: isCurrent ? 30 : 15,
+            xAnchor: markerAnchor.x,
+            yAnchor: markerAnchor.y,
+            zIndex: isCurrent ? 30 : 15 + spot.order,
             content: makeMarkerLabel(spot, isCurrent, variant),
           })
 
@@ -103,10 +105,10 @@ export default function CourseMap({
           new kakao.maps.Polyline({
             map,
             path: linePath,
-            strokeWeight: variant === 'mini' ? 3 : 4,
-            strokeColor: '#059669',
-            strokeOpacity: variant === 'mini' ? 0.65 : 0.85,
-            strokeStyle: variant === 'mini' ? 'shortdash' : 'solid',
+            strokeWeight: variant === 'mini' ? 2 : 3,
+            strokeColor: '#64748b',
+            strokeOpacity: variant === 'mini' ? 0.45 : 0.55,
+            strokeStyle: 'shortdash',
           })
 
           map.setBounds(bounds, 32, 32, 32, 32)
@@ -171,10 +173,10 @@ export default function CourseMap({
       <div className="mt-3 flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate text-sm font-black text-[#302B29]">
-            지금 여기, {currentSpot.name}
+            코스 시작 · {currentSpot.name}
           </p>
           <p className="mt-0.5 text-xs font-semibold text-[#8a817a]">
-            {nextSpot ? `다음 장소 ${nextSpot.name}까지 이어져요.` : '마지막 장소까지 도착했어요.'}
+            {nextSpot ? `다음 방문지 · ${nextSpot.name}` : '마지막 방문지까지 확인했어요.'}
           </p>
         </div>
         {shouldShowOpenMapButton && (
@@ -282,10 +284,31 @@ function getNextMapSpot(spots, currentIndex) {
 }
 
 function getRouteSubtitle({ variant, currentSpot, nextSpot, spots }) {
-  if (variant === 'summary') return '편집한 코스의 전체 흐름을 한눈에 확인해요.'
-  if (variant === 'expanded') return '번호는 방문 순서이고 선은 오늘 걸을 흐름입니다.'
-  if (nextSpot) return `${currentSpot.name}에서 ${nextSpot.name} 방향으로 이동해요.`
+  if (variant === 'summary') return '번호는 방문 순서이고 선은 직선 기준 참고 흐름이에요.'
+  if (variant === 'expanded') return '실제 도로 경로가 아닌 방문 순서 참고선으로 표시해요.'
+  if (nextSpot) return `${currentSpot.name}에서 ${nextSpot.name} 방향의 참고 흐름이에요.`
   return spots.length > 1 ? '오늘의 마지막 장소를 확인하고 있어요.' : '현재 장소 주변만 가볍게 확인해요.'
+}
+
+function getMarkerAnchor(spot, spots) {
+  const closeBeforeCount = spots.filter(candidate =>
+    candidate.order < spot.order && isCloseMapSpot(candidate, spot)
+  ).length
+
+  if (closeBeforeCount === 0) return { x: 0.5, y: 1.2 }
+
+  const anchors = [
+    { x: 0.35, y: 1.2 },
+    { x: 0.65, y: 1.2 },
+    { x: 0.5, y: 1.55 },
+    { x: 0.5, y: 0.85 },
+  ]
+
+  return anchors[(closeBeforeCount - 1) % anchors.length]
+}
+
+function isCloseMapSpot(a, b) {
+  return Math.abs(a.lat - b.lat) < 0.00025 && Math.abs(a.lng - b.lng) < 0.00025
 }
 
 function getMapLevel(variant, spotCount) {

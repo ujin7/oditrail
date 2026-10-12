@@ -441,18 +441,20 @@ function getAddedTimeLabel() {
 
 function reorderCourse(course = []) {
   let mealCount = 0
+  let hasPassedLunch = false
 
   return course.map((item, index) => ({
     ...item,
     order: index + 1,
-    ...getRelabeledCourseItem(item, index, () => {
+    ...getRelabeledCourseItem(item, () => {
       mealCount += 1
+      if (mealCount === 1) hasPassedLunch = true
       return mealCount
-    }),
+    }, () => hasPassedLunch),
   }))
 }
 
-function getRelabeledCourseItem(item, index, getNextMealCount) {
+function getRelabeledCourseItem(item, getNextMealCount, hasPassedLunch) {
   if (isMealItem(item)) {
     const mealLabel = getNextMealCount() === 1 ? '점심' : '저녁'
     return {
@@ -469,14 +471,8 @@ function getRelabeledCourseItem(item, index, getNextMealCount) {
   }
 
   return {
-    timeLabel: getTourTimeLabel(index),
+    timeLabel: hasPassedLunch() ? '오후' : '오전',
   }
-}
-
-function getTourTimeLabel(index) {
-  if (index === 0) return '오전'
-  if (index <= 3) return '오후'
-  return '마무리'
 }
 
 function getSpotSearchCoordinates(spot = {}) {

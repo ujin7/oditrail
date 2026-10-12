@@ -26,6 +26,8 @@ const FALLBACK_COORDINATES = [
 ]
 
 export function pickCoordinateFields(spot = {}) {
+  if (!spot) return {}
+
   return {
     mapX: spot.mapX,
     mapY: spot.mapY,
@@ -60,13 +62,15 @@ export function getMappableCourseSpots(course = []) {
       }
     })
     .filter(Boolean)
-    .map((spot, index) => ({
+    .map(spot => ({
       ...spot,
-      order: index + 1,
+      order: Number(spot.originalOrder) || spot.index + 1,
     }))
 }
 
 export function getCourseItemCoordinates(item = {}) {
+  if (!item) return null
+
   const lat = toNumber(
     item.lat ??
       item.latitude ??

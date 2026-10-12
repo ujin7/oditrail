@@ -24,9 +24,6 @@ export default function RecommendedSpotCard({ selectedDate, spot, onConfirm }) {
               alt={`${spot.tAtsNm} 사진`}
               className="h-full min-h-56 w-full object-cover"
             />
-            <div className="absolute left-4 top-4 rounded-full bg-white/92 px-3 py-1.5 text-xs font-black text-[#075f5b] shadow-sm">
-              오늘 비교적 덜 붐비는 관광지
-            </div>
           </div>
 
           <div className="p-5 sm:p-6">
@@ -34,7 +31,11 @@ export default function RecommendedSpotCard({ selectedDate, spot, onConfirm }) {
             <p className="mb-1 text-3xl font-black leading-tight text-[#302B29]">{spot.tAtsNm}</p>
             <p className="mb-3 text-sm font-bold text-[#5f5248]">{spot.regionName}</p>
             <p className="text-pretty-ko text-sm font-semibold leading-relaxed text-[#5f5248]">
-              {description}
+              {splitDescriptionLines(description).map((line, index) => (
+                <span key={`${line}-${index}`} className="block">
+                  {line}
+                </span>
+              ))}
             </p>
 
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -83,4 +84,9 @@ function normalizeTags(tags) {
   }
 
   return []
+}
+
+function splitDescriptionLines(description = '') {
+  const text = String(description).replace(/\s+/g, ' ').trim()
+  return text.match(/[^.!?。]+[.!?。]?/g)?.map(line => line.trim()).filter(Boolean) || []
 }

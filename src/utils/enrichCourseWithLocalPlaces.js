@@ -78,10 +78,11 @@ async function replaceLocalSlot(course, slot, selectedSpot) {
 
   if (index < 0) return false
 
-  const baseSpot = findSearchBaseSpot(course, index, selectedSpot)
+  const routeContext = findRouteContext(course, index, selectedSpot)
+  const baseSpot = routeContext.previousSpot || routeContext.nextSpot || routeContext.fallbackSpot
   if (!baseSpot) return false
 
-  const { places, place, radius } = await searchLocalPlaceForSlot(baseSpot, course, slot)
+  const { places, place, radius } = await searchLocalPlaceForSlot(routeContext, course, slot)
   debugKakaoLocal('slot search result', {
     slot,
     baseSpot: baseSpot?.rlteTatsNm || baseSpot?.name,
@@ -99,20 +100,26 @@ async function replaceLocalSlot(course, slot, selectedSpot) {
   return true
 }
 
-async function searchLocalPlaceForSlot(baseSpot, course, slot) {
-  const primaryPlaces = await searchNearbyPlaceForSlot(baseSpot, slot, LOCAL_SEARCH_RADIUS)
-  const primaryPlace = pickLocalPlace(primaryPlaces, course, slot)
+async function searchLocalPlaceForSlot(routeContext, course, slot) {
+  const primaryPlaces = await searchNearbyPlacesForSlot(routeContext, slot, LOCAL_SEARCH_RADIUS)
+  const primaryPlace = pickLocalPlace(primaryPlaces, course, slot, routeContext)
 
   if (primaryPlace) {
     return { places: primaryPlaces, place: primaryPlace, radius: LOCAL_SEARCH_RADIUS }
   }
 
-  const fallbackPlaces = await searchNearbyPlaceForSlot(baseSpot, slot, LOCAL_SEARCH_FALLBACK_RADIUS)
+  const fallbackPlaces = await searchNearbyPlacesForSlot(routeContext, slot, LOCAL_SEARCH_FALLBACK_RADIUS)
   return {
     places: fallbackPlaces,
-    place: pickLocalPlace(fallbackPlaces, course, slot),
+    place: pickLocalPlace(fallbackPlaces, course, slot, routeContext),
     radius: LOCAL_SEARCH_FALLBACK_RADIUS,
   }
+}
+
+async function searchNearbyPlacesForSlot(routeContext, slot, radius) {
+  const searchBases = getLocalSearchBases(routeContext)
+  const results = await Promise.all(searchBases.map(baseSpot => searchNearbyPlaceForSlot(baseSpot, slot, radius)))
+  return uniquePlaces(results.flat())
 }
 
 function searchNearbyPlaceForSlot(baseSpot, slot, radius) {
@@ -122,23 +129,62 @@ function searchNearbyPlaceForSlot(baseSpot, slot, radius) {
     : searchNearbyCafe(baseSpot, options)
 }
 
-function findSearchBaseSpot(course, slotIndex, selectedSpot) {
+function findRouteContext(course, slotIndex, selectedSpot) {
   const previousSpot = [...course.slice(0, slotIndex)].reverse().find(item =>
     item && !item.isScheduleSlot && getCourseItemCoordinates(item)
   )
-  const base = previousSpot || selectedSpot
-  const coordinates = getCourseItemCoordinates(base)
+  const nextSpot = course.slice(slotIndex + 1).find(item =>
+    item && !item.isScheduleSlot && getCourseItemCoordinates(item)
+  )
+  const fallbackSpot = previousSpot || nextSpot || selectedSpot
+  const fallbackCoordinates = getCourseItemCoordinates(fallbackSpot)
 
-  return coordinates ? { ...base, ...coordinates } : null
+  return {
+    previousSpot: previousSpot ? { ...previousSpot, ...getCourseItemCoordinates(previousSpot) } : null,
+    nextSpot: nextSpot ? { ...nextSpot, ...getCourseItemCoordinates(nextSpot) } : null,
+    fallbackSpot: fallbackCoordinates ? { ...fallbackSpot, ...fallbackCoordinates } : null,
+  }
 }
 
-function pickLocalPlace(places, course, slot) {
+function getLocalSearchBases(routeContext) {
+  const bases = [
+    routeContext.previousSpot,
+    makeMidpointSpot(routeContext.previousSpot, routeContext.nextSpot),
+    routeContext.nextSpot,
+    routeContext.fallbackSpot,
+  ].filter(Boolean)
+
+  return uniquePlaces(bases.map((base, index) => ({
+    ...base,
+    id: base.id || base.rlteTatsCd || `route-base-${index}`,
+    name: base.name || base.rlteTatsNm || `route-base-${index}`,
+  })))
+}
+
+function makeMidpointSpot(previousSpot, nextSpot) {
+  const previousCoordinates = getCourseItemCoordinates(previousSpot)
+  const nextCoordinates = getCourseItemCoordinates(nextSpot)
+  if (!previousCoordinates || !nextCoordinates) return null
+
+  return {
+    id: 'route-midpoint',
+    name: '동선 중간 지점',
+    lat: (previousCoordinates.lat + nextCoordinates.lat) / 2,
+    lng: (previousCoordinates.lng + nextCoordinates.lng) / 2,
+  }
+}
+
+function pickLocalPlace(places, course, slot, routeContext) {
   const selectedNames = new Set(course.map(item => normalizeName(item?.rlteTatsNm)).filter(Boolean))
 
-  return places.find(place => {
-    const name = normalizeName(place.name)
-    return name && !selectedNames.has(name) && isAllowedLocalPlace(place, slot)
-  }) || null
+  return places
+    .filter(place => {
+      const name = normalizeName(place.name)
+      return name && !selectedNames.has(name) && isAllowedLocalPlace(place, slot)
+    })
+    .map(place => ({ place, score: scoreLocalPlace(place, routeContext, slot) }))
+    .sort((a, b) => a.score - b.score || getPlaceDistance(a.place) - getPlaceDistance(b.place))
+    .map(({ place }) => place)[0] || null
 }
 
 function isAllowedLocalPlace(place, slot) {
@@ -222,8 +268,82 @@ function makeKakaoMapSearchUrl(query) {
   return `https://map.kakao.com/link/search/${encodeURIComponent(query)}`
 }
 
+function scoreLocalPlace(place, routeContext, slot) {
+  const previousCoordinates = getCourseItemCoordinates(routeContext?.previousSpot)
+  const nextCoordinates = getCourseItemCoordinates(routeContext?.nextSpot)
+  const placeCoordinates = getCourseItemCoordinates(place)
+  if (!placeCoordinates) return Number.MAX_SAFE_INTEGER
+
+  if (slot === 'rest' && previousCoordinates) {
+    const previousDistance = calculateDistanceKm(previousCoordinates, placeCoordinates)
+    if (!nextCoordinates) return previousDistance
+
+    const originalDistance = calculateDistanceKm(previousCoordinates, nextCoordinates)
+    const previousToPlaceDistance = calculateDistanceKm(previousCoordinates, placeCoordinates)
+    const placeToNextDistance = calculateDistanceKm(placeCoordinates, nextCoordinates)
+    const detourDistance = previousToPlaceDistance + placeToNextDistance - originalDistance
+
+    return previousDistance + (Number.isFinite(detourDistance) ? detourDistance * 0.4 : 0)
+  }
+
+  if (previousCoordinates && nextCoordinates) {
+    const originalDistance = calculateDistanceKm(previousCoordinates, nextCoordinates)
+    const previousToPlaceDistance = calculateDistanceKm(previousCoordinates, placeCoordinates)
+    const placeToNextDistance = calculateDistanceKm(placeCoordinates, nextCoordinates)
+    const detourDistance = previousToPlaceDistance + placeToNextDistance - originalDistance
+
+    return Number.isFinite(detourDistance) ? detourDistance : Number.MAX_SAFE_INTEGER
+  }
+
+  const baseCoordinates = previousCoordinates || nextCoordinates || getCourseItemCoordinates(routeContext?.fallbackSpot)
+  if (!baseCoordinates) return Number.MAX_SAFE_INTEGER
+  return calculateDistanceKm(baseCoordinates, placeCoordinates)
+}
+
+function calculateDistanceKm(a, b) {
+  if (!isValidCoordinatePair(a) || !isValidCoordinatePair(b)) return Number.MAX_SAFE_INTEGER
+
+  const earthRadiusKm = 6371
+  const dLat = toRadians(b.lat - a.lat)
+  const dLng = toRadians(b.lng - a.lng)
+  const lat1 = toRadians(a.lat)
+  const lat2 = toRadians(b.lat)
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2
+
+  return earthRadiusKm * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h))
+}
+
+function isValidCoordinatePair(value) {
+  if (!value) return false
+  const lat = Number(value.lat)
+  const lng = Number(value.lng)
+  return Number.isFinite(lat) && Number.isFinite(lng)
+}
+
+function getPlaceDistance(place) {
+  const distance = Number(place?.distance)
+  return Number.isFinite(distance) ? distance : Number.MAX_SAFE_INTEGER
+}
+
+function uniquePlaces(places = []) {
+  const seen = new Set()
+
+  return places.filter(place => {
+    const key = normalizeName(place?.id || `${place?.name}:${place?.address || place?.lat}:${place?.lng}`)
+    if (!key || seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
 function normalizeName(value = '') {
   return String(value).replace(/\s+/g, '').trim()
+}
+
+function toRadians(value) {
+  return value * (Math.PI / 180)
 }
 
 function isMealSlot(item) {

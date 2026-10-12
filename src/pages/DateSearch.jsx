@@ -4,7 +4,6 @@ import DateSearchForm from '../components/date/DateSearchForm'
 import DateSpotPreviewPanel from '../components/date/DateSpotPreviewPanel'
 import { GreenPageHeader } from '../components/layout'
 import RecommendedSpotSection from '../components/date/RecommendedSpotSection'
-import { FEATURED_REGIONS } from '../data/regions'
 import { createSelectedSpotPayload } from '../utils/audioCourse'
 import { toInputDate } from '../utils/congestion'
 import { useTripStore } from '../stores/tripStore'
@@ -19,7 +18,6 @@ export default function DateSearch() {
   const [error, setError] = useState(null)
   const [recommended, setRecommended] = useState(null)
   const [previewSpot, setPreviewSpot] = useState(null)
-  const [progress, setProgress] = useState(0)
   const setSelectedSpot = useTripStore(state => state.setSelectedSpot)
   const setSelectedDateState = useTripStore(state => state.setSelectedDate)
 
@@ -36,14 +34,10 @@ export default function DateSearch() {
     setRanking([])
     setRecommended(null)
     setPreviewSpot(null)
-    setProgress(0)
 
     try {
       const dateYmd = selectedDate.replace(/-/g, '')
-      const { ranking: nextRanking, totalSpots, matchedCount } = await getDateSearchRecommendations({
-        dateYmd,
-        onProgress: () => setProgress(prev => prev + 1),
-      })
+      const { ranking: nextRanking, totalSpots, matchedCount } = await getDateSearchRecommendations({ dateYmd })
 
       setRanking(nextRanking)
       setRecommended(nextRanking[0] || null)
@@ -89,8 +83,6 @@ export default function DateSearch() {
           minDate={today}
           maxDate={maxDate}
           loading={loading}
-          progress={progress}
-          total={FEATURED_REGIONS.length}
           onDateChange={setSelectedDate}
           onSearch={handleSearch}
         />

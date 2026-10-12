@@ -8,57 +8,264 @@ const CATEGORY_KEYWORDS = {
   activity: ['체험', '파크', '포토존', '놀이'],
 }
 
-const MAX_COURSE_ITEMS = 7
-const TIME_LABELS = ['오전', '점심', '오후', '휴식', '오후', '저녁', '마무리']
+const MAX_BRUTE_FORCE_SPOTS = 8
+const MAX_ROUTE_INCREASE_SCORE = 24
 
 export function generateCourse(selectedSpot, relatedItems = [], spotItems = [], options = {}) {
-  const fallbackItems = uniqueByName(spotItems).map(item => normalizeItem(item))
-  const items = uniqueByName([...fallbackItems, ...relatedItems])
-  return createDayCourse(items, selectedSpot, options)
+  const userSelectedSpots = getUserSelectedTourItems(selectedSpot)
+  if (!userSelectedSpots.length) return []
+
+  const selectedNames = new Set(userSelectedSpots.map(item => getComparableName(item.rlteTatsNm)).filter(Boolean))
+  const candidates = uniqueByName([...spotItems, ...relatedItems])
+    .filter(item => item.rlteTatsNm && !selectedNames.has(getComparableName(item.rlteTatsNm)))
+    .filter(isTourCandidate)
+
+  const supplementedTourSpots = appendSupplementalTourSpots(userSelectedSpots, candidates)
+  const optimizedTourSpots = optimizeVisitOrder(supplementedTourSpots)
+  const course = insertScheduleSlots(optimizedTourSpots, selectedSpot, options)
+
+  return attachTimeLabels(course)
 }
 
-function createDayCourse(items = [], selectedSpot, options = {}) {
-  const selected = makeSelectedItem(selectedSpot)
-  if (!selected) return []
+function getUserSelectedTourItems(selectedSpot) {
+  const rawSelected = selectedSpot?.selectedSpots?.length
+    ? selectedSpot.selectedSpots
+    : [selectedSpot]
 
-  const selectedItems = [withTimeLabel(selected, '오전')]
-  const baseSpot = selected
-  const candidates = uniqueByName(items).filter(item => item.rlteTatsNm)
-  const preferredSpots = getPreferredCourseItems(selectedSpot, selected)
+  return uniqueByName(rawSelected)
+    .map(item => ({
+      ...item,
+      rlteCtgryLclsNm: item.rlteCtgryLclsNm || '관광지',
+      isUserSelected: true,
+    }))
+    .filter(item => item.rlteTatsNm)
+}
 
-  const lunch = makeScheduleItem('meal', '점심 식사', '식사', selectedSpot?.area)
-  selectedItems.push(withTimeLabel(lunch, '점심'))
+function appendSupplementalTourSpots(selectedItems, candidates) {
+  const targetCount = getTargetTourSpotCount(selectedItems.length)
+  const nextItems = [...selectedItems]
 
-  appendPreferredSpot(selectedItems, preferredSpots, '오후')
+  while (nextItems.length < targetCount) {
+    const selectedNames = new Set(nextItems.map(item => getComparableName(item.rlteTatsNm)).filter(Boolean))
+    const next = candidates
+      .filter(item => !selectedNames.has(getComparableName(item.rlteTatsNm)))
+      .map(item => ({ item, score: scoreSupplementalSpot(item, nextItems) }))
+      .sort((a, b) => b.score - a.score || compareStableCourseItem(a.item, b.item))
+      .map(({ item }) => item)[0]
 
-  const afternoonFirst = pickBestSpot(candidates, 'tour', selectedItems, baseSpot)
-  if (afternoonFirst) selectedItems.push(withTimeLabel(afternoonFirst, '오후'))
-
-  const rest = makeScheduleItem('rest', '휴식 / 카페', '휴식', selectedSpot?.area)
-  selectedItems.push(withTimeLabel(rest, '휴식'))
-
-  appendPreferredSpot(selectedItems, preferredSpots, '오후')
-
-  const afternoonSecond = pickBestSpot(candidates, 'tour', selectedItems, baseSpot)
-  if (afternoonSecond) selectedItems.push(withTimeLabel(afternoonSecond, '오후'))
-
-  const dinner = makeScheduleItem('dinner', '저녁 식사', '식사', selectedSpot?.area)
-  selectedItems.push(withTimeLabel(dinner, '저녁'))
-
-  const evening = pickBestSpot(candidates, 'evening', selectedItems, baseSpot)
-  if (evening) selectedItems.push(withTimeLabel(evening, '마무리'))
-
-  while (selectedItems.length < 4) {
-    const next = pickBestSpot(candidates, 'fill', selectedItems, baseSpot)
     if (!next) break
-    selectedItems.push(withTimeLabel(next, TIME_LABELS[selectedItems.length] || '마무리'))
+    nextItems.push({
+      ...next,
+      isAutoSupplemented: true,
+    })
   }
 
-  if (selectedItems.length < 4 && options.allowScheduleFill !== false) {
-    selectedItems.push(withTimeLabel(makeScheduleItem('walk', '주변 산책', '관광지', selectedSpot?.area), '마무리'))
+  return nextItems
+}
+
+function getTargetTourSpotCount(selectedCount) {
+  if (selectedCount <= 1) return 4
+  if (selectedCount === 2) return 4
+  return selectedCount
+}
+
+function scoreSupplementalSpot(item, selectedItems) {
+  const categories = classifySpot(item)
+  let score = getSupplementDistanceScore(item, selectedItems)
+
+  score += getRouteIncreaseScore(item, selectedItems)
+
+  if (findPlayableAudioSpot(item.rlteTatsNm)) score += 12
+  if (item.experienceContent) score += 10
+  if (categories.includes('historyCulture') || categories.includes('natureWalk')) score += 4
+  if (addsCategoryVariety(item, selectedItems)) score += 6
+  if (isSameArea(item, selectedItems[0])) score += 5
+
+  return score
+}
+
+function getRouteIncreaseScore(item, selectedItems) {
+  const increaseKm = getRouteIncreaseKm(item, selectedItems)
+  if (increaseKm === null) return 0
+
+  if (increaseKm <= 1) return MAX_ROUTE_INCREASE_SCORE
+  if (increaseKm <= 3) return 18
+  if (increaseKm <= 7) return 10
+  if (increaseKm <= 15) return 2
+  if (increaseKm <= 25) return -10
+  return -24
+}
+
+function getRouteIncreaseKm(item, selectedItems) {
+  if (!getCoordinates(item)) return null
+
+  const currentDistance = getOptimizedTourDistance(selectedItems)
+  const nextDistance = getOptimizedTourDistance([...selectedItems, item])
+  if (currentDistance === null || nextDistance === null) return null
+
+  return Math.max(0, nextDistance - currentDistance)
+}
+
+function getSupplementDistanceScore(item, selectedItems) {
+  if (!getCoordinates(item)) return 0
+  const distances = selectedItems
+    .map(selected => calculateDistanceKm(selected, item))
+    .filter(distance => distance !== null)
+
+  if (!distances.length) return 0
+
+  const nearestDistance = Math.min(...distances)
+  if (nearestDistance <= 1) return 45
+  if (nearestDistance <= 3) return 38
+  if (nearestDistance <= 7) return 28
+  if (nearestDistance <= 15) return 16
+  if (nearestDistance <= 30) return 6
+  return -8
+}
+
+function addsCategoryVariety(item, selectedItems) {
+  const itemCategories = classifySpot(item).filter(category => category !== 'tour' && category !== 'other')
+  if (!itemCategories.length) return false
+
+  const selectedCategories = new Set(selectedItems.flatMap(selected => classifySpot(selected)))
+  return itemCategories.some(category => !selectedCategories.has(category))
+}
+
+function optimizeVisitOrder(items = []) {
+  const indexedItems = items.map((item, index) => ({ item, index }))
+  const mappableItems = indexedItems.filter(({ item }) => getCoordinates(item))
+  const unmappableItems = indexedItems.filter(({ item }) => !getCoordinates(item))
+
+  if (mappableItems.length <= 1) return items
+
+  const orderedMappable = mappableItems.length <= MAX_BRUTE_FORCE_SPOTS
+    ? findShortestOpenRoute(mappableItems)
+    : improveRouteWithTwoOpt(buildNearestNeighborRoute(mappableItems))
+
+  return [...orderedMappable, ...unmappableItems].map(({ item }) => item)
+}
+
+function findShortestOpenRoute(items) {
+  let bestRoute = items
+  let bestDistance = Infinity
+
+  permute(items, route => {
+    const distance = getRouteDistance(route)
+    if (distance < bestDistance || (distance === bestDistance && compareRoute(route, bestRoute) < 0)) {
+      bestDistance = distance
+      bestRoute = [...route]
+    }
+  })
+
+  return bestRoute
+}
+
+function permute(items, visit, start = 0) {
+  if (start >= items.length - 1) {
+    visit(items)
+    return
   }
 
-  return attachTimeLabels(selectedItems.slice(0, MAX_COURSE_ITEMS))
+  for (let index = start; index < items.length; index += 1) {
+    swap(items, start, index)
+    permute(items, visit, start + 1)
+    swap(items, start, index)
+  }
+}
+
+function buildNearestNeighborRoute(items) {
+  const remaining = [...items].sort((a, b) => compareStableCourseItem(a.item, b.item))
+  const route = [remaining.shift()]
+
+  while (remaining.length) {
+    const current = route[route.length - 1]
+    const nextIndex = remaining
+      .map((candidate, index) => ({
+        index,
+        distance: calculateDistanceKm(current.item, candidate.item) ?? Infinity,
+        item: candidate.item,
+      }))
+      .sort((a, b) => a.distance - b.distance || compareStableCourseItem(a.item, b.item))[0].index
+
+    route.push(remaining.splice(nextIndex, 1)[0])
+  }
+
+  return route
+}
+
+function improveRouteWithTwoOpt(route) {
+  let best = [...route]
+  let improved = true
+
+  while (improved) {
+    improved = false
+
+    for (let start = 1; start < best.length - 2; start += 1) {
+      for (let end = start + 1; end < best.length - 1; end += 1) {
+        const candidate = [
+          ...best.slice(0, start),
+          ...best.slice(start, end + 1).reverse(),
+          ...best.slice(end + 1),
+        ]
+
+        if (getRouteDistance(candidate) < getRouteDistance(best)) {
+          best = candidate
+          improved = true
+        }
+      }
+    }
+  }
+
+  return best
+}
+
+function insertScheduleSlots(tourSpots, selectedSpot, options = {}) {
+  const course = []
+  const lunchIndex = getLunchInsertIndex(tourSpots.length)
+  const restIndex = getRestInsertIndex(tourSpots.length)
+  let hasLunchSlot = false
+  let hasRestSlot = false
+
+  tourSpots.forEach((spot, index) => {
+    if (index === lunchIndex) {
+      course.push(makeScheduleItem('meal', '점심 식사', '식사', selectedSpot?.area))
+      hasLunchSlot = true
+    }
+    if (index === restIndex) {
+      course.push(makeScheduleItem('rest', '휴식 / 카페', '휴식', selectedSpot?.area))
+      hasRestSlot = true
+    }
+    course.push(spot)
+  })
+
+  if (!hasLunchSlot) {
+    course.push(makeScheduleItem('meal', '점심 식사', '식사', selectedSpot?.area))
+  }
+
+  if (!hasRestSlot) {
+    course.push(makeScheduleItem('rest', '휴식 / 카페', '휴식', selectedSpot?.area))
+  }
+
+  if (options.includeDinner !== false) {
+    course.push(makeScheduleItem('dinner', '저녁 식사', '식사', selectedSpot?.area))
+  }
+
+  if (course.length < 4 && options.allowScheduleFill !== false) {
+    course.push(makeScheduleItem('walk', '주변 산책', '관광지', selectedSpot?.area))
+  }
+
+  return course
+}
+
+function getLunchInsertIndex(tourSpotCount) {
+  if (tourSpotCount <= 2) return Math.min(1, tourSpotCount)
+  if (tourSpotCount === 3) return 1
+  if (tourSpotCount === 4) return 2
+  return Math.ceil(tourSpotCount / 2)
+}
+
+function getRestInsertIndex(tourSpotCount) {
+  return getLunchInsertIndex(tourSpotCount)
 }
 
 function classifySpot(item) {
@@ -89,32 +296,31 @@ function calculateDistanceKm(a, b) {
   return earthRadiusKm * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h))
 }
 
-function pickBestSpot(candidates, slot, selectedItems, baseSpot) {
-  const selectedNames = new Set(
-    selectedItems
-      .flatMap(item => [item?.rlteTatsNm, ...(item?.excludedNames || [])])
-      .map(getComparableName)
-      .filter(Boolean)
-  )
-
-  return candidates
-    .filter(item => item?.rlteTatsNm && !selectedNames.has(getComparableName(item.rlteTatsNm)))
-    .map(item => ({ item, score: scoreSpot(item, slot, selectedItems, baseSpot) }))
-    .filter(({ score }) => score > -Infinity)
-    .sort((a, b) => b.score - a.score)
-    .map(({ item }) => item)[0] || null
-}
-
 function attachTimeLabels(course) {
+  let mealCount = 0
+  let hasPassedLunch = false
+
   return course
     .filter(Boolean)
     .map((item, idx) => {
       const publicItem = { ...item }
       delete publicItem.excludedNames
+
+      if (isMealCategory(publicItem)) {
+        mealCount += 1
+        publicItem.timeLabel = mealCount === 1 ? '점심' : '저녁'
+        if (mealCount === 1) hasPassedLunch = true
+        if (publicItem.isScheduleSlot) publicItem.rlteTatsNm = `${publicItem.timeLabel} 식사`
+      } else if (isRestCategory(publicItem)) {
+        publicItem.timeLabel = '휴식'
+        if (publicItem.isScheduleSlot) publicItem.rlteTatsNm = '휴식 / 카페'
+      } else {
+        publicItem.timeLabel = hasPassedLunch ? '오후' : '오전'
+      }
+
       return {
         ...publicItem,
         order: idx + 1,
-        timeLabel: item.timeLabel || TIME_LABELS[idx] || `${idx + 1}번째 장소`,
       }
     })
 }
@@ -141,11 +347,13 @@ function uniqueByName(items = []) {
 }
 
 function normalizeItem(item = {}) {
+  if (!item) return {}
   if (item.rlteTatsNm) {
     return {
       ...item,
       rlteTatsCd: item.rlteTatsCd || item.tAtsCd || item.contentid || item.id || item.rlteTatsNm,
       audioSpot: item.audioSpot || findAudioSpot(item.rlteTatsNm),
+      ...getCoordinateFields(item),
     }
   }
 
@@ -155,55 +363,10 @@ function normalizeItem(item = {}) {
     rlteTatsCd: item.tAtsCd || item.contentid || item.id || name,
     rlteTatsNm: name,
     rlteCtgryLclsNm: item.rlteCtgryLclsNm || item.category || '관광지',
-    rlteCtgryMclsNm: item.rlteCtgryMclsNm || item.areaNm || item.signguNm || '지역 관광지',
+    rlteCtgryMclsNm: item.rlteCtgryMclsNm || item.areaNm || item.signguNm || item.area || '지역 관광지',
     audioSpot: item.audioSpot || findAudioSpot(name),
+    ...getCoordinateFields(item),
   }
-}
-
-function makeSelectedItem(selectedSpot) {
-  const auxiliary = selectedSpot?.auxiliarySpot
-  const name = auxiliary?.name || selectedSpot?.name
-  const coordinateSource = auxiliary || selectedSpot
-  const audioSpot = auxiliary ? findAudioSpot(name) : selectedSpot.audioSpot || findAudioSpot(name)
-  if (!name) return null
-
-  return {
-    ...selectedSpot,
-    rlteTatsCd: `selected-${name}`,
-    rlteTatsNm: name,
-    rlteCtgryLclsNm: auxiliary ? 'auxiliary' : '관광지',
-    rlteCtgryMclsNm: auxiliary?.area || selectedSpot.area,
-    audioSpot,
-    experienceContent: selectedSpot.experienceContent || null,
-    excludedNames: [selectedSpot.name, auxiliary?.name].filter(Boolean),
-    ...getCoordinateFields(coordinateSource),
-  }
-}
-
-function getPreferredCourseItems(selectedSpot, selected) {
-  const selectedNames = new Set([
-    selected?.rlteTatsNm,
-    selectedSpot?.name,
-    selectedSpot?.auxiliarySpot?.name,
-  ].map(getComparableName).filter(Boolean))
-
-  return uniqueByName(selectedSpot?.selectedSpots || [])
-    .filter(item => item.rlteTatsNm && !selectedNames.has(getComparableName(item.rlteTatsNm)))
-    .map(item => ({
-      ...item,
-      rlteCtgryLclsNm: item.rlteCtgryLclsNm || 'auxiliary',
-      isUserSelected: true,
-    }))
-}
-
-function appendPreferredSpot(selectedItems, preferredSpots, timeLabel) {
-  if (selectedItems.length >= MAX_COURSE_ITEMS) return
-
-  const selectedNames = new Set(selectedItems.map(item => getComparableName(item?.rlteTatsNm)).filter(Boolean))
-  const next = preferredSpots.find(item => !selectedNames.has(getComparableName(item.rlteTatsNm)))
-  if (!next) return
-
-  selectedItems.push(withTimeLabel(next, timeLabel))
 }
 
 function makeScheduleItem(id, name, category, area) {
@@ -216,88 +379,50 @@ function makeScheduleItem(id, name, category, area) {
   }
 }
 
-function scoreSpot(item, slot, selectedItems, baseSpot) {
-  const categories = classifySpot(item)
-  const baseCategories = classifySpot(baseSpot)
-  const text = getSearchText(item)
-  let score = 0
-
-  if (slot === 'lunch' && !categories.includes('food')) return -Infinity
-  if (slot === 'rest' && !isCafeOrRest(item)) return -Infinity
-  if (slot === 'evening' && !categories.includes('nightMood')) return -Infinity
-  if (slot === 'tour' && (categories.includes('food') || isCafeOrRest(item))) return -Infinity
-
-  if (isSameArea(item, baseSpot)) score += 30
-  if (!hasCategoryOverlap(categories, baseCategories)) score += 20
-  if (findPlayableAudioSpot(item.rlteTatsNm)) score += 20
-  if (item.experienceContent) score += 20
-  if (slot === 'lunch' && categories.includes('food')) score += 30
-  if (slot === 'rest' && isCafeOrRest(item)) score += 30
-  if (slot === 'evening' && categories.includes('nightMood')) score += 30
-
-  const distanceScore = getDistanceScore(item, selectedItems, baseSpot)
-  if (distanceScore !== null) {
-    score += distanceScore
-  } else {
-    score += getKeywordFallbackScore(item, baseSpot, categories, text)
-  }
-
-  if (categories.includes('tour')) score += 8
-  if (categories.includes('historyCulture') || categories.includes('natureWalk')) score += 6
-  if (slot === 'fill' && (categories.includes('food') || isCafeOrRest(item))) score -= 15
-
-  return score
-}
-
-function withTimeLabel(item, timeLabel) {
-  return item ? { ...item, timeLabel } : item
-}
-
 function mergeCourseItem(current, next) {
   return {
     ...current,
-    ...getCoordinateFields(next, current),
+    ...getCoordinateFields(current, next),
+    imageUrl: current.imageUrl || next.imageUrl,
+    thumbnailUrl: current.thumbnailUrl || next.thumbnailUrl,
+    heroUrl: current.heroUrl || next.heroUrl,
+    detailImageUrls: current.detailImageUrls?.length ? current.detailImageUrls : next.detailImageUrls,
     experienceContent: current.experienceContent || next.experienceContent,
     audioSpot: current.audioSpot || next.audioSpot,
+    hasAudio: current.hasAudio || next.hasAudio,
   }
 }
 
 function getCoordinateFields(primary = {}, fallback = {}) {
+  const safePrimary = primary || {}
+  const safeFallback = fallback || {}
+
   return {
-    mapX: primary.mapX ?? fallback.mapX,
-    mapY: primary.mapY ?? fallback.mapY,
-    lat: primary.lat ?? fallback.lat,
-    lng: primary.lng ?? fallback.lng,
-    latitude: primary.latitude ?? fallback.latitude,
-    longitude: primary.longitude ?? fallback.longitude,
-    wgs84Lat: primary.wgs84Lat ?? fallback.wgs84Lat,
-    wgs84Lon: primary.wgs84Lon ?? fallback.wgs84Lon,
+    mapX: safePrimary.mapX ?? safePrimary.lng ?? safePrimary.longitude ?? safePrimary.x ?? safeFallback.mapX,
+    mapY: safePrimary.mapY ?? safePrimary.lat ?? safePrimary.latitude ?? safePrimary.y ?? safeFallback.mapY,
+    lat: safePrimary.lat ?? safePrimary.latitude ?? safePrimary.mapY ?? safePrimary.y ?? safeFallback.lat,
+    lng: safePrimary.lng ?? safePrimary.lon ?? safePrimary.longitude ?? safePrimary.mapX ?? safePrimary.x ?? safeFallback.lng,
+    latitude: safePrimary.latitude ?? safeFallback.latitude,
+    longitude: safePrimary.longitude ?? safeFallback.longitude,
+    wgs84Lat: safePrimary.wgs84Lat ?? safeFallback.wgs84Lat,
+    wgs84Lon: safePrimary.wgs84Lon ?? safeFallback.wgs84Lon,
   }
 }
 
-function getDistanceScore(item, selectedItems, baseSpot) {
-  const referenceSpot = [...selectedItems].reverse().find(getCoordinates) || baseSpot
-  const distanceKm = calculateDistanceKm(referenceSpot, item)
-  if (distanceKm === null) return null
-  if (distanceKm <= 1) return 25
-  if (distanceKm <= 3) return 20
-  if (distanceKm <= 7) return 14
-  if (distanceKm <= 15) return 8
-  return 2
+function isTourCandidate(item) {
+  if (!item?.rlteTatsNm) return false
+  if (isMealCategory(item) || isRestCategory(item)) return false
+
+  const categories = classifySpot(item)
+  return !categories.includes('food') && !isCafeOrRest(item)
 }
 
-function getKeywordFallbackScore(item, baseSpot, categories, text) {
-  let score = 0
+function isMealCategory(item) {
+  return item?.rlteCtgryLclsNm === '식사' || item?.rlteCtgryLclsNm === '음식'
+}
 
-  if (isSameArea(item, baseSpot)) score += 10
-  if (baseSpot?.rlteCtgryMclsNm && text.includes(String(baseSpot.rlteCtgryMclsNm))) score += 8
-  if (baseSpot?.rlteTatsNm) {
-    const baseTokens = tokenize(baseSpot.rlteTatsNm)
-    score += Math.min(baseTokens.filter(token => text.includes(token)).length * 4, 12)
-  }
-  if (categories.some(category => category !== 'other')) score += 5
-
-  return score
+function isRestCategory(item) {
+  return item?.rlteCtgryLclsNm === '휴식'
 }
 
 function isSameArea(item, baseSpot) {
@@ -334,17 +459,52 @@ function getSearchText(item = {}) {
   ].filter(Boolean).join(' ')
 }
 
-function hasCategoryOverlap(a, b) {
-  return a.some(category => b.includes(category))
-}
-
 function getCoordinates(item = {}) {
-  const lat = toNumber(item.lat ?? item.latitude ?? item.mapY ?? item.y ?? item.wgs84Lat)
-  const lng = toNumber(item.lng ?? item.lon ?? item.longitude ?? item.mapX ?? item.x ?? item.wgs84Lon)
+  const lat = toNumber(item.lat ?? item.latitude ?? item.mapY ?? item.y ?? item.wgs84Lat ?? item.experienceContent?.lat)
+  const lng = toNumber(item.lng ?? item.lon ?? item.longitude ?? item.mapX ?? item.x ?? item.wgs84Lon ?? item.experienceContent?.lng)
 
   if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null
   if (lat === 0 || lng === 0) return null
   return { lat, lng }
+}
+
+function getRouteDistance(route) {
+  return route.reduce((sum, current, index) => {
+    if (index === 0) return 0
+    return sum + (calculateDistanceKm(route[index - 1].item, current.item) ?? 0)
+  }, 0)
+}
+
+function getOptimizedTourDistance(items = []) {
+  const mappableItems = items
+    .map((item, index) => ({ item, index }))
+    .filter(({ item }) => getCoordinates(item))
+
+  if (mappableItems.length !== items.length) return null
+  if (mappableItems.length <= 1) return 0
+
+  const route = mappableItems.length <= MAX_BRUTE_FORCE_SPOTS
+    ? findShortestOpenRoute(mappableItems)
+    : improveRouteWithTwoOpt(buildNearestNeighborRoute(mappableItems))
+
+  return getRouteDistance(route)
+}
+
+function compareRoute(a, b) {
+  return a.map(entry => entry.index).join(',').localeCompare(b.map(entry => entry.index).join(','))
+}
+
+function compareStableCourseItem(a, b) {
+  const orderA = Number(a.sortOrder ?? a.order ?? Number.MAX_SAFE_INTEGER)
+  const orderB = Number(b.sortOrder ?? b.order ?? Number.MAX_SAFE_INTEGER)
+  if (orderA !== orderB) return orderA - orderB
+  return String(a.rlteTatsNm || '').localeCompare(String(b.rlteTatsNm || ''), 'ko')
+}
+
+function swap(items, a, b) {
+  const current = items[a]
+  items[a] = items[b]
+  items[b] = current
 }
 
 function toNumber(value) {
@@ -354,13 +514,6 @@ function toNumber(value) {
 
 function toRadians(value) {
   return value * (Math.PI / 180)
-}
-
-function tokenize(value = '') {
-  return String(value)
-    .split(/[\s·,/()-]+/)
-    .map(token => token.trim())
-    .filter(token => token.length >= 2)
 }
 
 function getComparableName(value = '') {
