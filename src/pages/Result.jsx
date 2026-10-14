@@ -135,8 +135,7 @@ export default function Result() {
   }
 
   function handleAddPlace(place) {
-    const existingNames = new Set(course.map(item => normalizeName(item.rlteTatsNm)).filter(Boolean))
-    if (existingNames.has(normalizeName(place.name))) {
+    if (course.some(item => isSamePlace(item, place))) {
       setPlaceSearchStatus('이미 코스에 들어간 장소예요.')
       return
     }
@@ -491,6 +490,43 @@ function getSpotSearchCoordinates(spot = {}) {
     lat: spot.lat ?? spot.latitude ?? spot.mapY ?? spot.y ?? spot.wgs84Lat ?? spot.experienceContent?.lat,
     lng: spot.lng ?? spot.lon ?? spot.longitude ?? spot.mapX ?? spot.x ?? spot.wgs84Lon ?? spot.experienceContent?.lng,
   }
+}
+
+function isSamePlace(item = {}, place = {}) {
+  const itemIds = getPlaceIds(item)
+  const placeIds = getPlaceIds(place)
+  if (itemIds.length > 0 && placeIds.length > 0 && itemIds.some(id => placeIds.includes(id))) return true
+
+  const itemName = normalizeName(item.rlteTatsNm || item.name || item.title)
+  const placeName = normalizeName(place.name || place.rlteTatsNm || place.title)
+  if (!itemName || itemName !== placeName) return false
+
+  const itemCoords = getSpotSearchCoordinates(item)
+  const placeCoords = getSpotSearchCoordinates(place)
+  return hasSameCoordinates(itemCoords, placeCoords)
+}
+
+function getPlaceIds(value = {}) {
+  return [
+    value.id,
+    value.placeId,
+    value.kakaoId,
+    value.rlteTatsCd,
+    value.tAtsCd,
+    value.spot_id,
+  ]
+    .filter(Boolean)
+    .map(id => String(id).replace(/^kakao-custom-/, ''))
+}
+
+function hasSameCoordinates(a = {}, b = {}) {
+  const latA = Number(a.lat)
+  const lngA = Number(a.lng)
+  const latB = Number(b.lat)
+  const lngB = Number(b.lng)
+  if (![latA, lngA, latB, lngB].every(Number.isFinite)) return false
+
+  return Math.abs(latA - latB) < 0.0001 && Math.abs(lngA - lngB) < 0.0001
 }
 
 function normalizeName(value = '') {
