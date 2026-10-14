@@ -71,6 +71,38 @@ export const useTripStore = create((set, get) => ({
     set({ savedTrips: nextSavedTrips })
     return nextTrip
   },
+  setAccountSavedTrips: (userId, trips = []) => {
+    set({
+      accountSavedTrips: trips.map(trip => normalizeSavedTrip(trip)),
+      accountSavedTripsUserId: userId || null,
+      accountSavedTripsLoaded: true,
+    })
+  },
+  upsertAccountSavedTrip: trip => {
+    const nextTrip = normalizeSavedTrip(trip)
+    const accountSavedTrips = get().accountSavedTrips || []
+    set({
+      accountSavedTrips: [
+        nextTrip,
+        ...accountSavedTrips.filter(item => item.id !== nextTrip.id),
+      ],
+      accountSavedTripsLoaded: true,
+    })
+    return nextTrip
+  },
+  removeAccountSavedTrip: id => {
+    set({
+      accountSavedTrips: (get().accountSavedTrips || []).filter(trip => trip.id !== id),
+      accountSavedTripsLoaded: true,
+    })
+  },
+  clearAccountSavedTrips: () => {
+    set({
+      accountSavedTrips: [],
+      accountSavedTripsUserId: null,
+      accountSavedTripsLoaded: false,
+    })
+  },
   removeSavedTrip: id => {
     const nextSavedTrips = (get().savedTrips || []).filter(trip => trip.id !== id)
     persistJsonValue(SESSION_KEYS.savedTrips, nextSavedTrips)

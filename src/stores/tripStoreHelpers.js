@@ -21,6 +21,9 @@ export function createInitialTripState() {
     currentTrip: readJsonStorage(local(), SESSION_KEYS.currentTrip),
     currentIndex: readJsonStorage(local(), SESSION_KEYS.currentIndex, 0),
     savedTrips: readJsonStorage(local(), SESSION_KEYS.savedTrips, []),
+    accountSavedTrips: [],
+    accountSavedTripsUserId: null,
+    accountSavedTripsLoaded: false,
     audioSpot: readJsonStorage(local(), SESSION_KEYS.audioSpot),
     audioKeyword: readTextStorage(session(), SESSION_KEYS.audioKeyword),
   }
@@ -64,6 +67,12 @@ export function normalizeSavedTrip(trip, fallbackCurrentIndex = 0) {
     originalDate: trip?.date || null,
     completedAt: trip?.completedAt || createdAt,
     reflection: trip?.reflection || null,
+    experienceRecords: Array.isArray(trip?.experienceRecords) ? trip.experienceRecords : [],
+    cloudId: trip?.cloudId,
+    cloudUserId: trip?.cloudUserId,
+    cloudUpdatedAt: trip?.cloudUpdatedAt,
+    cloudSyncStatus: trip?.cloudSyncStatus,
+    cloudSyncError: trip?.cloudSyncError,
     createdAt: trip?.createdAt || createdAt,
   }
 }

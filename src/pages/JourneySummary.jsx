@@ -8,13 +8,16 @@ import TripSummaryStats from '../components/trip/TripSummaryStats'
 import { getRegionCharacter } from '../data/regionCharacters'
 import { getUserDisplayName, useKakaoAuth } from '../hooks/useKakaoAuth'
 import { useTripStore } from '../stores/tripStore'
-import { logHandledError } from '../utils/errors'
+import { normalizeSavedTrip } from '../stores/tripStoreHelpers'
+import { getErrorMessage, logHandledError } from '../utils/errors'
+import { collectExperienceRecords } from '../utils/experienceRecords'
 import { shareTripToKakao } from '../utils/kakaoShare'
 import { logger } from '../utils/logger'
 import { MOOD_OPTIONS } from '../utils/reflection'
 import { getShareTripErrorMessage, makeSharedTripUrl } from '../utils/shareTrip'
 import { createSharedTrip } from '../utils/sharedTrips'
 import { getTripDisplaySummary } from '../utils/tripSummary'
+import { cacheUserSavedTrip, upsertUserSavedTrip } from '../utils/userSavedTrips'
 
 export default function JourneySummary() {
   const navigate = useNavigate()
@@ -25,26 +28,56 @@ export default function JourneySummary() {
   const [note, setNote] = useState('')
   const [tripTitle, setTripTitle] = useState('')
   const [savePromptVisible, setSavePromptVisible] = useState(false)
+  const [saveStatus, setSaveStatus] = useState('')
+  const [savingTrip, setSavingTrip] = useState(false)
   const currentTrip = useTripStore(state => state.currentTrip)
+  const currentIndex = useTripStore(state => state.currentIndex)
   const clearCurrentTrip = useTripStore(state => state.clearCurrentTrip)
   const saveTrip = useTripStore(state => state.saveTrip)
+  const upsertAccountSavedTrip = useTripStore(state => state.upsertAccountSavedTrip)
   const course = currentTrip?.course || []
   const summary = getTripDisplaySummary(currentTrip)
   const character = getRegionCharacter(currentTrip?.spot || course[0])
   const completionMessage = makeCompletionMessage(character, summary)
   const { authError, isAuthLoading, loginWithKakao, session, user } = useKakaoAuth('/journey-summary')
 
-  function handleSaveTrip() {
-    if (!currentTrip) return
+  async function handleSaveTrip() {
+    if (!currentTrip || savingTrip) return
 
     if (!session) {
       setSavePromptVisible(true)
       return
     }
 
-    saveTrip(withReflection(currentTrip, { mood, favoriteSpotName, note }, tripTitle || summary.title))
-    clearCurrentTrip()
-    navigate('/saved')
+    const userId = session.user?.id
+    const localTrip = normalizeSavedTrip(
+      withReflection(currentTrip, { mood, favoriteSpotName, note }, tripTitle || summary.title),
+      currentIndex
+    )
+    cacheUserSavedTrip(userId, {
+      ...localTrip,
+      cloudSyncStatus: 'syncing',
+    })
+
+    try {
+      setSavingTrip(true)
+      setSaveStatus('계정에 여행 기록을 저장하고 있어요.')
+      const cloudTrip = await upsertUserSavedTrip(userId, localTrip)
+      upsertAccountSavedTrip(cloudTrip)
+      clearCurrentTrip()
+      navigate('/saved')
+    } catch (error) {
+      logHandledError('계정 여행 기록 저장 실패:', error)
+      const pendingTrip = cacheUserSavedTrip(userId, {
+        ...localTrip,
+        cloudSyncStatus: 'pending',
+        cloudSyncError: getErrorMessage(error, '계정 저장에 실패했습니다.'),
+      })
+      upsertAccountSavedTrip(pendingTrip)
+      setSaveStatus('기기에는 저장했지만 계정 저장은 실패했어요. 저장 탭에서 다시 백업할 수 있어요.')
+    } finally {
+      setSavingTrip(false)
+    }
   }
 
   function handleSaveWithoutLogin() {
@@ -224,7 +257,7 @@ export default function JourneySummary() {
           <div className="grid gap-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-center">
             <button
               onClick={handleSaveTrip}
-              disabled={!currentTrip}
+              disabled={!currentTrip || savingTrip}
               className="ot-btn ot-btn-primary w-full py-4 disabled:opacity-40"
             >
               {session ? '여행 기록 저장' : savePromptVisible ? '저장 방법을 선택해주세요' : '저장 방법 선택'}
@@ -237,6 +270,7 @@ export default function JourneySummary() {
               {sharing ? '공유 준비 중' : '여행 공유하기'}
             </button>
           </div>
+          {saveStatus && <p className="text-center text-xs font-bold text-emerald-700">{saveStatus}</p>}
           {shareStatus && <p className="text-center text-xs text-gray-400">{shareStatus}</p>}
           <button
             onClick={handleHome}
@@ -252,9 +286,12 @@ export default function JourneySummary() {
 }
 
 function withReflection(trip, reflection, title) {
+  const experienceRecords = collectExperienceRecords(trip)
+
   return {
     ...trip,
     title: title?.trim() || trip.title,
+    ...(experienceRecords.length > 0 ? { experienceRecords } : {}),
     reflection: {
       mood: reflection.mood,
       favoriteSpotName: reflection.favoriteSpotName || '',

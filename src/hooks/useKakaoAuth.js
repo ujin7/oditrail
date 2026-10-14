@@ -50,7 +50,7 @@ export function useKakaoAuth(redirectPath = '/my') {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'kakao',
       options: {
-        redirectTo: `${window.location.origin}${redirectPath}`,
+        redirectTo: makeAuthRedirectUrl(redirectPath),
         scopes: KAKAO_LOGIN_SCOPE,
         queryParams: {
           scope: KAKAO_LOGIN_SCOPE,
@@ -87,6 +87,12 @@ export function useKakaoAuth(redirectPath = '/my') {
     session,
     user: session?.user || null,
   }
+}
+
+function makeAuthRedirectUrl(redirectPath = '/my') {
+  if (typeof window === 'undefined') return redirectPath
+
+  return new URL(redirectPath, window.location.origin).toString()
 }
 
 export function getUserDisplayName(user) {

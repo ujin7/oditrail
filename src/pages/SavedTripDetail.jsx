@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import CharacterAvatar from '../components/character/CharacterAvatar'
 import { GreenPageHeader } from '../components/layout'
@@ -6,13 +6,15 @@ import { ReflectionForm, ReflectionRows } from '../components/trip/ReflectionFor
 import TripFootprintList from '../components/trip/TripFootprintList'
 import TripSummaryStats from '../components/trip/TripSummaryStats'
 import { getRegionCharacter } from '../data/regionCharacters'
+import { useKakaoAuth } from '../hooks/useKakaoAuth'
 import { useTripStore } from '../stores/tripStore'
-import { logHandledError } from '../utils/errors'
+import { getErrorMessage, logHandledError } from '../utils/errors'
 import { shareTripToKakao } from '../utils/kakaoShare'
 import { hasReflection, makeReflectionDraft } from '../utils/reflection'
 import { getShareTripErrorMessage, makeSharedTripUrl } from '../utils/shareTrip'
 import { createSharedTrip } from '../utils/sharedTrips'
 import { getTripDisplaySummary, getTripSpots } from '../utils/tripSummary'
+import { cacheUserSavedTrip, getUserSavedTrip, removeCachedUserSavedTrip, softDeleteUserSavedTrip, upsertUserSavedTrip } from '../utils/userSavedTrips'
 
 
 export default function SavedTripDetail() {
@@ -24,11 +26,49 @@ export default function SavedTripDetail() {
   const [editingTitle, setEditingTitle] = useState(false)
   const [titleDraft, setTitleDraft] = useState('')
   const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const [cloudTrip, setCloudTrip] = useState(null)
+  const [cloudLoading, setCloudLoading] = useState(false)
+  const [cloudError, setCloudError] = useState('')
   const removeSavedTrip = useTripStore(state => state.removeSavedTrip)
+  const removeAccountSavedTrip = useTripStore(state => state.removeAccountSavedTrip)
   const saveTrip = useTripStore(state => state.saveTrip)
+  const upsertAccountSavedTrip = useTripStore(state => state.upsertAccountSavedTrip)
   const reopenSavedTrip = useTripStore(state => state.reopenSavedTrip)
-  const trip = useTripStore(state => (state.savedTrips || []).find(item => item.id === id) || null)
+  const localTrip = useTripStore(state => (state.savedTrips || []).find(item => item.id === id) || null)
+  const accountTrip = useTripStore(state => (state.accountSavedTrips || []).find(item => item.id === id) || null)
+  const { isAuthLoading, session } = useKakaoAuth('/saved')
+  const userId = session?.user?.id || ''
+  const trip = session ? accountTrip || cloudTrip : localTrip
   const [reflectionDraft, setReflectionDraft] = useState(() => makeReflectionDraft(trip?.reflection))
+
+  useEffect(() => {
+    if (!userId || accountTrip || cloudTrip?.id === id) return undefined
+
+    let ignore = false
+
+    async function loadCloudTrip() {
+      try {
+        setCloudLoading(true)
+        setCloudError('')
+        const nextTrip = await getUserSavedTrip(userId, id)
+        if (ignore) return
+        setCloudTrip(nextTrip)
+        if (nextTrip) upsertAccountSavedTrip(nextTrip)
+      } catch (error) {
+        if (ignore) return
+        logHandledError('계정 저장 여행 상세 조회 실패:', error)
+        setCloudError(getErrorMessage(error, '계정 여행 기록을 불러오지 못했어요.'))
+      } finally {
+        if (!ignore) setCloudLoading(false)
+      }
+    }
+
+    loadCloudTrip()
+
+    return () => {
+      ignore = true
+    }
+  }, [accountTrip, cloudTrip?.id, id, upsertAccountSavedTrip, userId])
 
   function handleReopen() {
     const nextIndex = reopenSavedTrip(trip)
@@ -36,8 +76,22 @@ export default function SavedTripDetail() {
     navigate(`/course-spot/${nextIndex}`)
   }
 
-  function handleRemove() {
+  async function handleRemove() {
     if (!trip) return
+
+    if (session) {
+      try {
+        await softDeleteUserSavedTrip(userId, trip.id)
+        removeCachedUserSavedTrip(userId, trip.id)
+        removeAccountSavedTrip(trip.id)
+        navigate('/saved')
+      } catch (error) {
+        logHandledError('계정 저장 여행 삭제 실패:', error)
+        setCloudError(getErrorMessage(error, '계정 여행 기록을 삭제하지 못했어요.'))
+      }
+      return
+    }
+
     removeSavedTrip(trip.id)
     navigate('/saved')
   }
@@ -62,21 +116,21 @@ export default function SavedTripDetail() {
     setEditingTitle(false)
   }
 
-  function handleSaveTitle() {
+  async function handleSaveTitle() {
     const nextTitle = titleDraft.trim()
     if (!trip || !nextTitle) return
 
-    saveTrip({
+    await persistTripChange({
       ...trip,
       title: nextTitle,
     })
     setEditingTitle(false)
   }
 
-  function handleSaveReflection() {
+  async function handleSaveReflection() {
     if (!trip) return
 
-    saveTrip({
+    await persistTripChange({
       ...trip,
       reflection: {
         mood: reflectionDraft.mood,
@@ -87,6 +141,35 @@ export default function SavedTripDetail() {
       },
     })
     setEditingReflection(false)
+  }
+
+  async function persistTripChange(nextTrip) {
+    if (!session) {
+      saveTrip(nextTrip)
+      return
+    }
+
+    const cachedTrip = cacheUserSavedTrip(userId, {
+      ...nextTrip,
+      cloudSyncStatus: 'syncing',
+    })
+    upsertAccountSavedTrip(cachedTrip)
+
+    try {
+      const cloudSavedTrip = await upsertUserSavedTrip(userId, nextTrip)
+      upsertAccountSavedTrip(cloudSavedTrip)
+      setCloudTrip(cloudSavedTrip)
+      setCloudError('')
+    } catch (error) {
+      logHandledError('계정 저장 여행 수정 실패:', error)
+      const pendingTrip = cacheUserSavedTrip(userId, {
+        ...nextTrip,
+        cloudSyncStatus: 'pending',
+        cloudSyncError: getErrorMessage(error, '계정 동기화에 실패했습니다.'),
+      })
+      upsertAccountSavedTrip(pendingTrip)
+      setCloudError('기기에는 변경 내용을 보관했지만 계정 동기화는 실패했어요. 저장 목록에서 다시 시도해 주세요.')
+    }
   }
 
   async function handleShare() {
@@ -104,6 +187,17 @@ export default function SavedTripDetail() {
     } finally {
       setSharing(false)
     }
+  }
+
+  if (isAuthLoading || cloudLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50 pb-20">
+        <GreenPageHeader title="저장된 여행" backLabel="저장 목록으로" onBack={() => navigate('/saved')} />
+        <div className="px-5 pt-10 text-center">
+          <p className="text-sm font-semibold text-gray-500">여행 기록을 불러오고 있어요.</p>
+        </div>
+      </div>
+    )
   }
 
   if (!trip) {
@@ -204,6 +298,11 @@ export default function SavedTripDetail() {
             { label: '식사/휴식', value: `${summary.scheduleCount}곳`, helper: '쉬어간 시간' },
           ]}
         />
+        {cloudError && (
+          <p className="mt-4 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-xs font-bold text-red-500">
+            {cloudError}
+          </p>
+        )}
 
         <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
           <div className="min-w-0">
@@ -254,6 +353,7 @@ export default function SavedTripDetail() {
 
             <TripFootprintList
               items={trip.course?.length ? trip.course : spots}
+              experienceRecords={trip.experienceRecords || []}
               className="mt-5 rounded-3xl border border-gray-100 bg-white px-5 py-5 shadow-sm"
             />
           </div>
