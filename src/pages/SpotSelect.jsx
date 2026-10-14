@@ -2,10 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getSpotList } from '../api/tourApi'
 import raonHappyImage from '../assets/characters/raon/happy.webp'
+import DateSpotPreviewPanel from '../components/date/DateSpotPreviewPanel'
 import { GreenPageHeader } from '../components/layout'
 import SpotList from '../components/spot/SpotList'
-import SpotPreviewPanel from '../components/spot/SpotPreviewPanel'
-import { getRegionCharacter } from '../data/regionCharacters'
 import { normalizeRegion } from '../data/regions'
 import { useTripStore } from '../stores/tripStore'
 import { createSelectedSpotPayload, getUniqueSpots } from '../utils/audioCourse'
@@ -37,13 +36,18 @@ export default function SpotSelect() {
   const [searchQuery, setSearchQuery] = useState('')
   const [previewSpot, setPreviewSpot] = useState(null)
   const [previewExperience, setPreviewExperience] = useState(null)
-  const [previewLoading, setPreviewLoading] = useState(false)
-  const [previewError, setPreviewError] = useState('')
-  const character = getRegionCharacter(region)
 
   const selectedSpots = selectedSpotIds
     .map(id => spots.find(spot => getSpotId(spot) === id))
     .filter(Boolean)
+  const previewDisplaySpot = useMemo(() => {
+    if (!previewSpot) return null
+
+    return {
+      ...previewSpot,
+      experienceContent: previewExperience || previewSpot.experienceContent,
+    }
+  }, [previewExperience, previewSpot])
 
   const loadRegion = useCallback(async () => {
     try {
@@ -142,26 +146,20 @@ export default function SpotSelect() {
   async function handleOpenPreview(spot) {
     setPreviewSpot(spot)
     setPreviewExperience(spot.experienceContent || null)
-    setPreviewError('')
-    setPreviewLoading(!spot.experienceContent)
 
     if (spot.experienceContent) return
 
     try {
       const experience = await findExperienceContentFromDB(spot.tAtsNm || spot.name)
       setPreviewExperience(experience)
-    } catch (caughtError) {
-      setPreviewError(getErrorMessage(caughtError, '미리보기 내용을 불러오지 못했습니다.'))
-    } finally {
-      setPreviewLoading(false)
+    } catch {
+      setPreviewExperience(null)
     }
   }
 
   function handleClosePreview() {
     setPreviewSpot(null)
     setPreviewExperience(null)
-    setPreviewError('')
-    setPreviewLoading(false)
   }
 
   function handleContinueToDate() {
@@ -248,16 +246,9 @@ export default function SpotSelect() {
         />
       )}
 
-      <SpotPreviewPanel
-        character={character}
-        error={previewError}
-        experience={previewExperience}
-        isSelected={previewSpot ? selectedSpotIds.includes(getSpotId(previewSpot)) : false}
-        loading={previewLoading}
+      <DateSpotPreviewPanel
+        spot={previewDisplaySpot}
         onClose={handleClosePreview}
-        onSelect={spot => handleSpotToggle(getSpotId(spot))}
-        regionName={region?.name}
-        spot={previewSpot}
       />
     </div>
   )

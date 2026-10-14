@@ -1,11 +1,13 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { findPlayableAudioSpot } from '../../api/audioSpots'
 import { getCourseCategoryLabel, isMealItem, isRestItem } from '../../utils/course'
 import { getCourseItemThumbnailInfo } from '../../utils/tripImages'
 import { getDisplayCourseItemName } from '../../utils/spotName'
 
-export default function ResultCourseList({ course = [], onMoveItem, onOpenDetail, onRemoveItem }) {
+export default function ResultCourseList({ course = [], onMoveItem, onOpenDetail, onReorderItem, onRemoveItem }) {
   const [openMenuId, setOpenMenuId] = useState('')
+  const [dragState, setDragState] = useState(null)
+  const dragRef = useRef(null)
 
   if (course.length === 0) {
     return (
@@ -13,6 +15,58 @@ export default function ResultCourseList({ course = [], onMoveItem, onOpenDetail
         코스 데이터를 찾지 못했습니다.
       </p>
     )
+  }
+
+  function handleDragStart(event, index) {
+    if (!onReorderItem || course.length < 2) return
+
+    event.preventDefault()
+    event.stopPropagation()
+    event.currentTarget.setPointerCapture?.(event.pointerId)
+
+    dragRef.current = {
+      fromIndex: index,
+      overIndex: index,
+      pointerId: event.pointerId,
+    }
+    setOpenMenuId('')
+    setDragState({ fromIndex: index, overIndex: index })
+  }
+
+  function handleDragMove(event) {
+    if (!dragRef.current) return
+
+    event.preventDefault()
+    const target = document.elementFromPoint(event.clientX, event.clientY)
+    const itemElement = target?.closest?.('[data-course-index]')
+    const overIndex = Number(itemElement?.getAttribute('data-course-index'))
+
+    if (!Number.isInteger(overIndex) || overIndex < 0 || overIndex >= course.length) return
+    if (overIndex === dragRef.current.overIndex) return
+
+    dragRef.current.overIndex = overIndex
+    setDragState(current => current ? { ...current, overIndex } : current)
+  }
+
+  function handleDragEnd(event) {
+    if (!dragRef.current) return
+
+    event.preventDefault()
+    event.stopPropagation()
+    event.currentTarget.releasePointerCapture?.(dragRef.current.pointerId)
+
+    const { fromIndex, overIndex } = dragRef.current
+    dragRef.current = null
+    setDragState(null)
+    onReorderItem?.(fromIndex, overIndex)
+  }
+
+  function handleDragCancel(event) {
+    if (!dragRef.current) return
+
+    event.currentTarget.releasePointerCapture?.(dragRef.current.pointerId)
+    dragRef.current = null
+    setDragState(null)
   }
 
   return (
@@ -25,14 +79,26 @@ export default function ResultCourseList({ course = [], onMoveItem, onOpenDetail
         const description = getCourseItemDescription(item, { hasAudio })
         const menuId = item.rlteTatsCd || `${item.rlteTatsNm}-${idx}`
         const isMenuOpen = openMenuId === menuId
+        const isDragging = dragState?.fromIndex === idx
+        const isDropTarget = dragState?.overIndex === idx && dragState?.fromIndex !== idx
 
         return (
-          <li key={menuId} className="relative grid grid-cols-[2rem_minmax(0,1fr)] gap-2.5 sm:grid-cols-[2.5rem_minmax(0,1fr)] lg:gap-3">
+          <li
+            key={menuId}
+            data-course-index={idx}
+            className="relative grid grid-cols-[2rem_minmax(0,1fr)] gap-2.5 sm:grid-cols-[2.5rem_minmax(0,1fr)] lg:gap-3"
+          >
             <div className="relative z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[#075f5b] text-sm font-black text-white shadow-[0_6px_14px_rgba(7,95,91,0.25)] sm:h-10 sm:w-10">
               {item.order || idx + 1}
             </div>
 
-            <article className="relative min-w-0 rounded-[var(--radius-card)] border border-[#F4E8D9] bg-white/82 p-1.5 shadow-[0_8px_18px_rgba(48,43,41,0.04)] transition-colors hover:border-[#cfe3d9] hover:bg-white/96 lg:p-2.5">
+            <article className={`relative min-w-0 rounded-[var(--radius-card)] border bg-white/82 p-1.5 shadow-[0_8px_18px_rgba(48,43,41,0.04)] transition-all hover:border-[#cfe3d9] hover:bg-white/96 lg:p-2.5 ${
+              isDropTarget
+                ? 'border-[#075f5b] ring-2 ring-[#bfe3d5]'
+                : isDragging
+                  ? 'border-[#bfe3d5] opacity-70'
+                  : 'border-[#F4E8D9]'
+            }`}>
               <div className="grid min-w-0 grid-cols-[3.75rem_minmax(0,1fr)] items-center gap-2 sm:grid-cols-[4.25rem_minmax(0,1fr)_auto] lg:grid-cols-[5.35rem_minmax(0,1fr)_auto] lg:gap-3">
                 <button
                   type="button"
@@ -77,6 +143,19 @@ export default function ResultCourseList({ course = [], onMoveItem, onOpenDetail
                       className="ot-btn ot-btn-ghost hidden min-h-0 rounded-full bg-[#eef6f1] px-3 py-2 text-xs sm:inline-flex lg:px-2.5"
                     >
                       오디오 듣기
+                    </button>
+                  )}
+                  {onReorderItem && course.length > 1 && (
+                    <button
+                      type="button"
+                      onPointerDown={event => handleDragStart(event, idx)}
+                      onPointerMove={handleDragMove}
+                      onPointerUp={handleDragEnd}
+                      onPointerCancel={handleDragCancel}
+                      className="flex h-8 w-8 touch-none items-center justify-center rounded-full bg-[#eef6f1] text-[#075f5b] shadow-[0_6px_16px_rgba(48,43,41,0.1)] transition-colors hover:bg-[#dceee7] sm:h-9 sm:w-9"
+                      aria-label={`${displayName} drag to reorder`}
+                    >
+                      <DragHandleIcon className="h-4 w-4" />
                     </button>
                   )}
                   {(onMoveItem || onRemoveItem) && (
@@ -251,6 +330,14 @@ function MapPinIcon({ className = '' }) {
     <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function DragHandleIcon({ className = '' }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }

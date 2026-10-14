@@ -100,10 +100,8 @@ export default function DateSearch() {
         )}
 
         <DateSpotPreviewPanel
-          selectedDate={selectedDate}
           spot={previewSpot}
           onClose={() => setPreviewSpot(null)}
-          onConfirm={handleConfirm}
         />
       </div>
     </div>

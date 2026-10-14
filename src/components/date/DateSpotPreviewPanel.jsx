@@ -14,8 +14,8 @@ export default function DateSpotPreviewPanel({ onClose, spot }) {
   const images = getPreviewImageItems(spot)
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-end bg-slate-950/45 px-0 backdrop-blur-sm sm:items-center sm:px-5">
-      <section className="max-h-[92dvh] w-full overflow-hidden rounded-t-[28px] bg-[#fffaf2] shadow-2xl sm:mx-auto sm:max-w-xl sm:rounded-[28px]">
+    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/45 px-4 py-6 backdrop-blur-sm sm:px-5">
+      <section className="max-h-[88dvh] w-full max-w-xl overflow-hidden rounded-[28px] bg-[#fffaf2] shadow-2xl">
         <div className="relative">
           <DatePreviewImageSlider images={images} title={title} />
           <button
@@ -28,7 +28,7 @@ export default function DateSpotPreviewPanel({ onClose, spot }) {
           </button>
         </div>
 
-        <div className="max-h-[calc(92dvh-40vw)] overflow-y-auto px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-5 sm:max-h-[52dvh] sm:px-6">
+        <div className="max-h-[calc(88dvh-13rem)] overflow-y-auto px-5 pb-5 pt-5 sm:max-h-[52dvh] sm:px-6">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <p className="text-xs font-black text-[#075f5b]">{spot.regionName || content.region || '경주'}</p>

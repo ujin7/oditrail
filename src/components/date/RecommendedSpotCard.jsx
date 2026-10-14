@@ -16,21 +16,21 @@ export default function RecommendedSpotCard({ selectedDate, spot, onConfirm }) {
         {selectedDate} 추천 중심 관광지
       </h2>
 
-      <div className={`ot-panel mb-4 overflow-hidden ${getCongestionColor(spot.cnctrRate)}`}>
+      <div className={`ot-panel mb-3 overflow-hidden ${getCongestionColor(spot.cnctrRate)}`}>
         <div className="grid gap-0 md:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)]">
-          <div className="relative min-h-56 bg-[#ece6da] md:min-h-full">
+          <div className="relative h-36 bg-[#ece6da] sm:h-44 md:h-auto md:min-h-full">
             <img
               src={imageUrl}
               alt={`${spot.tAtsNm} 사진`}
-              className="h-full min-h-56 w-full object-cover"
+              className="h-full w-full object-cover"
             />
           </div>
 
-          <div className="p-5 sm:p-6">
+          <div className="p-4 sm:p-5">
             <p className="mb-1 text-xs font-black text-[#075f5b]">{content.category || '추천 관광지'}</p>
-            <p className="mb-1 text-3xl font-black leading-tight text-[#302B29]">{spot.tAtsNm}</p>
-            <p className="mb-3 text-sm font-bold text-[#5f5248]">{spot.regionName}</p>
-            <p className="text-pretty-ko text-sm font-semibold leading-relaxed text-[#5f5248]">
+            <p className="mb-0.5 text-2xl font-black leading-tight text-[#302B29] sm:text-3xl">{spot.tAtsNm}</p>
+            <p className="mb-2 text-xs font-bold text-[#5f5248] sm:text-sm">{spot.regionName}</p>
+            <p className="text-pretty-ko line-clamp-3 text-sm font-semibold leading-relaxed text-[#5f5248]">
               {splitDescriptionLines(description).map((line, index) => (
                 <span key={`${line}-${index}`} className="block">
                   {line}
@@ -38,15 +38,15 @@ export default function RecommendedSpotCard({ selectedDate, spot, onConfirm }) {
               ))}
             </p>
 
-            <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
               <InfoPill label="혼잡도" value={`${formatCongestionRate(spot.cnctrRate)} · ${getCongestionLabel(spot.cnctrRate)}`} />
               {address && <InfoPill label="주소" value={address} />}
             </div>
 
             {tags.length > 0 && (
-              <div className="mt-4 flex flex-wrap gap-2">
+              <div className="mt-3 flex flex-wrap gap-1.5">
                 {tags.map(tag => (
-                  <span key={tag} className="rounded-full bg-white/70 px-3 py-1 text-xs font-black text-[#075f5b]">
+                  <span key={tag} className="rounded-full bg-white/70 px-2.5 py-0.5 text-[11px] font-black text-[#075f5b]">
                     #{tag}
                   </span>
                 ))}
@@ -56,10 +56,10 @@ export default function RecommendedSpotCard({ selectedDate, spot, onConfirm }) {
         </div>
       </div>
 
-      <div className="mb-5 flex flex-col gap-3">
+      <div className="mb-4 flex flex-col gap-3">
         <button
           onClick={() => onConfirm(spot)}
-          className="ot-btn ot-btn-primary h-16 w-full px-4 py-4"
+          className="ot-btn ot-btn-primary h-14 w-full px-4 py-3"
         >
           이 추천으로 코스 생성
         </button>
@@ -70,7 +70,7 @@ export default function RecommendedSpotCard({ selectedDate, spot, onConfirm }) {
 
 function InfoPill({ label, value }) {
   return (
-    <div className="rounded-2xl border border-white/60 bg-white/68 px-4 py-3">
+    <div className="rounded-2xl border border-white/60 bg-white/68 px-4 py-2.5">
       <p className="text-[11px] font-black text-[#8a817a]">{label}</p>
       <p className="mt-1 line-clamp-2 text-sm font-black text-[#302B29]">{value}</p>
     </div>

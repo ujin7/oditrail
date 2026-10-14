@@ -98,6 +98,16 @@ export default function Result() {
     updateCourse(nextCourse)
   }
 
+  function handleReorderCourseItem(fromIndex, toIndex) {
+    if (fromIndex === toIndex) return
+    if (fromIndex < 0 || toIndex < 0 || fromIndex >= course.length || toIndex >= course.length) return
+
+    const nextCourse = [...course]
+    const [item] = nextCourse.splice(fromIndex, 1)
+    nextCourse.splice(toIndex, 0, item)
+    updateCourse(nextCourse)
+  }
+
   async function handleSearchPlace(event) {
     event.preventDefault()
 
@@ -205,6 +215,7 @@ export default function Result() {
               course={course}
               onMoveItem={handleMoveCourseItem}
               onOpenDetail={handleOpenDetail}
+              onReorderItem={handleReorderCourseItem}
               onRemoveItem={handleRemoveCourseItem}
             />
 

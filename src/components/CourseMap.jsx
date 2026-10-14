@@ -62,17 +62,20 @@ export default function CourseMap({
 
   useEffect(() => {
     let cancelled = false
+    const mapResources = []
 
     async function renderMap() {
       setError('')
       setFallbackUrl(makeKakaoMapSearchUrl(currentSpot))
 
       if (!containerRef.current || spots.length === 0) return
+      containerRef.current.innerHTML = ''
 
       try {
         const kakao = await loadKakaoMapSdk()
         if (cancelled || !containerRef.current) return
 
+        containerRef.current.innerHTML = ''
         const center = new kakao.maps.LatLng(currentSpot.lat, currentSpot.lng)
         const map = new kakao.maps.Map(containerRef.current, {
           center,
@@ -99,10 +102,11 @@ export default function CourseMap({
           })
 
           overlay.setMap(map)
+          mapResources.push(overlay)
         })
 
         if (linePath.length > 1) {
-          new kakao.maps.Polyline({
+          const polyline = new kakao.maps.Polyline({
             map,
             path: linePath,
             strokeWeight: variant === 'mini' ? 2 : 3,
@@ -110,6 +114,7 @@ export default function CourseMap({
             strokeOpacity: variant === 'mini' ? 0.45 : 0.55,
             strokeStyle: 'shortdash',
           })
+          mapResources.push(polyline)
 
           map.setBounds(bounds, 32, 32, 32, 32)
         }
@@ -129,6 +134,8 @@ export default function CourseMap({
 
     return () => {
       cancelled = true
+      mapResources.forEach(resource => resource.setMap?.(null))
+      if (containerRef.current) containerRef.current.innerHTML = ''
     }
   }, [currentIndex, currentSpot, spots, variant])
 
